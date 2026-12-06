@@ -1,5 +1,17 @@
 # Supabase sxemi — 2026-10-03 (son miqrasiyadan sonra; məlumat 2026-10-06)
 
+> **2026-11-23 — «Müminlerin Yolu (Türkçe)» cildi (`my1`), sxem dəyişmədi.** `t.me/muminlerinyolu` kanalından (sahibinin
+> icazəsi ilə) 633 türkcə hədis + 19 «zəif rəvayət» bəyanı: 35 kitab, 361 bab, `hadith` id 5175–5827 (5722–5824 kanalın
+> Muheymin PDF-lərindən: oruc, əmirlik, hədlər, qurban, zühd; `extract_files → finalize_files → build_append`). Kitab/bab adları
+> Muheymindən türkcəyə çevrilib, hədis öz Muheymin babına düşür; son kitab (`my1b35`) zəif hədis bəyanlarıdır
+> (`source = 'Zayıf rivayet'`). `text_az` burada **türkcədir**. id 4329–5174 boşluğu quru sınaqdandır (sequence geri qayıtmır).
+> 2026-11-24: 632 hədis Muheyminlə tutuşduruldu, 37 hədisin mətni düzəldildi, 5796 və 5668 bab dəyişdi; sonra 5693 ikiyə bölündü
+> (5827), 5314 köçdü, 3 mənbə düzəldi (`tools/hadith-tr/fixes.py`, `fixes2.py`). Təkrar 5240, 5251 silinməyib.
+> Skriptlər `tools/hadith-tr/` (scrape → classify → extract → select → finalize → build_import). ⚠️ **psql-dən hədis silinmir:** `trg_intercept_hadith_delete` admin JWT-si
+> olmayan silməni `hadith_edits`-ə yönləndirir (psql-də `editor_email` null → xəta, tranzaksiya geri qayıdır). Sətir silmək üçün tətbiqdə
+> admin hesabı lazımdır. Yalnız `hadith_volume` sətrini silmə: kitab/bab kaskadla gedər, hədislər yetim qalar.
+
+
 `public` sxemindəki hər şey: cədvəllər, sütunlar, məhdudiyyətlər, indekslər, RLS, trigger-lər,
 funksiyalar və icazələr.
 
@@ -256,6 +268,8 @@ yeganə qeydidir.
 | `asma_name_seed` (2026-09-15) | 99 adın ərəbcəsi, transliterasiyası və azərbaycanca mənası (`on conflict do update` — təkrar işlədilə bilər) |
 | `app_releases_apk_channel` (2026-11-15, Oracle + ehtiyat) | `app_releases.platform` CHECK (`android`, `android_apk`, `ios`) + boş `android_apk` sətri — `direct` build-in ayrıca yeniləmə kanalı; `android` Play-dir |
 | `translation_review_2026_10_14` (2026-10-14, Oracle + ehtiyat) | tərcümə yoxlanışı: `quran_edits.reason`, oxu siyasəti `quran_edits_select_review` (giriş etmiş hər kəs `editor_email = 'translation-audit'` sətirlərini görür), kataloq CHECK-inə `text_review`, `translations` view-una sonda `text_review`/`note_review`, `az-review` kitabı (`is_public = false`). Ardınca 1068 gözləyən təklif yazıldı (`tools/quran-audit/`, md5 yoxlanıb) — **əsas cədvələ toxunulmayıb** |
+| `hadith_turkish_columns` (2026-12-07, Oracle + ehtiyat) | Muheyminin **türkcə AI tərcüməsi**: `hadith.text_tr/source_tr/note_tr` və dörd struktur cədvəlinə `name_tr`. Doldurulub (`tools/muheymin-tr/publish_tr.py` → `out/publish_tr.sql`, id/slug üzrə update): hədis 3998, cild 7, kitab 41, bab 1293, alt-bab 530. «Müminlerin Yolu» (`my1`) əslən türkcədir — orada `*_tr` boşdur, tətbiq `text_az`-ı göstərir. Tətbiq türkcə sütunları **yalnız türkcə interfeys + türkcə rejimdə** endirir (`HadithSyncEngine` hədis sütunlarını adbaad seçir, `select *` yox); Room `HadithDatabase` v5 (`MIGRATION_4_5`). Təsdiq trigger-i `*_tr` sütunlarına toxunmur — AZ düzəlişi türkcə mətni yeniləmir |
+| `hadith_edits_reason` (2026-12-07, Oracle + ehtiyat) | `hadith_edits.reason text` — təklifin səbəbi, təsdiq trigger-i onu köçürmür. Ardınca Muheymin AZ↔AR yoxlanışından **1635 gözləyən təklif** yazıldı (`editor_email = 'muheymin-audit'`, `tools/muheymin-tr/edits.py`): `text_az`/`source` yalnız dəyişəndə dolu, qalan sahələr null (trigger `coalesce` edir), `note` qəsdən null. Hər insert bazanın cari mətni dump ilə eyni olduqda keçir. Geri almaq: `delete from hadith_edits where editor_email = 'muheymin-audit' and status = 'pending'` |
 | `restore_footnotes_2026_10_20` (2026-10-20, yalnız Oracle; ehtiyata gecəlik köçürmə ilə gedir) | **yalnız data**, sxem dəyişmir: haşiyə nömrələri qalır qərarı — gözləyən `translation-audit` təkliflərindən «yetim dipnot rəqəmi silindi» addımı geri alındı (`tools/quran-audit/restore_footnotes.py`): 42 təklifə nömrə qaytarıldı, yeganə dəyişikliyi nömrə silmək olan 160 təklif silindi (1072 → 912). Bir tranzaksiyada, md5 qoruyucusu + say yoxlaması ilə; ixrac nüsxəsi `tools/quran-audit/out/pending_backup_2026-10-20.json` (gitignore). Əl düzəlişinin içində nömrəsi silinmiş 7 təklif də `out/restore_footnotes_manual.sql` ilə düzəldildi — heç bir gözləyən təklifdə əsas mətndən az nömrə qalmayıb |
 | `quran_alt_translation` (2026-09-05) | ikinci Azərbaycanca tərcümə: `quran_translations_data.text_alt`/`note_alt`, `translations` view-una həmin sütunlar, kataloq cədvəli `quran_translation_books`, toplu yazma RPC-si `import_translation_text` |
 | `quran_translation_books_grant_hardening` (2026-09-05) | yeni kataloq cədvəlində `anon`-un defolt INSERT/UPDATE/DELETE/TRUNCATE grant-ları geri alındı (`rls_hardening` qaydasının davamı) |
@@ -299,7 +313,7 @@ yeganə qeydidir.
 | `hadith` | 289 | **əsas hədis cədvəli** (əvvəllər `hadith_data` — PK və sequence hələ o adı daşıyır) |
 | `hadith_book` | 3 | kitab |
 | `hadith_chapter` | 99 | bab |
-| `hadith_edits` | 0 | redaktor təklifləri (moderasiya) |
+| `hadith_edits` | 1635 | redaktor təklifləri (moderasiya); 2026-12-07: hamısı `muheymin-audit` gözləyən təklifləri |
 | `hadith_sub_chapter` | 61 | alt-bab |
 | `hadith_volume` | 2 | cild |
 | `quran_edits` | 0 | tərcümə təklifləri — **2026-08-01-də boşdur** (07-27-dəki 34 gözləyən təklifi admin özü emal edib) |
@@ -344,21 +358,26 @@ daily_content_item      id bigint NN (identity, GENERATED ALWAYS) · content_typ
 hadith                  id bigint NN = nextval('hadith_data_id_seq') · chapter_slug text
                         sub_chapter_slug text · hadith_no int · text_ar text · text_az text
                         source text · note text · updated_at timestamptz = now() · chapter_no int
+                        text_tr text · source_tr text · note_tr text
 
 hadith_volume           slug text NN (PK) · name text NN · author text · updated_at timestamptz = now()
-                        name_ar text · description text
+                        name_ar text · description text · name_tr text
 hadith_book             slug text NN (PK) · volume_slug text · book_no int NN · name text NN
-                        updated_at timestamptz = now() · name_ar text
+                        updated_at timestamptz = now() · name_ar text · name_tr text
 hadith_chapter          slug text NN (PK) · book_slug text · chapter_no int NN · name text NN
-                        updated_at timestamptz = now() · name_ar text
+                        updated_at timestamptz = now() · name_ar text · name_tr text
 hadith_sub_chapter      slug text NN (PK) · chapter_slug text · sub_chapter_no int NN · name text NN
-                        updated_at timestamptz = now() · name_ar text
+                        updated_at timestamptz = now() · name_ar text · name_tr text
 
 hadith_edits            id bigint NN = nextval('hadith_edits_id_seq') · hadith_id bigint
                         chapter_slug text · sub_chapter_slug text · hadith_no int
                         text_ar text · text_az text · source text · note text
                         editor_email text NN · status text NN = 'pending' · created_at timestamptz = now()
-                        chapter_no int · user_id uuid · is_delete bool NN = false
+                        chapter_no int · user_id uuid · is_delete bool NN = false · reason text
+                        ℹ️ `reason` — təklifin səbəbi (yoxlanış təklifləri); təsdiqdə `hadith`-ə köçmür.
+                           `note`-dan fərqlidir: `note` hədisin öz haşiyəsidir və köçür.
+                           `editor_email = 'muheymin-audit'` sətirləri Muheymin AZ↔AR yoxlanışının təklifləridir
+                           (bax `tools/muheymin-tr/README.md`); ⚠️ ilə başlayan səbəb ayrıca baxılmalıdır
                         ℹ️ `updated_at` yoxdur (tətbiq də gözləmir)
                         ℹ️ `is_delete = true` → sətir düzəliş yox, **silmə tələbidir**; təsdiqdə
                            `hadith` sətri silinir, mətn sahələri yalnız paneldə göstərmək üçündür

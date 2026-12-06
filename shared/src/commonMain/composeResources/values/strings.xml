@@ -1587,4 +1587,11 @@
     <string name="readerTranslPromptSelect">Show</string>
     <string name="onboardWbwSuggestTitle">Add word-by-word translation</string>
     <string name="onboardWbwSuggestMsg">See the meaning of every word in the verse.</string>
+    <string name="hadithTrNoticeTitle">About the Turkish translation</string>
+    <string name="hadithTrNoticeBody">The Turkish translation of the hadiths in this section was made with artificial intelligence and may contain errors. We accept no responsibility for errors that may arise from the translation. The original Arabic of every hadith is shown alongside the translation.\n\nEvery Muslim is obliged to learn and research their religion; our aim is only to make that path easier.\n\nWe are ready to work with brothers and sisters who know Arabic. Anyone who wants to help can contact us.</string>
+    <string name="hadithTrNoticeContact">Write to us: %1$s</string>
+    <string name="hadithTrNoticeReadTurkish">Read in Turkish</string>
+    <string name="hadithTrNoticeReadAzerbaijani">Read in Azerbaijani</string>
+    <string name="hadithContentLangTurkish">Turkish</string>
+    <string name="hadithContentLangAzerbaijani">Azerbaijani</string>
 </resources>

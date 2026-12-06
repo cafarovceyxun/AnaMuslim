@@ -4,7 +4,7 @@ package com.cafarovceyxun.anamuslim.utils
  * `yyyy-MM-dd` mətnləri üzərində təqvim arifmetikası — sırf Kotlin, asılılıqsız.
  *
  * `kotlinx-datetime` qəsdən işlədilmir: layihədə yalnız transitiv olaraq var və birbaşa versiya
- * yazmaq CLAUDE.md-dəki «asılılıq versiya sürüşməsi» tələsini açır (yalnız iOS-da, runtime-da
+ * yazmaq docs/DEVELOPMENT.md-dəki «asılılıq versiya sürüşməsi» tələsini açır (yalnız iOS-da, runtime-da
  * partlayır). Burada lazım olan hər şey saat qurşağından **asılı olmayan** mülki tarix hesabıdır:
  * növbədəki elementin hansı gündə olduğunu saymaq üçün qurşaq bilgisi lazım deyil, yalnız
  * bildirişin **anını** hesablamaq üçün lazımdır — o da [epochMillisAtLocalTime] seam-indədir.
@@ -18,7 +18,7 @@ object IsoDate {
      * `2026-09-14` və ya `2026-09-14T10:33:21+00:00` → `14.09.2026`.
      *
      * Ay adı **qəsdən yoxdur**: ad beş dildə 60 yeni sətir tələb edərdi və əskik qalan biri səssizcə
-     * ingiliscəyə düşərdi (CLAUDE.md, «əskik lokalizə sətri»). Rəqəmli forma tətbiqin qalan
+     * ingiliscəyə düşərdi (docs/DEVELOPMENT.md, «əskik lokalizə sətri»). Rəqəmli forma tətbiqin qalan
      * yerlərindəki ilə eynidir.
      *
      * Tanınmayan mətn olduğu kimi qayıdır — serverdən gözlənilməyən format gələndə ekranda boşluq

@@ -55,7 +55,7 @@ class LunarAnnouncementManagementViewModel : ViewModel() {
      * Elanı yazır (eyni il+ay varsa üzərinə), sonra sinxron və təmizləmə.
      *
      * RLS bloklayanda PostgREST **boş nəticə** qaytarır, xəta yox — ona görə uğur sətir sayı ilə
-     * ölçülür (CLAUDE.md).
+     * ölçülür (docs/DEVELOPMENT.md).
      */
     fun publish(
         hijriYear: Int,

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A mistake in the translation or a hadith
+    url: https://github.com/cafarovceyxun/AnaMuslim/blob/main/CONTRIBUTING.md#fixing-the-quran-translation-or-a-hadith
+    about: Report it from inside the app — a reviewer checks it and the fix reaches everyone without an update.
+  - name: Security problem
+    url: https://github.com/cafarovceyxun/AnaMuslim/security/advisories/new
+    about: Please report vulnerabilities privately.

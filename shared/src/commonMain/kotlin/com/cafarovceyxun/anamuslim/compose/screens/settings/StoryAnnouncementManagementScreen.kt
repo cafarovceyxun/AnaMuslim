@@ -192,7 +192,7 @@ private fun StoryForm(
     val stillTooLargeMsg = stringResource(Res.string.mediaStillTooLarge)
     val failedMsg = stringResource(Res.string.suggestionsImageFailed)
 
-    // Platformada seçici yoxdursa `null` — düymə görünmür (CLAUDE.md, «Provider/DI seam qaydası»).
+    // Platformada seçici yoxdursa `null` — düymə görünmür (docs/DEVELOPMENT.md, «Provider/DI seam qaydası»).
     val pickMedia = rememberMediaPicker { result ->
         when (result) {
             is MediaPickResult.Picked -> onPickMedia(result.media)

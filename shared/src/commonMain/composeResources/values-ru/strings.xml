@@ -1572,4 +1572,11 @@
     <string name="readerTranslPromptSelect">Показать</string>
     <string name="onboardWbwSuggestTitle">Добавьте пословный перевод</string>
     <string name="onboardWbwSuggestMsg">Значение каждого слова аята показывается отдельно.</string>
+    <string name="hadithTrNoticeTitle">О турецком переводе</string>
+    <string name="hadithTrNoticeBody">Турецкий перевод хадисов в этом разделе выполнен с помощью искусственного интеллекта и может содержать ошибки. Мы не несём никакой ответственности за ошибки, которые могут возникнуть из-за перевода. Арабский оригинал каждого хадиса приведён рядом с переводом.\n\nКаждый мусульманин обязан изучать и исследовать свою религию; наша цель — лишь облегчить этот путь.\n\nМы готовы к сотрудничеству с братьями, знающими арабский язык. Желающие помочь могут связаться с нами.</string>
+    <string name="hadithTrNoticeContact">Напишите нам: %1$s</string>
+    <string name="hadithTrNoticeReadTurkish">Читать на турецком</string>
+    <string name="hadithTrNoticeReadAzerbaijani">Читать на азербайджанском</string>
+    <string name="hadithContentLangTurkish">Турецкий</string>
+    <string name="hadithContentLangAzerbaijani">Азербайджанский</string>
 </resources>

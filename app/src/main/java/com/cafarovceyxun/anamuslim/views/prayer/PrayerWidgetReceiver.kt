@@ -252,7 +252,7 @@ private fun PrayerWidgetCard(
             .cornerRadius(CORNER_RADIUS_DP.dp)
             // ⚠️ Lazy konteyner YOXDUR: `LazyColumn` sətirlərində `clickable` Android-də yalnız
             // Activity PendingIntent ola bilər və Glance onu görünməz tramplin Activity-dən
-            // keçirir; proses soyuq olanda One UI onu kəsir və toxunuş SƏSSİZCƏ düşür (CLAUDE.md).
+            // keçirir; proses soyuq olanda One UI onu kəsir və toxunuş SƏSSİZCƏ düşür (docs/DEVELOPMENT.md).
             // Adi `Column`/`Row` ilə eyni klik adi broadcast-a çevrilir.
             .clickable(onClick)
             .padding(CARD_PADDING_DP.dp),

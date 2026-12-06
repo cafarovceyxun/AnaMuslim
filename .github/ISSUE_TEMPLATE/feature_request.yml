@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea that would make AnaMuslim more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation first. Knowing the problem helps more than a finished solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: How you imagine it working. Rough is fine.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Other apps that do this well, screenshots, sources for religious content, etc.

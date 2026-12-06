@@ -166,7 +166,7 @@ fun SuggestionsScreen() {
     var storyFor by remember { mutableStateOf<Suggestion?>(null) }
 
     // «Şikayət et» dialoqunun hədəfi. Toast mətnləri əvvəlcədən oxunur: nəticə dialoq artıq
-    // bağlananda gəlir (CLAUDE.md — sonradan `getString` yox, əvvəlcədən `stringResource`).
+    // bağlananda gəlir (docs/DEVELOPMENT.md — sonradan `getString` yox, əvvəlcədən `stringResource`).
     var reportFor by remember { mutableStateOf<Suggestion?>(null) }
     val reportSentMsg = stringResource(Res.string.suggestionsReportSent)
     val reportFailedMsg = stringResource(Res.string.suggestionsReportFailed)

@@ -62,7 +62,7 @@ enum class StoryKind(val key: String) {
  * **dərhal** dəyişir (optimistik), sonra serverin cavabı ilə düzəlir.
  *
  * Sorğu proses-ömürlü scope-dadır: hekayəni bəyənib dərhal bağlayanda pleyerin kompozisiya scope-u
- * ləğv olunur və sorğu yarıda qalardı (CLAUDE.md, `rememberCoroutineScope`).
+ * ləğv olunur və sorğu yarıda qalardı (docs/DEVELOPMENT.md, `rememberCoroutineScope`).
  */
 @Stable
 internal class StoryLikes private constructor(private val kind: StoryKind) {

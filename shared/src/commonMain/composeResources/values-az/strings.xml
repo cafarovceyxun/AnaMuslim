@@ -1556,4 +1556,11 @@
     <string name="readerTranslPromptSelect">Göstər</string>
     <string name="onboardWbwSuggestTitle">Sözbəsöz tərcümə də əlavə edin</string>
     <string name="onboardWbwSuggestMsg">Ayədəki hər sözün mənası ayrıca görünür.</string>
+    <string name="hadithTrNoticeTitle">Türkcə tərcümə haqqında</string>
+    <string name="hadithTrNoticeBody">Bu bölmədəki hədislərin türkcə tərcüməsi süni intellektlə edilib və səhvlər ola bilər. Tərcümədən irəli gələ biləcək səhvlərə görə heç bir məsuliyyət qəbul etmirik. Hər hədisin ərəbcə əsli tərcümənin yanında verilib.\n\nHər müsəlman öz dinini öyrənməyə və araşdırmağa borcludur; bizim məqsədimiz yalnız bu yolu asanlaşdırmaqdır.\n\nƏrəbcə bilən qardaşlarla iş birliyinə hazırıq. Kömək etmək istəyənlər bizimlə əlaqə saxlaya bilər.</string>
+    <string name="hadithTrNoticeContact">Bizə yazın: %1$s</string>
+    <string name="hadithTrNoticeReadTurkish">Türkcə oxu</string>
+    <string name="hadithTrNoticeReadAzerbaijani">Azərbaycanca oxu</string>
+    <string name="hadithContentLangTurkish">Türkcə</string>
+    <string name="hadithContentLangAzerbaijani">Azərbaycanca</string>
 </resources>

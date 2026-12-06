@@ -5,7 +5,7 @@ package com.cafarovceyxun.anamuslim.utils.app
  *
  * Two methods because the two stores work differently: iOS has an OS-drawn rating sheet that can be
  * requested in place ([requestInAppRating]), while Android's equivalent needs the proprietary Play
- * Core library, which this project deliberately does not depend on (see `OPEN_SOURCE_CHECKLIST.md`
+ * Core library, which this project deliberately does not depend on (see `docs/fdroid/`
  * — an F-Droid build cannot contain it). Android therefore answers `false` and the caller falls
  * back to [openReviewPage], which opens the listing where the review is actually written.
  *
@@ -65,7 +65,7 @@ object AppStoreReviewProvider {
      *
      * The inert default below keeps an unregistered seam from crashing, but it cannot make the
      * feature work — so both the prompt and the overflow menu ask this first and stay hidden
-     * otherwise, rather than showing a button that quietly does nothing (the rule in `CLAUDE.md`).
+     * otherwise, rather than showing a button that quietly does nothing (the rule in `docs/DEVELOPMENT.md`).
      */
     val isAvailable: Boolean get() = provider != null
 }

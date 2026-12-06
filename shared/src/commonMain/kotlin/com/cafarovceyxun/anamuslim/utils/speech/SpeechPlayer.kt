@@ -56,7 +56,7 @@ enum class SpeechFailure {
  *
  * Sintez [synthDispatcher]-də gedir — tək axınlıdır, çünki mühərrik paralel çağırışa hazır deyil.
  * Orkestr [scope]-dadır, kompozisiyada **yox**: ekran fırlansa və ya vərəq bağlansa da səs kəsilmir
- * (CLAUDE.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil»).
+ * (docs/DEVELOPMENT.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil»).
  */
 class SpeechPlayer(
     private val engine: () -> OfflineSpeechEngine?,

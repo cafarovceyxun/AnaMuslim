@@ -27,7 +27,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # CLAUDE.md-dəki dörd yoxlama hədəfindən üçü burada.
+      # Dörd yoxlama hədəfindən üçü (docs/DEVELOPMENT.md → «Qurma və yoxlama»).
       # :shared:compileCommonMainKotlinMetadata vacibdir — üç platforma hədəfi keçsə də,
       # common-only stdlib xətalarını yalnız metadata analizi tutur.
       # Dördüncüsü (iOS) Kotlin/Native-dir, yalnız macOS-da qurulur → ios-target işinə bax.

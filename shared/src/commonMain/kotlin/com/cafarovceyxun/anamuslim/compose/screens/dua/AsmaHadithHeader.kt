@@ -79,7 +79,7 @@ private fun prophetWords(text: String): String? {
 
 private suspend fun loadAsmaHadith(): AsmaHadith? = withContext(Dispatchers.IO) {
     val hadith = RepositoryProvider.hadithDatabase.hadithDao()
-        .getHadithById(NINETY_NINE_NAMES_HADITH_ID)?.toModel()
+        .getHadithById(NINETY_NINE_NAMES_HADITH_ID)?.toModel(turkish = false) // dua/əsma məzmunu azərbaycancadır
         ?: return@withContext null
 
     val arabic = prophetWords(hadith.text_ar) ?: return@withContext null

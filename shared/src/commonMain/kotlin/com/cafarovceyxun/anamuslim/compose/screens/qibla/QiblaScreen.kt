@@ -120,7 +120,7 @@ import kotlin.math.roundToInt
  *
  * ### Sensoru olmayan cihaz
  * [isCompassAvailable] `false` qaytaranda kompas tab-ı **ümumiyyətlə göstərilmir** və bir sətirlik
- * izah verilir — basılan, amma heç nə etməyən düymə qoymaq qadağandır (CLAUDE.md).
+ * izah verilir — basılan, amma heç nə etməyən düymə qoymaq qadağandır (docs/DEVELOPMENT.md).
  */
 @Composable
 fun QiblaScreen() {

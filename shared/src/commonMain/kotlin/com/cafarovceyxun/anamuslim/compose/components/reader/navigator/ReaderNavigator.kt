@@ -70,7 +70,7 @@ fun ReaderNavigator(
     // vərəq onu yarıda kəsir: ekranda köhnə surə qalırdı, app-scoped ViewModel isə yeni surəni
     // «açılmış» sayırdı və həmin surəni bir daha açmaq mümkün olmurdu (tətbiqi tam bağlamaqdan
     // başqa). İş ViewModel-in scope-unda gedir ([ReaderViewModel.navigateTo]), vərəq isə dərhal
-    // bağlanır — CLAUDE.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil».
+    // bağlanır — docs/DEVELOPMENT.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil».
     fun navigateChapter(chapterNo: Int) {
         readerVm.navigateTo(
             ReaderLaunchParams(

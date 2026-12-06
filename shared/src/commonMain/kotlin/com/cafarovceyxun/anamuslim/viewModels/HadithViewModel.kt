@@ -1,5 +1,7 @@
 package com.cafarovceyxun.anamuslim.viewModels
 
+import kotlinx.coroutines.flow.combine
+import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -92,6 +94,16 @@ internal const val DIRECT_VIEW_SLUG = "DIRECT_VIEW"
  */
 private val hadithContentRevision = MutableStateFlow(0)
 
+/**
+ * Bütün instansiyaların bab keşini və axtarış indeksini etibarsız edir. Yazma/silmədən sonra və hədis
+ * məzmununun dili dəyişəndə ([com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage.choose])
+ * çağırılır — keşdəki modellər köhnə dildədir.
+ */
+fun invalidateHadithContentCaches() {
+    hadithContentRevision.update { it + 1 }
+    HadithSearchIndex.invalidate()
+}
+
 class HadithViewModel : ViewModel() {
     private val hadithDao = RepositoryProvider.hadithDatabase.hadithDao()
 
@@ -161,10 +173,7 @@ class HadithViewModel : ViewModel() {
     }
 
     /** Uğurlu yazma/silmədən sonra: hər instansiyanın keşi növbəti oxunuşda düşür. */
-    private fun bumpContentRevision() {
-        hadithContentRevision.update { it + 1 }
-        HadithSearchIndex.invalidate()
-    }
+    private fun bumpContentRevision() = invalidateHadithContentCaches()
 
     // "How much is inside" counters for the index cards, keyed by the parent's slug. A parent that
     // holds nothing is simply absent from the map. `chapterHadithCounts` covers the babs that carry
@@ -257,9 +266,10 @@ class HadithViewModel : ViewModel() {
         
         // Reactive database observation
         viewModelScope.launch(Dispatchers.IO) {
-            hadithDao.getAllVolumesFlow().collect { entities ->
-                _volumes.value = entities.map { it.toModel() }
-            }
+            // Dil açarı da axındadır: türkcə/azərbaycanca keçidində cədvəl dəyişmir, adlar isə dəyişir.
+            hadithDao.getAllVolumesFlow()
+                .combine(HadithContentLanguage.isTurkishFlow) { entities, turkish -> entities.map { it.toModel(turkish) } }
+                .collect { _volumes.value = it }
         }
 
         viewModelScope.launch(Dispatchers.IO) {

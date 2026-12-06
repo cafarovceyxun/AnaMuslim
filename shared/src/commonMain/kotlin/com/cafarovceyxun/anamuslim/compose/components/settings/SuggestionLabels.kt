@@ -65,7 +65,7 @@ fun suggestionReportReasonLabel(reason: String): String = when (reason) {
  *
  * İnterfeys dili ərəbcə olanda `QuranAppTheme` bütün düzülüşü RTL edir və öz istiqamətini təyin
  * etməyən mətn güzgülənir — sətrin əvvəlindəki nömrə ilə sonundakı durğu işarəsi yer dəyişir
- * (bax CLAUDE.md, «Ərəbcə interfeys bütün düzülüşü RTL edir»). Hədis adlarından fərqli olaraq
+ * (bax docs/DEVELOPMENT.md, «Ərəbcə interfeys bütün düzülüşü RTL edir»). Hədis adlarından fərqli olaraq
  * təklifin dili əvvəlcədən bilinmir — istifadəçi nə yazsa, odur. Ona görə burada sabit istiqamət
  * yox, [TextDirection.Content] verilir: paraqrafın istiqamətini mətnin öz ilk hərfi seçir.
  */

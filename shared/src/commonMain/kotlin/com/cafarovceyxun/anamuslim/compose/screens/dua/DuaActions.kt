@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * `AppDestination`), ona görə host verir. Eyni forma [com.cafarovceyxun.anamuslim.compose.screens.hadith.HadithActions]
  * və `ReaderActions`-dakı kimidir.
  *
- * ⚠️ Defolt **`null`-dur, no-op deyil** (CLAUDE.md, «inert default UI-ni azad etmir»): qoşulmamış
+ * ⚠️ Defolt **`null`-dur, no-op deyil** (docs/DEVELOPMENT.md, «inert default UI-ni azad etmir»): qoşulmamış
  * hostda «Hədisi aç» düyməsi **görünmür** — basılıb səssizcə heç nə etmir yerinə. Qaynaq vərəqinin
  * əsas məzmunu onsuz da vurğulanmış mətndir, düymə isə əlavədir.
  */

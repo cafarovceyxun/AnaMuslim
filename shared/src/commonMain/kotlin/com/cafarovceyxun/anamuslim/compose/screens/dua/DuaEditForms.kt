@@ -380,7 +380,7 @@ private fun ArabicField(
 /**
  * Üç redaktə formasının ortaq kadrı.
  *
- * Tam ekran **`Dialog`**-dur (CLAUDE.md qaydası): forma dua/əsma ekranından açılır, o ekran isə
+ * Tam ekran **`Dialog`**-dur (docs/DEVELOPMENT.md qaydası): forma dua/əsma ekranından açılır, o ekran isə
  * özü tam-ekran pəncərədədir — inline emit ediləndə həmin pəncərənin sürüşən sütununun içində
  * qalardı.
  */

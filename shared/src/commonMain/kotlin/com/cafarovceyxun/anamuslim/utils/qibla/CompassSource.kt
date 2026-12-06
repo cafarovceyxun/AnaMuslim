@@ -50,7 +50,7 @@ data class CompassReading(
  * Cihazda istiqamət sensoru varmı.
  *
  * `false` olanda UI kompas rejimini **təklif etməməlidir** — xəritə rejimi sensorsuz da tam
- * işlədiyi üçün ekran sıradan çıxmır. (CLAUDE.md: basılan, amma heç nə etməyən düymə olmasın.)
+ * işlədiyi üçün ekran sıradan çıxmır. (docs/DEVELOPMENT.md: basılan, amma heç nə etməyən düymə olmasın.)
  *
  * ⚠️ iOS **simulyatorunda həmişə `false`-dur** — simulyatorda maqnitometr yoxdur. Yəni kompası
  * yalnız real cihazda yoxlamaq olar; simulyator isə məhz «sensorsuz cihaz» yolunu sınamaq üçün

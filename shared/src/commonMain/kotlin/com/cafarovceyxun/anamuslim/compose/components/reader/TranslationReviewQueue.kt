@@ -136,7 +136,7 @@ fun rememberTranslationReviewViewModel(): TranslationReviewViewModel =
  * Tərcümə yoxlanışının təkliflərini bir-bir oxuyub qərar vermək üçün **tam ekran növbə**: ərəb mətni,
  * hazırkı tərcümə ilə təklifin fərqi, səbəb və dörd düymə — rədd et / keç / düzəlt / təsdiq et.
  *
- * `Dialog`-dur, inline yox: host [ReaderProvider]-in içindədir (CLAUDE.md, «Tam ekran səth `Dialog`
+ * `Dialog`-dur, inline yox: host [ReaderProvider]-in içindədir (docs/DEVELOPMENT.md, «Tam ekran səth `Dialog`
  * olmalıdır»). Bütün nəticə mesajları dialoqun öz zolağında göstərilir — iOS-da dialoqun üstündəki
  * toast onunla birlikdə sökülə bilər. Qərar gecikmə ilə yazılır, «Geri al» zolaqdadır
  * ([TranslationReviewViewModel.UNDO_WINDOW_MS]). Növbə bağlananda oxucu son baxılan ayəyə keçir.

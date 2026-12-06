@@ -10,11 +10,10 @@ carries its own license and copyright, held by its original publisher. They are
 included here for convenience and remain the property of their respective
 owners.
 
-> ⚠️ **Action required before public release / redistribution:** confirm that
-> the redistribution terms of every asset below permit inclusion in a public,
-> GPLv3-licensed repository. Where a license does not permit bundling, the asset
-> must be removed from the repo and downloaded at runtime instead. See
-> [OPEN_SOURCE_CHECKLIST.md](OPEN_SOURCE_CHECKLIST.md).
+> Every asset below is listed with the terms it is used under. Anything whose
+> licence does not allow it to sit in a GPLv3 repository is downloaded at runtime
+> instead of being bundled. If you spot an asset that looks misattributed or
+> mislicensed, please [open an issue](https://github.com/cafarovceyxun/AnaMuslim/issues).
 
 ## Assets in this repository
 

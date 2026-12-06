@@ -1587,4 +1587,11 @@
     <string name="readerTranslPromptSelect">عرض</string>
     <string name="onboardWbwSuggestTitle">أضف الترجمة كلمة بكلمة</string>
     <string name="onboardWbwSuggestMsg">يظهر معنى كل كلمة في الآية على حدة.</string>
+    <string name="hadithTrNoticeTitle">حول الترجمة التركية</string>
+    <string name="hadithTrNoticeBody">تمت الترجمة التركية للأحاديث في هذا القسم بالذكاء الاصطناعي وقد تحتوي على أخطاء. لا نتحمل أي مسؤولية عن الأخطاء التي قد تنشأ عن الترجمة. النص العربي الأصلي لكل حديث معروض بجانب الترجمة.\n\nكل مسلم مكلف بتعلم دينه والبحث فيه، وغايتنا إنما هي تيسير هذا الطريق.\n\nنحن مستعدون للتعاون مع الإخوة الذين يعرفون العربية، ومن أراد المساعدة فليتواصل معنا.</string>
+    <string name="hadithTrNoticeContact">راسلونا: %1$s</string>
+    <string name="hadithTrNoticeReadTurkish">اقرأ بالتركية</string>
+    <string name="hadithTrNoticeReadAzerbaijani">اقرأ بالأذربيجانية</string>
+    <string name="hadithContentLangTurkish">التركية</string>
+    <string name="hadithContentLangAzerbaijani">الأذربيجانية</string>
 </resources>

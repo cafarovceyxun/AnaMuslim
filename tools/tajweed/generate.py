@@ -12,7 +12,7 @@ and QA artefacts under tools/tajweed/qa/.
 The output format is documented byte-for-byte in FORMAT.md; the Kotlin importer is
 written from that file alone. See README.md for how to run and data-source licensing.
 
-Pipeline (mirrors TAJWEED_PLAN.md "Faza 1", steps 1-7):
+Pipeline:
 
   1. Download/cache cpfair rule annotations + Tanzil Uthmani reference text; assert the
      cpfair character offsets land on the expected letters in the Tanzil text.
@@ -78,7 +78,7 @@ ALQ_TAJWEED_URL = "https://api.alquran.cloud/v1/quran/quran-tajweed"
 ALQ_TAJWEED_CACHE = os.path.join(CACHE, "alquran-tajweed.json")
 
 # --------------------------------------------------------------------------------------
-# Colour classes  (TAJWEED_PLAN.md "Rəng palitrası") — granular Turkish-style convention
+# Colour classes — granular Turkish-style convention
 # --------------------------------------------------------------------------------------
 # class id -> (ARGB 0xAARRGGBB, [cpfair rule names])
 # The ARGB values are the AMOLED palette and MUST stay in sync with the render authority,

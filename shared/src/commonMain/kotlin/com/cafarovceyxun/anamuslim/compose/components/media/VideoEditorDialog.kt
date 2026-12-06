@@ -109,7 +109,7 @@ import kotlin.math.roundToInt
  * naviqasiya zolaqları) və **səs**. «Hazır» videonu seçimlərlə sıxışdırır və nəticəni [onFinished]-ə
  * verir; ləğvdə `null`.
  *
- * Tam ekran səth olduğu üçün `Dialog`-dur (bax CLAUDE.md «Tam ekran səth `Dialog` olmalıdır»):
+ * Tam ekran səth olduğu üçün `Dialog`-dur (bax docs/DEVELOPMENT.md «Tam ekran səth `Dialog` olmalıdır»):
  * seçici admin siyahısının kartından çağırılır. Kodlama gedərkən dialoq bağlanmır — kodlama
  * dialoqun scope-undadır və bağlanması onu ləğv edərdi.
  */

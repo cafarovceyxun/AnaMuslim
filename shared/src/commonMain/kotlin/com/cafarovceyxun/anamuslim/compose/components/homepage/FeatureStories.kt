@@ -552,7 +552,7 @@ private fun TextStorySlide(note: String) {
 }
 
 /**
- * Tam ekran hekayə baxışı. `Dialog` olaraq açılır (inline emit yox) — bax CLAUDE.md, «Tam ekran
+ * Tam ekran hekayə baxışı. `Dialog` olaraq açılır (inline emit yox) — bax docs/DEVELOPMENT.md, «Tam ekran
  * səth `Dialog` olmalıdır»: ana səhifə gələcəkdə modal vərəqin altından da göstərilə bilər.
  */
 @Composable

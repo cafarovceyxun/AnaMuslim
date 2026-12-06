@@ -502,7 +502,9 @@ private fun HadithEdit.matchesSearch(query: String): Boolean =
     query.isBlank() ||
             text_az?.contains(query, ignoreCase = true) == true ||
             text_ar?.contains(query, ignoreCase = true) == true ||
-            editor_email?.contains(query, ignoreCase = true) == true
+            editor_email?.contains(query, ignoreCase = true) == true ||
+            // «Buraxılma», «Ravi» kimi yoxlanış növləri ilə toplu seçim üçün
+            reason?.contains(query, ignoreCase = true) == true
 
 private val HadithEdit.statusKey: String
     get() = status?.lowercase() ?: STATUS_PENDING
@@ -914,7 +916,17 @@ private fun HadithEditsList(
                     )
                     Spacer(Modifier.height(8.dp))
                 }
-                MetadataRow(stringResource(Res.string.source), edit.source ?: "—")
+                // Yoxlanış təklifi niyə dəyişdiyini özü deyir (`hadith_edits.reason`).
+                edit.reason?.takeIf { it.isNotBlank() }?.let { reason ->
+                    Text(
+                        text = reason,
+                        style = typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                // null mənbə «dəyişmir» deməkdir (təsdiq trigger-i coalesce edir), «silinir» yox.
+                edit.source?.let { MetadataRow(stringResource(Res.string.source), it) }
                 MetadataRow(stringResource(Res.string.label_editor), edit.editor_email ?: "—")
                 edit.note?.takeIf { it.isNotBlank() }?.let {
                     MetadataRow(stringResource(Res.string.strTitleNote), it)

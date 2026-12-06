@@ -134,7 +134,7 @@ data class SuggestionTicket(
 /**
  * `suggestion_report_summary` view-unun sətri — bir ictimai təklifə gələn **gözləyən** bildirişlərin
  * sayı. View `security_invoker`-dir və cədvəlin RLS-i yalnız adminə açıqdır, ona görə başqası üçün
- * boş qayıdır. Sətirlər klientdə sayılmır: PostgREST bir cavabda 1000 sətir verir (CLAUDE.md).
+ * boş qayıdır. Sətirlər klientdə sayılmır: PostgREST bir cavabda 1000 sətir verir (docs/DEVELOPMENT.md).
  */
 @Serializable
 data class SuggestionReportSummary(

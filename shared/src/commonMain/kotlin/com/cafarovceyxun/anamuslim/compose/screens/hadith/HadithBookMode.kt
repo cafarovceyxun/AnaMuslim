@@ -482,7 +482,7 @@ fun HadithOptionsSheet(
     /**
      * Hədisin dua olan hissəsini işarələyib «Dualar» bölməsinə əlavə edir.
      *
-     * ⚠️ Defolt **yoxdur** — CLAUDE.md-dəki «paylaşılan ekrana default-lu davranış callback-i vermə»
+     * ⚠️ Defolt **yoxdur** — docs/DEVELOPMENT.md-dəki «paylaşılan ekrana default-lu davranış callback-i vermə»
      * qaydası: no-op default veriləndə düymə hər hansı hostda səssizcə heç nə etməzdi.
      */
     onAddToDua: (Hadith) -> Unit,

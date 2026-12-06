@@ -487,7 +487,7 @@ private fun AnnouncementCard(
     val failedMsg = stringResource(Res.string.suggestionsImageFailed)
 
     // Platformada seçici yoxdursa `null` gəlir və düymə ümumiyyətlə görünmür — basılıb heç nə
-    // etməyən düymədən yaxşıdır (CLAUDE.md, «Provider/DI seam qaydası»).
+    // etməyən düymədən yaxşıdır (docs/DEVELOPMENT.md, «Provider/DI seam qaydası»).
     val pickMedia = rememberMediaPicker { result ->
         when (result) {
             is MediaPickResult.Picked -> onPickMedia(result.media)

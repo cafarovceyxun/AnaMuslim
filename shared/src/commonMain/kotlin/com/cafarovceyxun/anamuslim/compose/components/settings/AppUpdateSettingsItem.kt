@@ -46,7 +46,7 @@ fun AppUpdateSettingsItem(openStore: (() -> Unit)?) {
     val scope = rememberCoroutineScope()
     var checking by remember { mutableStateOf(false) }
 
-    // Read up front, not with the suspending `getString` after the request (see CLAUDE.md).
+    // Read up front, not with the suspending `getString` after the request (see docs/DEVELOPMENT.md).
     val upToDate = stringResource(Res.string.strMsgAppUpToDate)
     val checkFailed = stringResource(Res.string.strMsgUpdateCheckFailed)
     val checkingLabel = stringResource(Res.string.strLabelUpdateChecking)

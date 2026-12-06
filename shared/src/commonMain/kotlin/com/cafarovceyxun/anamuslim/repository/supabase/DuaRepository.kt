@@ -19,7 +19,7 @@ import kotlinx.serialization.json.Json
  * Oxu hamıya açıqdır, yazma isə yalnız giriş etmiş istifadəçiyə — **və yalnız öz sətrinə** (admin
  * hamısına). Qapı bazadadır, klientdə admin yoxlaması yoxdur.
  *
- * ⚠️ RLS bir əməliyyatı bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır (CLAUDE.md), ona
+ * ⚠️ RLS bir əməliyyatı bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır (docs/DEVELOPMENT.md), ona
  * görə hər yazma `select()` ilə gedir və qayıdan sətir sayı yoxlanılır — əks halda əməliyyat
  * uğurlu görünər, amma heç nə dəyişməzdi.
  */

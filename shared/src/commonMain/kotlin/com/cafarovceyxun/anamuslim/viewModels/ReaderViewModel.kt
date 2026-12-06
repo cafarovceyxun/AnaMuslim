@@ -354,7 +354,7 @@ class ReaderViewModel : ReaderProviderViewModel() {
      * Oxucunu istənilən ayəyə aparır — cari rejimdə qalaraq; ayə başqa surədədirsə görünüş həmin
      * surəyə keçir. Yoxlanış vərəqi bunu hər addımda çağırır: vərəq ekranın yarısını örtür, yuxarıda
      * isə ayə hər iki tərcümə ilə görünür. ViewModel scope-unda işləyir (vərəq bağlansa da yarımçıq
-     * qalmasın — CLAUDE.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil»).
+     * qalmasın — docs/DEVELOPMENT.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil»).
      */
     fun jumpToVerse(chapterNo: Int, verseNo: Int) {
         val mode = readerMode.value ?: return
@@ -638,7 +638,7 @@ class ReaderViewModel : ReaderProviderViewModel() {
      * yox: naviqator modal vərəqdədir və seçimdən dərhal sonra vərəq bağlanır, yəni onun
      * kompozisiyası (deməli scope-u da) [initReader] hələ bazadan oxuyarkən **ölür**. Yarımçıq
      * qalan açılış isə görünəndən betər zərər verirdi — bax [initReader]-in imza qeydi.
-     * CLAUDE.md-dəki «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil» qaydası.
+     * docs/DEVELOPMENT.md-dəki «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil» qaydası.
      */
     fun navigateTo(params: ReaderLaunchParams) {
         viewModelScope.launch { initReader(params) }

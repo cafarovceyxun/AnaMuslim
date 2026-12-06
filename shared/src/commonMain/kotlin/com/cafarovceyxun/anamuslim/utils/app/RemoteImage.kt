@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
  * Coil/Kamel kimi kitabxana **qəsdən əlavə edilmədi**: onların KMP variantları Ktor-u özləri ilə
  * gətirir və Gradle konflikti «ən yüksək versiya qalib» ilə həll etdiyi üçün bu, `ktor-client-core`
  * versiyasını sürüşdürə bilər — həmin nasazlıq yalnız Kotlin/Native-də, runtime-da çıxır
- * (bax CLAUDE.md, «Asılılıq versiya sürüşməsi tələsi»). Bizə lazım olan isə bir neçə kiçik PNG-dir:
+ * (bax docs/DEVELOPMENT.md, «Asılılıq versiya sürüşməsi tələsi»). Bizə lazım olan isə bir neçə kiçik PNG-dir:
  * paylaşılan Ktor klienti ilə endirmək və Compose Resources-un `decodeToImageBitmap()`-i ilə açmaq
  * kifayətdir.
  */

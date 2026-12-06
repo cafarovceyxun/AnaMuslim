@@ -135,7 +135,12 @@ data class HadithEdit(
      * aşağıdakı mətn sahələri heç yerə köçürülmür — onlar yalnız paneldə «nə silinir» sualına cavab
      * vermək üçün silinən sətrin surətidir.
      */
-    val is_delete: Boolean = false
+    val is_delete: Boolean = false,
+    /**
+     * Təklifin səbəbi — yalnız yoxlanış təkliflərində doludur (`editor_email = 'muheymin-audit'`),
+     * təsdiqdə əsas cədvələ köçmür. `note`-dan fərqlidir: o, hədisin öz haşiyəsidir və köçür.
+     */
+    val reason: String? = null,
 )
 
 /**

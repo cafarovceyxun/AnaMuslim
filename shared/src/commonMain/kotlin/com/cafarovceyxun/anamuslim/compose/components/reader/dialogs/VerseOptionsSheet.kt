@@ -88,7 +88,7 @@ fun VerseOptionsSheet(
     /**
      * Ayənin dua olan hissəsini işarələyib «Dualar» bölməsinə əlavə edir.
      *
-     * ⚠️ Defolt **yoxdur** (CLAUDE.md, «paylaşılan ekrana default-lu davranış callback-i vermə»):
+     * ⚠️ Defolt **yoxdur** (docs/DEVELOPMENT.md, «paylaşılan ekrana default-lu davranış callback-i vermə»):
      * seçim ekranı vərəq bağlandıqdan sonra açılmalıdır, ona görə vəziyyət vərəqdə yox,
      * `ReaderProvider`-də yaşayır.
      */
@@ -310,7 +310,7 @@ private fun VodOptionItem(
  * Ayəni növbəyə salmazdan əvvəl **aralığın sonunu** soruşur — «bir neçə ayəni birdən günün ayəsi
  * etmək» tələbi buradadır. Boş buraxılanda tək ayə düşür.
  *
- * Öz `Dialog` pəncərəsindədir (CLAUDE.md, «tam ekran səth `Dialog` olmalıdır» ilə eyni səbəb):
+ * Öz `Dialog` pəncərəsindədir (docs/DEVELOPMENT.md, «tam ekran səth `Dialog` olmalıdır» ilə eyni səbəb):
  * onu açan səth modal vərəqdir, inline emit edilsə vərəqin pəncərəsinin altında qalardı.
  */
 @Composable

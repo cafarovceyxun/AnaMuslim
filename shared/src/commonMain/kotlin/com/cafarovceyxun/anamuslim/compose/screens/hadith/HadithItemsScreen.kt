@@ -2,6 +2,8 @@
 
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithTurkish
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithEditingAllowed
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_left
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_right
@@ -359,7 +361,8 @@ fun HadithItemsScreen(
     val authViewModel = viewModel { AuthViewModel() }
     val session by authViewModel.session.collectAsStateWithLifecycle()
     val isAuthorized = session != null
-    val isAuthenticated = session != null
+    // Türkcə rejimdə model türkcə mətni daşıyır — redaktə bağlıdır (bax HadithContentLanguage).
+    val isAuthenticated = rememberHadithEditingAllowed(session != null)
 
     val hadiths by hadithViewModel.hadiths.collectAsStateWithLifecycle()
     // Məzmun versiyası: redaktordan qayıdanda slug-lar dəyişmir, ona görə məzmunu bazadan yenidən
@@ -663,13 +666,15 @@ fun HadithItemsScreen(
     // Növbə ekranın **cari** siyahısıdır: qarışıq rejimdə vərəqləyicinin açıq babı, tərcümə/ərəbcə
     // rejimlərində bütöv cild — oxu bab bitəndə növbəti baba keçir.
     val speech = rememberHadithSpeechLauncher()
+    // Səs modeli azərbaycancadır — türkcə mətni oxuya bilməz, ona görə türkcə rejimdə dinləmə yoxdur.
+    val speechAvailable = speech.isAvailable && !rememberHadithTurkish()
     val speechState by HadithSpeech.player.state.collectAsStateWithLifecycle()
     val speakingHadithId = (speechState as? SpeechState.Active)?.item?.id
     fun currentSpeechList(): List<Hadith> =
         if (selectedTab == 0) pagerHadiths
         else processedItems.mapNotNull { (it as? HadithListItem.HadithItem)?.hadith }
     val onListen: ((Hadith) -> Unit)? =
-        if (speech.isAvailable) {
+        if (speechAvailable) {
             { hadith -> speech.listen(hadith, currentSpeechList()) }
         } else null
 
@@ -1531,7 +1536,7 @@ fun HadithItemsScreen(
                                 pagerItemOffset = itemOffset
                             },
                             speakingHadithId = speakingHadithId,
-                            onListenRequest = if (speech.isAvailable) {
+                            onListenRequest = if (speechAvailable) {
                                 { hadith, pageList -> speech.listen(hadith, pageList) }
                             } else null,
                             pinchZoomEnabled = pinchZoomEnabled,
@@ -1897,7 +1902,7 @@ fun HadithItemsScreen(
         isOpen = showSettings,
         onDismiss = { showSettings = false },
         onOpenAllSettings = { hadithActions.onOpenSettings() },
-        onOpenSpeech = if (speech.isAvailable) speech::openSettings else null,
+        onOpenSpeech = if (speechAvailable) speech::openSettings else null,
     )
 
     // Paylaşılan hədisin ağacdakı yeri — «əlavə qaynaq» sətri. Ekrandakı cari slug-lardan yox,
@@ -3378,7 +3383,7 @@ fun HadithCard(
                 }
             }
 
-            val arabicStyle = if (viewMode == 1) {
+            val arabicBaseStyle = if (viewMode == 1) {
                 MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 28.sp * arabicSizeMult,
                     lineHeight = (28.sp * arabicSizeMult) * 1.6,
@@ -3394,6 +3399,8 @@ fun HadithCard(
                     fontFamily = arabicFontFamily
                 )
             }
+            // Sağa düzülüş kifayət deyil: istiqamət verilməsə iki nöqtə/mötərizə sətrin yanlış ucuna düşür.
+            val arabicStyle = arabicBaseStyle.withScriptDirection(arabic = true, arabicFontFamily = arabicFontFamily)
 
             val translationStyle = MaterialTheme.typography.bodyLarge.copy(
                 fontSize = 17.sp * azerbaijaniSizeMult,

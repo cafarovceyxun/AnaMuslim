@@ -5,6 +5,7 @@
 
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithEditingAllowed
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -408,7 +409,8 @@ fun HadithVolumeContentsScreen(
     val viewModel = viewModel(appScopedViewModelStoreOwner()) { HadithViewModel() }
     val authViewModel = viewModel { AuthViewModel() }
     val session by authViewModel.session.collectAsState()
-    val isAuthenticated = session != null
+    // Türkcə rejimdə model türkcə mətni daşıyır — redaktə bağlıdır (bax HadithContentLanguage).
+    val isAuthenticated = rememberHadithEditingAllowed(session != null)
 
     val outline by viewModel.volumeOutline.collectAsState()
     LaunchedEffect(volumeSlug) { viewModel.fetchVolumeOutline(volumeSlug) }

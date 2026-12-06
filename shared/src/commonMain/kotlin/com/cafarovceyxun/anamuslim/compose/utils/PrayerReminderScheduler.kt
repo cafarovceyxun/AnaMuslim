@@ -7,7 +7,7 @@ package com.cafarovceyxun.anamuslim.compose.utils
  * planlayıcısına və receiver-lərinə söykənir, `shared/androidMain` isə `:app`-ı görmür.
  *
  * ⚠️ Qeydiyyatsız qalanda **çökür** (`error(...)`), inert default yoxdur — hər iki platformada
- * tətbiqi var, ona görə qurulmamış provider yalnız wiring səhvi ola bilər. CLAUDE.md-dəki seam
+ * tətbiqi var, ona görə qurulmamış provider yalnız wiring səhvi ola bilər. docs/DEVELOPMENT.md-dəki seam
  * qaydası: «hər platformada tətbiqi olan seam → `?: error(...)`».
  */
 interface PrayerReminderScheduler {

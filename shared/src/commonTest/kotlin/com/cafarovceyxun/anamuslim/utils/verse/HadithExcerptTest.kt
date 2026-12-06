@@ -151,4 +151,15 @@ class HadithExcerptTest {
 
         assertEquals(hadith, content.displayTextAz)
     }
+
+    @Test
+    fun turkishNarrationsPairWithArabic() {
+        val pairs = HadithExcerpt.pairedNarrations(
+            arabic = "مالك،عن نافع. (مالك-٧١).\nوفي رواية:\n-حدثنا سفيان. (الحميدي-٩٩٧).",
+            translation = "106. Malik, Nafi'den. (Malik-71).\nBaşka bir rivayette:\n-Bize Süfyan tahdis etti. (Humeydi-997).",
+        )
+        assertEquals(2, pairs?.size)
+        assertEquals(true, pairs?.get(1)?.second?.startsWith("Başka bir rivayette"))
+        assertEquals(true, pairs?.get(1)?.second?.let { HadithExcerpt.hasNarrationMarker(it) })
+    }
 }

@@ -7,7 +7,7 @@ import android.content.Context
  *
  * [requestInAppRating] is always false: Play's in-app review sheet only exists in
  * `com.google.android.play:review`, a proprietary library. Adding it would put a non-free
- * dependency in the APK, which the F-Droid / IzzyOnDroid plan in `OPEN_SOURCE_CHECKLIST.md` cannot
+ * dependency in the APK, which an F-Droid / IzzyOnDroid build (`docs/fdroid/`) cannot
  * carry, so the prompt falls back to the listing instead. Play's own policy is satisfied either
  * way — what it forbids is asking for a particular star count or filtering who gets to see the
  * flow, not linking to the listing.

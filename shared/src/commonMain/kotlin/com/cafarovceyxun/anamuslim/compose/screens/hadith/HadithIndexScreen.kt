@@ -2,6 +2,7 @@
 
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithEditingAllowed
 import com.cafarovceyxun.anamuslim.compose.components.common.CollapsingAppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
 import com.cafarovceyxun.anamuslim.compose.components.common.rememberCollapsingAppBarState
@@ -15,6 +16,8 @@ import com.cafarovceyxun.anamuslim.resources.strHintSearch
 import com.cafarovceyxun.anamuslim.resources.strLabelCountBooks
 import com.cafarovceyxun.anamuslim.resources.strMsgDownloadHadithsFirst
 import com.cafarovceyxun.anamuslim.resources.strTitleAddVolume
+import com.cafarovceyxun.anamuslim.resources.hadithTrNoticeTitle
+import com.cafarovceyxun.anamuslim.resources.dr_icon_info
 import com.cafarovceyxun.anamuslim.resources.strTitleHadith
 import com.cafarovceyxun.anamuslim.resources.strTitleSettings
 import com.cafarovceyxun.anamuslim.compose.utils.appScopedViewModelStoreOwner
@@ -362,7 +365,8 @@ fun HadithIndexScreen(
 
     val authViewModel = viewModel { AuthViewModel() }
     val session by authViewModel.session.collectAsStateWithLifecycle()
-    val isAuthenticated = session != null
+    // Türkcə rejimdə model türkcə mətni daşıyır — redaktə bağlıdır (bax HadithContentLanguage).
+    val isAuthenticated = rememberHadithEditingAllowed(session != null)
 
     LaunchedEffect(Unit) {
         EventBus.events.collectLatest { event ->
@@ -692,6 +696,23 @@ private fun HadithVolumesList(
     val topAppBarState = rememberCollapsingAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
+    // Türkcə interfeysdə: ilk girişdə xəbərdarlıq (seçim məcburidir), sonra «ⓘ» ilə yenidən açılır.
+    // `answered` seçim yazılana qədər dialoqun bir kadr təkrar açılmasının qarşısını alır.
+    val turkishOffered = rememberHadithTurkishOffered()
+    val choicePending = rememberHadithTurkishChoicePending()
+    var noticeAnswered by remember { mutableStateOf(false) }
+    var showNotice by rememberSaveable { mutableStateOf(false) }
+    val firstTimeNotice = choicePending && !noticeAnswered
+    if (firstTimeNotice || showNotice) {
+        HadithTurkishNoticeDialog(
+            firstTime = firstTimeNotice,
+            onDismiss = {
+                noticeAnswered = true
+                showNotice = false
+            },
+        )
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -702,7 +723,18 @@ private fun HadithVolumesList(
                 scrollBehavior = scrollBehavior,
                 logo = painterResource(Res.drawable.dr_icon_read_quran),
                 onBack = onBack,
+                centerContent = if (turkishOffered) ({ HadithContentLanguageTabs() }) else null,
                 actions = {
+                    if (turkishOffered) {
+                        val noticeLabel = stringResource(Res.string.hadithTrNoticeTitle)
+                        SimpleTooltip(text = noticeLabel) {
+                            IconButton(
+                                onClick = { showNotice = true },
+                                painter = painterResource(Res.drawable.dr_icon_info),
+                                contentDescription = noticeLabel,
+                            )
+                        }
+                    }
                     val settingsLabel = stringResource(Res.string.strTitleSettings)
                     SimpleTooltip(text = settingsLabel) {
                         IconButton(

@@ -1561,4 +1561,11 @@
     <string name="readerTranslPromptSelect">Göster</string>
     <string name="onboardWbwSuggestTitle">Kelime kelime meal de ekleyin</string>
     <string name="onboardWbwSuggestMsg">Ayetteki her kelimenin anlamı ayrı ayrı görünür.</string>
+    <string name="hadithTrNoticeTitle">Türkçe Çeviri Hakkında</string>
+    <string name="hadithTrNoticeBody">Bu bölümdeki hadislerin Türkçe çevirisi yapay zekâ ile yapılmıştır ve hatalar içerebilir. Çeviriden doğabilecek hatalar için hiçbir sorumluluk kabul etmiyoruz. Her hadisin Arapça aslı çevirinin yanında verilmiştir.\n\nHer Müslüman dinini öğrenmek ve araştırmakla yükümlüdür; bizim amacımız yalnızca bu yolu kolaylaştırmaktır.\n\nArapça bilen kardeşlerimizle iş birliğine hazırız. Yardım etmek isteyenler bizimle iletişime geçebilir.</string>
+    <string name="hadithTrNoticeContact">Bize yazın: %1$s</string>
+    <string name="hadithTrNoticeReadTurkish">Türkçe oku</string>
+    <string name="hadithTrNoticeReadAzerbaijani">Azerbaycanca oku</string>
+    <string name="hadithContentLangTurkish">Türkçe</string>
+    <string name="hadithContentLangAzerbaijani">Azerbaycanca</string>
 </resources>

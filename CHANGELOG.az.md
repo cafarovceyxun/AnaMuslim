@@ -1,11 +1,94 @@
-[![English](https://img.shields.io/badge/English-6E7681?style=for-the-badge&logo=googletranslate&logoColor=white)](CHANGELOG.md)
-![Azərbaycanca](https://img.shields.io/badge/Az%C9%99rbaycanca-1F6FEB?style=for-the-badge)
-
 # Dəyişikliklər
+
+[English](CHANGELOG.md) · **Azərbaycanca**
 
 İstifadəçiyə görünən dəyişikliklər burada toplanır. Mağaza buraxılışlarının qısa
 «Yeniliklər» mətnləri `fastlane/metadata/` altındadır; tam özəllik istinadı isə
 [FEATURES.az.md](FEATURES.az.md) faylındadır.
+
+---
+
+## 2026.11.15 — 2026-11-15
+
+Android və iOS. 2026.10.29 versiyası heç vaxt yayımlanmayıb; onun dəyişiklikləri də buradadır.
+
+### Yeni
+
+- **Hədisləri dinləyin.** Hədislər azərbaycanca səslə oxunur; səs telefonun özündə
+  qurulur, yəni internet lazım deyil. Səs modeli bir dəfə endirilir.
+- **Yeni loqo və ikon.**
+- **İlk açılışda tərcümə addımı** — tərcümə, hədis kitabxanası və sözbəsöz bir
+  düymə ilə yüklənir.
+- Qiblə xəritəsində telefonun baxdığı istiqamət görünür.
+
+### Dəyişdi
+
+- Axtarış yapışdırılan uzun mətni və kiçik yazı fərqlərini də tapır.
+- Ayə və hədis paylaşmaq bir addımdır: mətn, şəkil və ya pano.
+- Yeni hədis və tərcümə düzəlişləri daha tez gəlir, tətbiq uzun müddət arxa fonda
+  qalandan sonra da (yoxlama artıq gündə bir dəfə yox, saatda bir dəfədir).
+
+### Düzəldildi
+
+- Bəzi qarilərin səsi yüklənmirdi.
+
+---
+
+## 2026.10.17 — 2026-10-17
+
+iOS. Android-də eyni dəyişikliklər 2026.11.15 ilə gəldi.
+
+### Yeni
+
+- Ana ekran üçün **qiraət pleyeri vidceti**: oxut, dayandır, ayə və surələr
+  arasında keç.
+- **Azərbaycanca sözbəsöz.**
+- Hekayələri bəyənmək olur — ortaya iki dəfə toxunaraq və ya ürəyə basaraq.
+- Həcc bələdçisinə «Həcc kimə vacibdir» bölməsi əlavə olundu.
+
+### Dəyişdi
+
+- Hekayə videoları daha aydındır, artıq baxılmış video dərhal başlayır.
+- «Allahın doxsan doqquz adı var» hədisi Əsmaül Hüsnə siyahısını açır.
+- Backend layihənin öz serverinə köçdü — bağlantı daha sürətli və etibarlıdır.
+- Həcc və namaz bələdçilərində düzəlişlər.
+
+---
+
+## 2026.10.05 — 2026-10-05
+
+### Yeni
+
+- **Namaz bələdçisi** — dəstəmaz, qüsl və təyəmmüm şəkillərlə; əzan və namazın
+  addımları; camaat, Cümə və bayram namazları; nafilə və cənazə. Hər addım hədis
+  dəlili ilə.
+- **Həcc və Ümrə bələdçisi** — Həcc günləri üzrə addımlar, ihram, miqatlar, təvaf
+  və səy sayğacı.
+- Çoxhissəli dualarda sayğac, namaz vidcetinə yeni ikonlar.
+
+### Dəyişdi
+
+- Hədis ekranlarında axtarış artıq bütün hədislərdə gedir.
+- Ayə və hədis vərəqini yana sürüşdürüb növbəti axtarış nəticəsinə keçmək olur.
+
+---
+
+## 2026.09.19 — 2026-09-19
+
+### Yeni
+
+- **Dualar və Əsmaül Hüsnə** — axtarış, əlfəcin, qeyd, paylaşma və şəkil kimi
+  eksportla iki yeni bölmə.
+- Səhər və axşam zikrləri üçün bildiriş.
+- Oxumağa davam et, ✓ oxundu nişanı, mövzu naviqatoru və çoxhissəli dualar.
+- Axtarışa əhatə filtri, oxucuya «səhifədə tap» zolağı. Sarı axtarış vurğusu
+  artıq Quranda da işləyir.
+
+### Düzəldildi
+
+- Mağaza versiyasında namaz bildirişlərinin səsi çalınmırdı.
+- Yeniləmədən sonra ana ekran vidcetləri bir-birinin məzmununu göstərə bilirdi.
+- Oxucudan başqa surə açanda bəzən ekranda köhnə surə qalırdı.
 
 ---
 

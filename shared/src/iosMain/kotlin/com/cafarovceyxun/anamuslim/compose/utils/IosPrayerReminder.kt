@@ -69,7 +69,7 @@ object IosPrayerReminder : PrayerReminderScheduler {
      *
      * Ekran açmaq üçün ayrıca hook yoxdur — bildirişə toxunmaq tətbiqi açır, istifadəçi isə onsuz
      * da ana ekranda kartı görür. Ayrı naviqasiya seam-i əlavə etmək iki hostda doldurulmalı yeni
-     * bir lambda deməkdir və o tələ CLAUDE.md-də ayrıca qeyd olunub.
+     * bir lambda deməkdir və o tələ docs/DEVELOPMENT.md-də ayrıca qeyd olunub.
      */
     fun registerTapHandler() {
         IosNotificationCenterDelegate.register(KIND, REQUEST_PREFIX) { }

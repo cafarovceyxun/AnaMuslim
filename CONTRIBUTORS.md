@@ -1,11 +1,17 @@
-### ❤️ Thanks to these amazing people for their useful contributions:
+# Contributors
+
+## Upstream (QuranApp)
+
+AnaMuslim is built on [QuranApp](https://github.com/AlfaazPlus/QuranApp). The
+people below contributed to that project, and AnaMuslim would not exist without
+their work.
 
 - Localization works: [Goran Gharib](https://facebook.com/GoRaN9O)
 - Homepage graphics: [ARBoyGo](https://github.com/ARBoyGo)
 - Landing page: [Qomarul Hasan](https://github.com/qomarhsn)
 - Noorehuda script integration: [Luciogi](https://github.com/Luciogi)
 
-### App Translations
+### App translations (QuranApp)
 
 - Arabic (ar) - Mar
 - Bengali (bn) - [Manjur Muammar Rashidi](https://github.com/rashidi77) and [Mahmud Khan](https://github.com/MAHMUDflmrkh)

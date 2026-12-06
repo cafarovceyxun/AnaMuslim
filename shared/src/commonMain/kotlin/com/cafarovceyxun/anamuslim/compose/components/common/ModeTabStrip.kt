@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -21,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.SimpleTooltip
@@ -31,8 +36,9 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Bir tabın nişanı.
  *
- * İki forma var, çünki oxucu `AppIcons` vektorlarını, hədis və dua isə `ic_mode_*` resurslarını
- * işlədir — zolağı ortaqlaşdırmaq üçün ikisini də qəbul etmək lazım gəlir.
+ * Oxucu `AppIcons` vektorlarını, hədis və dua isə `ic_mode_*` resurslarını işlədir. Üçüncü forma
+ * — [Text] — şəkli olmayan seçim üçündür (məs. hədis məzmununun dili: «TR» / «AZ»): seçilməmiş
+ * tab etiketsiz qaldığı üçün nişan tək başına tanınmalıdır, dil kodu isə bayraqdan dəqiqdir.
  */
 @Immutable
 sealed interface ModeTabIcon {
@@ -41,6 +47,10 @@ sealed interface ModeTabIcon {
 
     @Immutable
     data class Painted(val resource: DrawableResource) : ModeTabIcon
+
+    /** İkon yerinə qısa mətn (bir-iki hərf); ikonla eyni rəng və hündürlükdə çəkilir. */
+    @Immutable
+    data class Text(val text: String) : ModeTabIcon
 }
 
 @Immutable
@@ -125,6 +135,24 @@ fun ModeTabStrip(
                                 modifier = Modifier.size(20.dp),
                                 tint = tint,
                             )
+
+                            // Hündürlük ikonlarla eynidir (20dp), en isə mətnə görə — «TR» sığsın.
+                            is ModeTabIcon.Text -> Box(
+                                modifier = Modifier
+                                    .heightIn(min = 20.dp)
+                                    .widthIn(min = 20.dp)
+                                    .semantics { contentDescription = tab.label },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = icon.text,
+                                    style = typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = tint,
+                                    maxLines = 1,
+                                    modifier = Modifier.clearAndSetSemantics {},
+                                )
+                            }
                         }
 
                         if (isSelected) {

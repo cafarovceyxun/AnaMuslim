@@ -1,8 +1,7 @@
 # iPad release checklist
 
 iPad support is **not** in Build 1 / version 2026.08.08. It was deliberately held back so the first
-release could clear review as an iPhone app; iPad ships as the next update. Decided 2026-08-09, see
-`IOS_MIGRATION_PLAN.md` → *HAZIRDA HARDAYIQ*.
+release could clear review as an iPhone app; iPad ships as a later update (decided 2026-08-09).
 
 Everything below is prepared already except the flag itself.
 

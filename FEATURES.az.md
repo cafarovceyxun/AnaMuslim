@@ -1,15 +1,13 @@
-[![English](https://img.shields.io/badge/English-6E7681?style=for-the-badge&logo=googletranslate&logoColor=white)](FEATURES.md)
-![Azərbaycanca](https://img.shields.io/badge/Az%C9%99rbaycanca-1F6FEB?style=for-the-badge)
-
 # AnaMuslim — Özəlliklər
 
+[English](FEATURES.md) · **Azərbaycanca**
+
 Tətbiqin bütün özəllikləri, bölmə-bölmə.
-[README](README.az.md#-özəlliklər--bir-baxışda)-də qısa xülasə var; bu sənəd tam
+[README](README.az.md#nələr-var)-də qısa xülasə var; bu sənəd tam
 istinaddır.
 
 **Platforma işarələri** — hər iki platforma buraxılışdadır: Android Google Play-də,
-iOS App Store-da (2026-08-15-də yayımlandı; qalan boşluqlar
-[IOS_MIGRATION_PLAN.md](IOS_MIGRATION_PLAN.md)-dədir). Ayrıca işarələnməyibsə,
+iOS App Store-da (2026-08-15-də yayımlandı). Ayrıca işarələnməyibsə,
 özəllik ortaq koddadır və hər iki platformada işləyir.
 
 | İşarə | Mənası |
@@ -107,8 +105,8 @@ ilə:
 - **Mötərizələr** — tərcüməçinin əlavə etdiyi sözləri gizlət, yaxud fərqli
   rənglə işıqlandır ki, əsl mətndən seçilsin
 - **Sözbəsöz** rejimi: ərəbcənin altında hər sözün mənası, hər sözün detal
-  vərəqinə keçidlə. Söz paketləri: **ingiliscə** (tərcümə + transliterasiya),
-  **rusca** və **türkcə** (tərcümə) 🌐
+  vərəqinə keçidlə. Söz paketləri: **azərbaycanca**, **ingiliscə**
+  (tərcümə + transliterasiya), **rusca** və **türkcə** 🌐
 - **Söz üzrə səsləndirmə** — hər sözün ayrıca ərəbcə oxunuşu; surə-surə və ya
   toplu şəkildə yüklənir 🌐
 - Haşiyələr sətir içində, toxunub açılan formatda
@@ -135,6 +133,8 @@ ilə:
 - **Cild icmalı vərəqi** — kitab, bab və alt-babların bütöv ağacı, «hamısını aç»
   və «hamısını yığ» düymələri, müqəddimə bəndi ilə
 - **Naviqator vərəqi** — indeksə qayıtmadan kitablar və bablar arasında keçid
+- **Hədisləri dinlə** — azərbaycanca səs telefonun özündə işləyir, yəni internetsiz;
+  səs modeli bir dəfə endirilir 🌐
 - Hədislər üçün **əlfəcinlər** və **ayrıca oxuma tarixçəsi**
 - Həm qlobal axtarış ekranından, həm kolleksiya daxilindən **axtarış**
 - **Quran istinadı seçicisi** — hədisin istinad etdiyi ayəni bağla və ya aç
@@ -286,7 +286,7 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 ## 13. Namaz vaxtları və qiblə
 
 - **Günün altı vaxtı** — Fəcr, Günəş, Zöhr, Əsr, Axşam, İşa — ana ekranda, öz
-  ekranında (gün-gün keçidlə) və Android ana ekran vidcetində 🤖
+  ekranında (gün-gün keçidlə) və Android ilə iOS-un ana ekran vidcetlərində
 - **Cihazda hesablanır.** Şəbəkə sorğusu yoxdur, hesab lazım deyil, namaz vaxtı
   serveri yoxdur; koordinat telefondan çıxmır
 - **Yer** GPS-dən gəlir (yalnız təxmini dəqiqlik), adını isə əməliyyat sisteminin
@@ -299,7 +299,10 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
   vaxta ±30 dəqiqəlik düzəliş Ayarlardadır
 - **Hündürlük** könüllü ayardır (460 m-də təxminən dörd dəqiqə); default sönülüdür —
   çap təqvimləri və geniş yayılmış namaz kitabxanaları ilə eyni
-- **Hər vaxt üçün ayrıca bildiriş**, sistem bildiriş səsi ilə. Əzan səsi yoxdur
+- **Hər vaxt üçün ayrıca bildiriş**, səs seçimi ilə — «Hadi namaza» çağırışı, qısa
+  ərəbcə səs, melodiya, telefon zəngi, alçaq vızıltı, cihazın öz səsi və ya səssiz.
+  Vaxtdan müəyyən dəqiqə əvvəl və sonra da xatırlatma qurmaq olur, Cümə isə
+  cümə günü Zöhründən ayrı göstərilir
 - **Yuxarı enliklər** — 54.5° şimaldan yuxarıda yayda günəş 12°-ə enmir, ona görə
   Fəcr və İşa gecənin bölünməsi ilə təxmin edilir və `≈` ilə işarələnir
 
@@ -307,7 +310,7 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 
 - **İki rejim: xəritə və kompas.** Xəritə peyk (və ya küçə) təsviri üzərində öz
   nöqtəni, şimal gülünü və Kəbəyə gedən xətti göstərir — istifadəçi xətti öz
-  binasının divarına görə oxuyur
+  binasının divarına görə oxuyur. Telefonun baxdığı istiqamət də görünür
 - **Xəritə rejimi sensor tələb etmir.** Xəritənin özü həqiqi şimala baxır, ona görə
   maqnitometri olmayan və ya kalibrsiz cihazda da düzgün işləyir
 - **Kompas həqiqi şimala düzəlir.** Sensor maqnit şimalını göstərir; fərq Bakıda
@@ -323,7 +326,31 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 
 ---
 
-## 14. Platforma inteqrasiyaları 🤖
+## 14. Dualar və Əsmaül Hüsnə
+
+- **Dualar** — Qurandan və tətbiqdəki hədis kitabından, mövzu və vəziyyət üzrə
+  qruplaşdırılıb; hər biri ərəbcə mətn, tərcümə və mənbə ilə
+- Axtarış, əlfəcin, şəxsi qeyd, mətn kimi paylaşma və şəkil kimi eksport
+- **Oxumağa davam et**, ✓ oxundu nişanı və mövzu naviqatoru
+- **Çoxhissəli dualar** (müəyyən sayda deyilən zikrlər) — toxunuşla sayğac
+- Könüllü **səhər və axşam zikrləri** bildirişi
+- **Əsmaül Hüsnə** — doxsan doqquz ad, olan yerdə Quran dəlili ilə; «Allahın
+  doxsan doqquz adı var» hədisi siyahını birbaşa açır
+
+---
+
+## 15. Namaz və Həcc bələdçiləri
+
+- **Namaz bələdçisi** — dəstəmaz, qüsl və təyəmmüm şəkillərlə; əzan və namazın
+  addımları; camaat, Cümə və bayram namazları; nafilə və cənazə namazı. Hər addım
+  dayandığı hədislə verilir
+- **Həcc və Ümrə bələdçisi** — Həcc günləri üzrə addımlar, ihram və miqatlar,
+  Həcc kimə vacibdir, təvaf və səy sayğacı
+- Bələdçilərin mətni ümumi xülasələrdən yox, birbaşa hədis kitabından götürülüb
+
+---
+
+## 16. Platforma inteqrasiyaları 🤖
 
 - **Tətbiq qısayolları və dərin keçidlər** — `OPEN_READER`, `OPEN_REFERENCE`,
   `OPEN_CHAPTER_INFO` intent-ləri və oxuyucuya `https` dərin keçidləri
@@ -338,7 +365,7 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 
 ---
 
-## 15. İlk quraşdırma və yeniləmələr
+## 17. İlk quraşdırma və yeniləmələr
 
 - **İlk açılış sehrbazı**: tətbiq dili → mövzu → tərcümə və resurs seçimi; yeni
   quraşdırma sehrbazdan çıxmamış istifadəyə hazır olur
@@ -352,7 +379,7 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 
 ---
 
-## 16. Moderator alətləri
+## 18. Moderator alətləri
 
 Yalnız daxil olmuş moderator hesabında görünür:
 
@@ -371,25 +398,24 @@ Yalnız daxil olmuş moderator hesabında görünür:
 
 | Sahə | Android | iOS |
 | ---- | ------- | --- |
-| Quran oxuyucusu, dörd rejim | ✅ | 🚧 ortaq kod, köçürmə davam edir |
-| Xətlər, təcvid, sözbəsöz | ✅ | 🚧 |
-| Hədis kitabxanası | ✅ | 🚧 |
-| Qiraət pleyeri | ✅ | 🚧 |
-| Axtarış | ✅ | 🚧 |
-| Əlfəcinlər, tarixçə, ixrac/idxal | ✅ | 🚧 |
-| Arxa fon səsi, media bildirişi | ✅ | ⛔ hələ yox |
-| Android Auto | ✅ | — |
-| Ana ekran vidjetləri | ✅ | ⛔ hələ yox |
-| Səsli axtarış | ✅ | ⛔ hələ yox |
-| Şəkil paylaşma redaktoru | ✅ | 🚧 |
+| Quran oxuyucusu, dörd rejim | ✅ | ✅ |
+| Xətlər, təcvid, sözbəsöz | ✅ | ✅ |
+| Hədis kitabxanası, hədis dinləmə | ✅ | ✅ |
+| Dualar, Əsmaül Hüsnə, namaz və Həcc bələdçiləri | ✅ | ✅ |
+| Qiraət pleyeri | ✅ | ✅ |
+| Axtarış | ✅ | ✅ |
+| Əlfəcinlər, tarixçə, ixrac/idxal | ✅ | ✅ |
+| Şəkil paylaşma redaktoru | ✅ | ✅ |
 | Bildirişlər və moderasiya | ✅ | ✅ |
 | Namaz vaxtları (ekran + bildiriş) | ✅ | ✅ |
-| Namaz vaxtları vidceti | ✅ | ⛔ hələ yox |
 | Qiblə (xəritə + kompas) | ✅ | ✅ |
+| Ana ekran vidcetləri | ✅ | ✅ namaz vaxtları, qiraət pleyeri |
+| Kilid ekranı və qulaqlıq idarəsi | ✅ | ✅ |
+| Android Auto | ✅ | — |
+| Səsli axtarış | ✅ | ⛔ hələ yox |
 
-Ortaq Compose Multiplatform kodu artıq oxuyucu, pleyer, hədis, ayarlar və ilk
-quraşdırma klasterlərini əhatə edir; qalan iş platforma bağlantılarıdır. Cari
-status: [IOS_MIGRATION_PLAN.md](IOS_MIGRATION_PLAN.md).
+Yuxarıdakıların demək olar hamısı tək Compose Multiplatform kodudur; yalnız Android
+kimi işarələnənlər iOS-da qarşılığı olmayan platforma inteqrasiyalarıdır.
 
 ---
 

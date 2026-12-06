@@ -56,7 +56,7 @@ class StoryAnnouncementRepository {
 
     /**
      * Yeni hekayə. RLS bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır — ona görə sorğu
-     * `select()` ilə gedir və yaradılan sətir qaytarılır (yoxdursa `null`, CLAUDE.md).
+     * `select()` ilə gedir və yaradılan sətir qaytarılır (yoxdursa `null`, docs/DEVELOPMENT.md).
      */
     suspend fun create(
         note: String?,

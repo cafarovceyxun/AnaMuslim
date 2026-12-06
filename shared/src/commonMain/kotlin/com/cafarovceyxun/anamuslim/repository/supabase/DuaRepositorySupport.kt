@@ -67,7 +67,7 @@ private const val MAX_ROWS = 50_000
  * Niyə sətir-sətir: hər sətrə **başqa** `sort_no` düşür, ona görə tək `update` ifadəsi ilə
  * yazılmır; `upsert` isə INSERT siyasətindən keçər və `created_by`-ı yenidən yazma riski yaradardı.
  *
- * ⚠️ RLS bir sətri bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır (CLAUDE.md): başqasının
+ * ⚠️ RLS bir sətri bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır (docs/DEVELOPMENT.md): başqasının
  * əlavə etdiyi başlığı sıralamağa çalışan redaktor «yadda saxlanıldı» görüb heç nə dəyişməmiş
  * ola bilərdi. Ona görə [update] hər sətir üçün «dəyişdimi» qaytarır və bir dənəsi belə keçməyəndə
  * nəticə uğursuzdur.

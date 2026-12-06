@@ -95,7 +95,7 @@ data class PrayerMonthContent(
  *
  * Sabit sıxlıq qaydası isə eynidir: kart `Density(1f, 1f)` altında qurulur, yəni `1.dp == 1.sp ==
  * 1px` və fayl hər cihazda eyni ölçüdə çıxır. Düzülüş **həmişə LTR**-dir; ərəb interfeysində
- * `LocalLayoutDirection` RTL olsaydı sütunlar güzgülənərdi (CLAUDE.md, 2026-08-20).
+ * `LocalLayoutDirection` RTL olsaydı sütunlar güzgülənərdi (docs/DEVELOPMENT.md, 2026-08-20).
  */
 @Composable
 fun PrayerMonthShareCard(

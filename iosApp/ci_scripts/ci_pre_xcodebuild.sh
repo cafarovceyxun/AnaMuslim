@@ -90,8 +90,8 @@ echo "--- Marketing version: $(printf '%s' "$VERSIONS" | sed 's/^MARKETING_VERSI
 # OOM here is unreadable without knowing what the runner actually had.
 #
 # gradle.properties is edited in the discarded CI working copy, exactly like the pbxproj above;
-# the committed file keeps the developer-machine values (4 GB there was already too little, see
-# the 2026-08-25 note in IOS_MIGRATION_PLAN.md).
+# the committed file keeps the developer-machine values (4 GB there was already too little;
+# found on 2026-08-25).
 
 PROPS="$REPO_ROOT/gradle.properties"
 

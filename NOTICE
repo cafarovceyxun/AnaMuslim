@@ -27,9 +27,14 @@ Summary of changes from the upstream project
 
 - Rebranded the application to "AnaMuslim"
   (application id: com.cafarovceyxun.anamuslim).
-- Ongoing migration toward Kotlin Multiplatform / Compose Multiplatform to
-  support iOS in addition to Android (see IOS_MIGRATION_PLAN.md).
-- Additional Azerbaijani localization and content adjustments.
+- Moved the app to Kotlin Multiplatform and Compose Multiplatform; the same
+  shared code now ships on Android and iOS.
+- Added an Azerbaijani Qur'an translation and an Arabic/Azerbaijani hadith
+  library, both served from the project's own backend, with in-app reporting
+  and moderated corrections.
+- Added prayer times, qibla, duas, the Names of Allah, prayer and Hajj guides,
+  on-device hadith audio and Azerbaijani word-by-word data.
+- Reworked the interface and added Azerbaijani as an interface language.
 
 Bundled data assets (fonts, recitations, translations, and scripts) may carry
 their own licenses; those licenses are retained with the respective assets.

@@ -21,7 +21,7 @@ const val DATETIME_FORMAT_SYSTEM = "yyyy-MM-dd HH:mm:ss"
  * Exists because the export file stores bookmark timestamps as local wall-clock text (the format
  * the Android app has written since v1), while the entity holds epoch millis. Kept as a seam rather
  * than pulling in `kotlinx-datetime`: that library is only present transitively here, and pinning a
- * direct version would re-open the drift trap documented in `CLAUDE.md`.
+ * direct version would re-open the drift trap documented in `docs/DEVELOPMENT.md`.
  */
 expect fun formatLocalDateTime(epochMillis: Long): String
 

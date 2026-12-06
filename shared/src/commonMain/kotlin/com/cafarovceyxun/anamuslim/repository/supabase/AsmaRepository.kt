@@ -192,7 +192,7 @@ class AsmaRepository {
      *
      * ⚠️ Yazma `select()` ilə gedir və qaytarılan sətir sayı yoxlanılır: RLS bir əməliyyatı
      * bloklayanda PostgREST **xəta yox, boş nəticə** qaytarır, yəni admin olmayan istifadəçi
-     * «gizlətdim» görüb heç nə dəyişməmiş olardı (CLAUDE.md qaydası).
+     * «gizlətdim» görüb heç nə dəyişməmiş olardı (docs/DEVELOPMENT.md qaydası).
      */
     suspend fun hideAuto(nameNo: Int, chapterNo: Int, verseNo: Int): Result<Unit> =
         withContext(Dispatchers.IO) {

@@ -90,7 +90,7 @@ import kotlin.math.sin
  * heç nəyə toxunulmayıbsa orijinal şəkil olduğu kimi gedir (əvvəlki davranış — nisbəti saxlanılır).
  *
  * Çərçivə qara fondadır, çünki hekayə pleyeri də şəkli qara fonda göstərir — boş qalan yer orada
- * eyni görünür. Tam ekran səth olduğu üçün `Dialog`-dur (bax CLAUDE.md).
+ * eyni görünür. Tam ekran səth olduğu üçün `Dialog`-dur (bax docs/DEVELOPMENT.md).
  */
 @Composable
 fun ImageEditorDialog(

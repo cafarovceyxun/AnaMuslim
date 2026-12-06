@@ -99,7 +99,7 @@ import org.jetbrains.compose.resources.stringResource
  * dəsti, ay keçidi və loqo seçimi var. Önizləmə miqyası, qatın yazılması və paylaşma isə ortaqdır
  * ([SharePreviewCanvas], [shareCapturedCard]).
  *
- * Tam ekranlı olduğu üçün öz `Dialog` pəncərəsindədir — CLAUDE.md-dəki «tam ekran səth `Dialog`
+ * Tam ekranlı olduğu üçün öz `Dialog` pəncərəsindədir — docs/DEVELOPMENT.md-dəki «tam ekran səth `Dialog`
  * olmalıdır» qaydası.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -118,7 +118,7 @@ fun PrayerShareEditorScreen(
     val scope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
     // commonMain-də həmişə factory ilə: `viewModel<T>()` Kotlin/Native-də refleksiya
-    // olmadığı üçün iOS-da yalnız ekran render olunanda çökür (CLAUDE.md).
+    // olmadığı üçün iOS-da yalnız ekran render olunanda çökür (docs/DEVELOPMENT.md).
     val lunarViewModel = viewModel { LunarAnnouncementViewModel() }
 
     var themeIndex by remember { mutableIntStateOf(0) }

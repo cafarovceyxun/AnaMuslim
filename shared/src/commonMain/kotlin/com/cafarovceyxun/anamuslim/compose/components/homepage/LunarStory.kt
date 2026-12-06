@@ -156,7 +156,7 @@ fun LunarStoryCircle(latest: LunarAnnouncement, itemCount: Int, unseen: Boolean,
 /**
  * Son 12 ayın elanları — tam ekran hekayə.
  *
- * `Dialog` olaraq açılır (inline emit yox) — bax CLAUDE.md, «Tam ekran səth `Dialog` olmalıdır».
+ * `Dialog` olaraq açılır (inline emit yox) — bax docs/DEVELOPMENT.md, «Tam ekran səth `Dialog` olmalıdır».
  * Jestlər, zolaq və pauza qaydası «Yeniliklər» hekayəsinin eynisidir ki, istifadəçi iki fərqli
  * hekayə davranışı öyrənməsin.
  */

@@ -208,7 +208,7 @@ fun rememberSalahGuideState(): SalahGuideState = remember { SalahGuideState() }
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit) {
-    // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (CLAUDE.md).
+    // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
     val salahViewModel = viewModel { SalahViewModel() }
     val authViewModel = viewModel { AuthViewModel() }
 

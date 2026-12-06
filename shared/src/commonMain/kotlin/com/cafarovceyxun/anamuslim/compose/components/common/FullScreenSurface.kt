@@ -13,7 +13,7 @@ import androidx.compose.ui.window.DialogProperties
  *
  * `Dialog(usePlatformDefaultWidth = false)` `PrayerShareEditorScreen`-dəki qurğudur: geri jesti
  * pəncərəni bağlayır, məzmun isə ekranı bütöv tutur. Inline emit ediləndə çağıran ekranın sürüşən
- * sütununun içində qalardı (bax CLAUDE.md → «Tam ekran səth `Dialog` olmalıdır, inline yox»).
+ * sütununun içində qalardı (bax docs/DEVELOPMENT.md → «Tam ekran səth `Dialog` olmalıdır, inline yox»).
  *
  * `AppDestination`-da route-u olmayan ekranlar — «Dua və zikr», «Əsmaül Hüsnə» — hər iki
  * platformada buradan açılır, ona görə forma ortaq fayldadır.

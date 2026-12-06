@@ -207,16 +207,21 @@ interface HadithDao {
 
     /**
      * Məzmunun barmaq izi — dəyişəndə `HadithSearchIndex` yenidən qurulur. Mətnlərin uzunluğu da
-     * girir: redaktə `updated_at`-i dəyişməyə bilər, say və id isə eyni qalır.
+     * girir: redaktə `updated_at`-i dəyişməyə bilər, say və id isə eyni qalır. Türkcə mətn də
+     * girir: türkcə rejim seçiləndən sonra gələn sinxron azərbaycanca heç nəyi dəyişmir.
      */
     @Query(
         """
         SELECT count(*) || '|' || ifnull(max(id), 0) || '|' || ifnull(max(updated_at), '') || '|' ||
-               total(length(text_az) + length(text_ar))
+               total(length(text_az) + length(text_ar)) || '|' || total(length(text_tr))
         FROM hadiths
         """
     )
     suspend fun searchFingerprint(): String
+
+    /** Telefondakı bazada türkcə mətni olan hədislərin sayı — 0-dırsa türkcə rejim üçün sinxron lazımdır. */
+    @Query("SELECT count(*) FROM hadiths WHERE text_tr IS NOT NULL")
+    suspend fun countTurkishHadiths(): Int
 
     /**
      * Kitabdakı nömrəsi [number] olan hədislər — mətn «1234. Bizə…» ilə başlayır. `hadith_no` bab

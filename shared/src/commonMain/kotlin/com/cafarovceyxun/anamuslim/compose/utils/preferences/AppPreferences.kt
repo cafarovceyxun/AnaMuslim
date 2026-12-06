@@ -146,7 +146,7 @@ object AppPreferences {
      * İcazə bayraqlarını yazan proses-ömürlü scope.
      *
      * `request()` suspend deyil və onu çağıran kompozisiya sistem dialoqu açılanda dayana bilər, ona
-     * görə `rememberCoroutineScope()` burada etibarsızdır (CLAUDE.md — çox addımlı iş üçün proses
+     * görə `rememberCoroutineScope()` burada etibarsızdır (docs/DEVELOPMENT.md — çox addımlı iş üçün proses
      * ömürlü scope). Yazının bir neçə millisaniyə gecikməsi problem deyil: actual eyni anda
      * kompozisiya daxilindəki nüsxəni də qaldırır, bu davamlı yazı yalnız proses ölümündən sonrası
      * üçündür.

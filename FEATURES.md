@@ -1,15 +1,13 @@
-![English](https://img.shields.io/badge/English-1F6FEB?style=for-the-badge&logo=googletranslate&logoColor=white)
-[![Azərbaycanca](https://img.shields.io/badge/Az%C9%99rbaycanca-6E7681?style=for-the-badge)](FEATURES.az.md)
-
 # AnaMuslim — Features
 
+**English** · [Azərbaycanca](FEATURES.az.md)
+
 The complete feature list of the app, area by area. The
-[README](README.md#-features-at-a-glance) carries a short summary; this document
+[README](README.md#whats-in-it) carries a short summary; this document
 is the full reference.
 
 **Platform legend** — both platforms ship: Android on Google Play and iOS on the
-App Store (released 2026-08-15; remaining gaps are tracked in
-[IOS_MIGRATION_PLAN.md](IOS_MIGRATION_PLAN.md)). Unless a line is marked
+App Store (released 2026-08-15). Unless a line is marked
 otherwise, the feature is shared code and runs on both.
 
 | Mark | Meaning |
@@ -111,8 +109,8 @@ Additional text controls:
 - **Translator parentheses** — hide them, or highlight them in a distinct colour,
   so added words are visually separable from the translated text
 - **Word-by-word** mode: per-word meaning shown under the Arabic, with a
-  tap-through detail sheet for each word. Word packs in **English** (translation
-  + transliteration), **Russian** and **Turkish** (translation) 🌐
+  tap-through detail sheet for each word. Word packs in **Azerbaijani**, **English**
+  (translation + transliteration), **Russian** and **Turkish** 🌐
 - **Per-word audio** — the Arabic recitation of each individual word,
   downloadable chapter by chapter or in one bulk download 🌐
 - Footnotes rendered inline with a tap-to-expand presenter
@@ -140,6 +138,8 @@ Additional text controls:
   with expand-all / collapse-all and an introduction entry
 - **Navigator sheet** for moving between books and chapters without going back
   to the index
+- **Listen to hadith** — read aloud in Azerbaijani by a voice that runs on the
+  device, so it works offline; the voice model is downloaded once 🌐
 - **Bookmarks** and a **separate read history** for hadith
 - **Search** across the hadith collection, both from the global search screen and
   in-collection
@@ -297,8 +297,8 @@ fixed by its readers, in place, without shipping an app update.
 ## 13. Prayer times and qibla
 
 - **Six times a day** — Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha — on the home
-  screen, on a screen of their own with day-by-day navigation, and in an Android
-  home-screen widget 🤖
+  screen, on a screen of their own with day-by-day navigation, and in home-screen
+  widgets on Android and iOS
 - **Computed on the device.** No network call, no account, no prayer-time server;
   the coordinates never leave the phone
 - **Location** from GPS (approximate accuracy only); the place is named by the
@@ -311,7 +311,10 @@ fixed by its readers, in place, without shipping an app update.
   a ±30-minute adjustment per prayer are in Settings
 - **Altitude** is an opt-in setting (about four minutes at 460 m); off by default,
   matching published calendars and the common prayer-time libraries
-- **Per-prayer notifications**, using the system notification sound. No adhan audio
+- **Per-prayer notifications** with a choice of sound — the "Hadi namaza" call, a
+  short Arabic voice alert, a ringtone, a phone ring, a low buzz, the device's own
+  sound or silence. Reminders can also fire a set number of minutes before and
+  after a prayer, and Jumu'ah is kept apart from Friday's Dhuhr
 - **High latitudes** — above 54.5° north the sun never reaches 12° in midsummer, so
   Fajr and Isha are estimated by splitting the night and marked `≈`
 
@@ -319,7 +322,8 @@ fixed by its readers, in place, without shipping an app update.
 
 - **Two modes: map and compass.** The map puts your own point, a compass rose and
   the line to the Kaaba on satellite (or street) imagery, so you can read the
-  direction against the walls of your own building
+  direction against the walls of your own building. It also shows which way the
+  phone is facing
 - **The map needs no sensor.** The map itself is oriented to true north, so it
   stays correct on a device with no magnetometer or an uncalibrated one
 - **The compass corrects to true north.** The sensor reads magnetic north; the
@@ -337,7 +341,32 @@ fixed by its readers, in place, without shipping an app update.
 
 ---
 
-## 14. Platform integrations 🤖
+## 14. Duas and the Names of Allah
+
+- **Duas** from the Qur'an and from the hadith collection in the app, grouped by
+  topic and situation, each with its Arabic text, translation and source
+- Search, bookmarks, personal notes, sharing as text, and export as an image
+- **Continue reading**, a ✓ read mark and a topic navigator
+- **Multi-part duas** (adhkar said a set number of times) with a tap counter
+- Optional **morning and evening adhkar** notifications
+- **Asma-ul-Husna** — the ninety-nine names with their Qur'an evidence where it
+  exists; the hadith "Allah has ninety-nine names" opens the list directly
+
+---
+
+## 15. Prayer and Hajj guides
+
+- **Prayer guide** — wudu, ghusl and tayammum with illustrations; the adhan and
+  the steps of the prayer; congregational, Friday and Eid prayers; voluntary and
+  funeral prayers. Every step cites the hadith it rests on
+- **Hajj and Umrah guide** — the steps day by day, ihram and the miqats, who has to
+  perform Hajj, and a counter for tawaf and sa'y
+- The guides' text comes from the hadith collection itself, not from general
+  summaries
+
+---
+
+## 16. Platform integrations 🤖
 
 - **App shortcuts and deep links** — `OPEN_READER`, `OPEN_REFERENCE`,
   `OPEN_CHAPTER_INFO` intents plus `https` deep links into the reader
@@ -352,7 +381,7 @@ fixed by its readers, in place, without shipping an app update.
 
 ---
 
-## 15. Onboarding and updates
+## 17. Onboarding and updates
 
 - **First-run onboarding**: app language → theme → translation and resource
   selection, so a fresh install is usable before it leaves the wizard
@@ -366,7 +395,7 @@ fixed by its readers, in place, without shipping an app update.
 
 ---
 
-## 16. Maintainer tools
+## 18. Maintainer tools
 
 Visible only to a signed-in maintainer account:
 
@@ -385,25 +414,24 @@ Visible only to a signed-in maintainer account:
 
 | Area | Android | iOS |
 | ---- | ------- | --- |
-| Qur'an reader, all four modes | ✅ | 🚧 shared code, migration in progress |
-| Scripts, tajweed, word-by-word | ✅ | 🚧 |
-| Hadith library | ✅ | 🚧 |
-| Recitation player | ✅ | 🚧 |
-| Search | ✅ | 🚧 |
-| Bookmarks, history, export/import | ✅ | 🚧 |
-| Background audio, media notification | ✅ | ⛔ not yet |
-| Android Auto | ✅ | — |
-| Home screen widgets | ✅ | ⛔ not yet |
-| Voice search | ✅ | ⛔ not yet |
-| Image share editor | ✅ | 🚧 |
+| Qur'an reader, all four modes | ✅ | ✅ |
+| Scripts, tajweed, word-by-word | ✅ | ✅ |
+| Hadith library, listening to hadith | ✅ | ✅ |
+| Duas, Names of Allah, prayer and Hajj guides | ✅ | ✅ |
+| Recitation player | ✅ | ✅ |
+| Search | ✅ | ✅ |
+| Bookmarks, history, export/import | ✅ | ✅ |
+| Image share editor | ✅ | ✅ |
 | Reports and moderation | ✅ | ✅ |
 | Prayer times (screen + notifications) | ✅ | ✅ |
-| Prayer times widget | ✅ | ⛔ not yet |
 | Qibla (map + compass) | ✅ | ✅ |
+| Home screen widgets | ✅ | ✅ prayer times, recitation player |
+| Lock-screen and headset controls | ✅ | ✅ |
+| Android Auto | ✅ | — |
+| Voice search | ✅ | ⛔ not yet |
 
-The shared Compose Multiplatform code already covers the reader, player, hadith,
-settings and onboarding clusters; what remains is platform glue. Current status
-lives in [IOS_MIGRATION_PLAN.md](IOS_MIGRATION_PLAN.md).
+Almost everything above is one shared Compose Multiplatform codebase; the
+Android-only lines are platform integrations with no iOS counterpart.
 
 ---
 

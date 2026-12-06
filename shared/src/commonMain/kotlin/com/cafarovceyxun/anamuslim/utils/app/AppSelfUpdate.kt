@@ -53,7 +53,7 @@ object AppSelfUpdateProvider {
      *
      * The inert default below keeps an unregistered seam from crashing, but it cannot download
      * anything — so the update buttons ask this first and fall back to the store listing otherwise,
-     * rather than showing a button that quietly does nothing (the rule in `CLAUDE.md`).
+     * rather than showing a button that quietly does nothing (the rule in `docs/DEVELOPMENT.md`).
      */
     val isAvailable: Boolean get() = provider != null
 }

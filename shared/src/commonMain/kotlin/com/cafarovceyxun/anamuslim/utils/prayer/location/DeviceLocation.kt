@@ -16,7 +16,7 @@ import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
  *
  * ℹ️ Dəqiqlik qəsdən kobuddur: 1 dəqiqə vaxt ≈ 25 km, ona görə şəhər səviyyəsi kifayətdir.
  * `play-services-location` **əlavə edilmir** — yeni asılılıq versiya sürüşməsi riski gətirir
- * (CLAUDE.md), çərçivə API-si isə bu dəqiqlik üçün tamamilə yetərlidir.
+ * (docs/DEVELOPMENT.md), çərçivə API-si isə bu dəqiqlik üçün tamamilə yetərlidir.
  *
  * Hündürlük adətən şəbəkə mövqeyində gəlmir; boş qalanda `elevationMeters = 0.0` qalır. Bunun
  * heç bir nəticəsi yoxdur — hündürlük **hesablamaya girmir** (bax

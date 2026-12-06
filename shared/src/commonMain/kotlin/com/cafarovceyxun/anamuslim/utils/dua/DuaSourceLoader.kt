@@ -37,7 +37,7 @@ data class DuaSourceContent(
 suspend fun loadDuaSource(ref: DuaSourceRef): DuaSourceContent? = withContext(Dispatchers.IO) {
     if (ref.isHadith) {
         val id = ref.hadith_id ?: return@withContext null
-        val hadith = RepositoryProvider.hadithDatabase.hadithDao().getHadithById(id)?.toModel()
+        val hadith = RepositoryProvider.hadithDatabase.hadithDao().getHadithById(id)?.toModel(turkish = false) // dua/əsma məzmunu azərbaycancadır
             ?: return@withContext null
 
         val location = loadHadithLocation(hadith)

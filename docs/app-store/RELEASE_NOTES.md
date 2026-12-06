@@ -1,5 +1,41 @@
 # App Store — «What's New in This Version»
 
+## 2026.12.07 (əvvəlki yayım: 2026.11.15)
+
+Mənbə: `3e31c85..` fərqi + işlək ağac. İstifadəçiyə görünən yeganə dəyişiklik **hədislərin türkcə
+tərcüməsidir** (yalnız türkcə interfeysdə: xəbərdarlıq dialoqu + «TR | AZ» zolağı). Admin panelindəki
+düzəliş «səbəbi» sahəsi kənarda qalıb. Play qeydləri: `fastlane/metadata/android/<dil>/changelogs/202612071.txt`;
+eyni mətnlər `fastlane/metadata/ios/<dil>/release_notes.txt`-dədir.
+
+### Turkish
+
+```
+Yeni: hadisler artık Türkçe. Uygulama dili Türkçe iken Hadis Kitapları bölümünün üstünden Türkçe ile Azerbaycan Türkçesi arasında geçiş yapabilirsiniz.
+Türkçe çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; her hadisin Arapça aslı yanında verilir.
+Arapça bilen ve çeviriye yardım etmek isteyenler uygulamadaki iletişim adresinden bize yazabilir.
+```
+
+### Arabic
+
+```
+جديد: الأحاديث باللغة التركية. عندما تكون لغة التطبيق التركية، يمكنك فوق قسم كتب الحديث التبديل بين التركية والأذربيجانية.
+الترجمة التركية مُنجزة بالذكاء الاصطناعي وقد تحتوي على أخطاء، ويُعرض النص العربي الأصلي بجانبها دائمًا.
+```
+
+### English
+
+```
+New: hadiths in Turkish. When the app language is Turkish, a switch above Hadith Books toggles between Turkish and Azerbaijani.
+The Turkish translation is AI-made and may contain errors; the Arabic original is always shown alongside it.
+```
+
+### Russian
+
+```
+Новое: хадисы на турецком. Если язык приложения — турецкий, над разделом «Книги хадисов» можно переключаться между турецким и азербайджанским.
+Турецкий перевод выполнен с помощью ИИ и может содержать ошибки; рядом всегда приводится арабский оригинал.
+```
+
 ## 2026.11.15 (əvvəlki yayım: 2026.10.17)
 
 Mənbə: `cd617ff..` fərqi + işlək ağac (yeni loqo). 2026.10.29 heç vaxt yayımlanmayıb, onun dəyişiklikləri

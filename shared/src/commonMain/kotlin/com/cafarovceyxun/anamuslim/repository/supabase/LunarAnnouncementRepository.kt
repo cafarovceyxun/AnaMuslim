@@ -96,7 +96,7 @@ class LunarAnnouncementRepository {
      * bütün telefonlarda sıfırlayardı.
      *
      * RLS bloklayanda PostgREST xəta yox, **boş nəticə** qaytarır — ona görə hər iki sorğu
-     * `select()` ilə gedir və təsirlənən sətir sayı qaytarılır (CLAUDE.md, `EditsViewModel`).
+     * `select()` ilə gedir və təsirlənən sətir sayı qaytarılır (docs/DEVELOPMENT.md, `EditsViewModel`).
      */
     suspend fun upsert(
         hijriYear: Int,

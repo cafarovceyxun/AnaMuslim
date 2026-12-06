@@ -1,8 +1,3 @@
-Kıble eklendi — pusula ve harita kipiyle.
-Sabah ve akşam zikirleri için bildirim; saatini kendiniz ayarlıyorsunuz.
-Ana ekranda yeni «Dua ve zikir» bölümü: seçilmiş dualar ve Esmaü'l-Hüsnâ, her ismin deliliyle.
-Hicrî takvim, ay görüldüğü gece kendiliğinden düzeliyor; duyuruyu videosuyla görebiliyorsunuz.
-Aramada bulunan kelime sarıyla işaretleniyor, dokununca yerinde açılıyor; 1:7 gibi doğrudan yer yazılabiliyor.
-Okuyucuya «sayfada bul» şeridi geldi.
-Hadiste kaldığınız yer artık her kitap için ayrı tutuluyor, biten baplar işaretleniyor.
-Reddedilen öneriler kaybolmuyor; sebebiyle birlikte görünüyor.
+Yeni: hadisler artık Türkçe. Uygulama dili Türkçe iken Hadis Kitapları bölümünün üstünden Türkçe ile Azerbaycan Türkçesi arasında geçiş yapabilirsiniz.
+Türkçe çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; her hadisin Arapça aslı yanında verilir.
+Arapça bilen ve çeviriye yardım etmek isteyenler uygulamadaki iletişim adresinden bize yazabilir.

@@ -55,7 +55,7 @@ private const val MIN_ZOOM = 12.0
  *
  * ### Niyə interop yox
  * `UIKitView`/`AndroidView` ilə yerləşdirilən native xəritə altındakı Compose jestlərini udur
- * (CLAUDE.md-dəki sənədləşmiş tələ) və hər platforma üçün ayrıca SDK + asılılıq versiyası gətirir.
+ * (docs/DEVELOPMENT.md-dəki sənədləşmiş tələ) və hər platforma üçün ayrıca SDK + asılılıq versiyası gətirir.
  * Burada taylar birbaşa `Canvas`-a çəkilir: jestlər adi Compose jestidir, əlavə asılılıq sıfırdır.
  *
  * ### Qarşılıqlı təsir

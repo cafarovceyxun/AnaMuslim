@@ -1,11 +1,96 @@
-![English](https://img.shields.io/badge/English-1F6FEB?style=for-the-badge&logo=googletranslate&logoColor=white)
-[![Azərbaycanca](https://img.shields.io/badge/Az%C9%99rbaycanca-6E7681?style=for-the-badge)](CHANGELOG.az.md)
-
 # Changelog
+
+**English** · [Azərbaycanca](CHANGELOG.az.md)
 
 User-visible changes, release by release. The short "What's new" texts submitted
 to the stores live under `fastlane/metadata/`; the complete feature reference is
 [FEATURES.md](FEATURES.md).
+
+---
+
+## 2026.11.15 — 2026-11-15
+
+Android and iOS. Version 2026.10.29 was never released; its changes are included here.
+
+### Added
+
+- **Listen to hadith.** Hadith are read aloud in Azerbaijani by a voice that runs
+  on the phone itself, so it works offline. The voice model is downloaded once.
+- **New logo and app icon.**
+- **A translation step on first launch** that downloads the translation, the
+  hadith library and word-by-word data with one tap.
+- The qibla map shows which way the phone is facing.
+
+### Changed
+
+- Search finds long pasted passages and tolerates small spelling differences.
+- Sharing a verse or hadith is one step: text, image or clipboard.
+- New hadith and translation corrections arrive sooner, including after the app
+  has spent a long time in the background (the check now runs hourly instead of
+  once a day).
+
+### Fixed
+
+- Some reciters' audio would not load.
+
+---
+
+## 2026.10.17 — 2026-10-17
+
+iOS. On Android the same changes shipped with 2026.11.15.
+
+### Added
+
+- **Recitation player widget** for the home screen: play, pause, and move between
+  verses and suras.
+- **Azerbaijani word by word.**
+- Stories can be liked, by double-tapping the middle or tapping the heart.
+- The Hajj guide gained a "Who performs Hajj" section.
+
+### Changed
+
+- Story videos are sharper, and a video you have already watched starts at once.
+- The hadith "Allah has ninety-nine names" opens the Asma-ul-Husna list.
+- The backend moved to the project's own server, for a faster and more reliable
+  connection.
+- Corrections in the Hajj and prayer guides.
+
+---
+
+## 2026.10.05 — 2026-10-05
+
+### Added
+
+- **Prayer guide** — wudu, ghusl and tayammum with illustrations; the adhan and
+  the steps of the prayer; congregational, Friday and Eid prayers; voluntary and
+  funeral prayers. Each step comes with its hadith.
+- **Hajj and Umrah guide** — the steps day by day, ihram, the miqats, and a counter
+  for tawaf and sa'y.
+- A counter for multi-part duas, and new icons for the prayer widget.
+
+### Changed
+
+- Search on the hadith screens now covers every hadith.
+- Swipe the verse or hadith sheet sideways to move to the next search result.
+
+---
+
+## 2026.09.19 — 2026-09-19
+
+### Added
+
+- **Duas and the Names of Allah** — two new sections with search, bookmarks,
+  notes, sharing and export as an image.
+- Notifications for the morning and evening adhkar.
+- Continue reading, a ✓ read mark, a topic navigator and multi-part duas.
+- A scope filter in search and a find-on-page bar in the reader. The yellow
+  search highlight now works in the Qur'an too.
+
+### Fixed
+
+- Prayer notifications were silent in the store build.
+- Home screen widgets could show each other's content after an update.
+- Opening a different sura from the reader sometimes left the old one on screen.
 
 ---
 

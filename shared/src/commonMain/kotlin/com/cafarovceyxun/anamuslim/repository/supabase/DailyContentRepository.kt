@@ -135,7 +135,7 @@ class DailyContentRepository {
             .insert(item.copy(id = null, date = date, slot_index = slot)) { select() }
             .decodeList<DailyContent>()
 
-        // RLS bloklayanda PostgREST xəta yox, boş nəticə qaytarır (CLAUDE.md) — sətir sayını yoxla.
+        // RLS bloklayanda PostgREST xəta yox, boş nəticə qaytarır (docs/DEVELOPMENT.md) — sətir sayını yoxla.
         return inserted.firstOrNull() ?: throw IllegalStateException("Sətir yazılmadı (RLS?)")
     }
 
@@ -171,7 +171,7 @@ class DailyContentRepository {
      * Elementi silir və nəticəni **yenidən oxuyaraq** yoxlayır.
      *
      * `delete { select() }`-in qaytardığı gövdəyə güvənmirik: RLS bloklayanda PostgREST xəta yox,
-     * boş nəticə qaytarır (CLAUDE.md), amma boş nəticə həm də «silindi, sadəcə gövdə qayıtmadı»
+     * boş nəticə qaytarır (docs/DEVELOPMENT.md), amma boş nəticə həm də «silindi, sadəcə gövdə qayıtmadı»
      * demək ola bilər — bu halda uğurlu silmə səhvən xəta kimi göstərilirdi. Sətrin qalıb-qalmadığı
      * yeganə birmənalı cavabdır.
      */
@@ -250,7 +250,7 @@ class DailyContentRepository {
                     parameters = buildJsonObject { put("items", payload) },
                 ).decodeAs<Int>()
 
-                // RLS bloklayanda funksiya xəta yox, 0 sətir qaytarır (CLAUDE.md).
+                // RLS bloklayanda funksiya xəta yox, 0 sətir qaytarır (docs/DEVELOPMENT.md).
                 if (written <= 0) throw IllegalStateException("Növbə yazılmadı (RLS?)")
             }
         }

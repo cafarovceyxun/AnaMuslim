@@ -87,7 +87,7 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
 
     /**
      * Sətri yaradır. RLS bloklayanda PostgREST **boş nəticə** qaytarır, xəta yox — uğur
-     * qaytarılan sətirlə ölçülür (CLAUDE.md).
+     * qaytarılan sətirlə ölçülür (docs/DEVELOPMENT.md).
      */
     fun publish(note: String?, duration: StoryDuration, onSuccess: () -> Unit) {
         val media = _draftMedia.value

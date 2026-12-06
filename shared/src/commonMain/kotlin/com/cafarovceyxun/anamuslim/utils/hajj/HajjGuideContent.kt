@@ -16,7 +16,7 @@ package com.cafarovceyxun.anamuslim.utils.hajj
  * kitabda yox idi və çıxarıldı).
  *
  * Məzmun hədis kimi **həmişə azərbaycancadır** — UI dili ərəbcə olanda belə `withScriptDirection`
- * ilə LTR qalır (CLAUDE.md → «Ərəbcə interfeys bütün düzülüşü RTL edir»).
+ * ilə LTR qalır (docs/DEVELOPMENT.md → «Ərəbcə interfeys bütün düzülüşü RTL edir»).
  */
 enum class HajjType(val title: String, val titleAr: String, val ihram: String, val sacrifice: String) {
     TAMATTU(

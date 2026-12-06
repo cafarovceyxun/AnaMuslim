@@ -762,7 +762,7 @@ private const val PANEL_DRAG_THRESHOLD = 24f
  * çipləri həmişə **aktiv hissəyə** yazır; birdən çox hissə olanda panelin başında hissə tab-ları
  * durur. Əsma axınında hissə və say yoxdur.
  *
- * ⚠️ Tam ekran **`Dialog`**-dur (CLAUDE.md qaydası): ekran modal vərəqdən açılır, inline emit
+ * ⚠️ Tam ekran **`Dialog`**-dur (docs/DEVELOPMENT.md qaydası): ekran modal vərəqdən açılır, inline emit
  * ediləndə həmin vərəqin pəncərəsinin altında qalıb səssizcə heç nə etmiş kimi görünərdi.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -912,7 +912,7 @@ private fun ExcerptPickerScaffold(
         savedRows.flatMap { listOfNotNull(it.transliteration, it.text_az) }
     }
 
-    // Yoxlama kompozisiyada gedir: mesaj `stringResource` ilə əvvəlcədən oxunur (CLAUDE.md —
+    // Yoxlama kompozisiyada gedir: mesaj `stringResource` ilə əvvəlcədən oxunur (docs/DEVELOPMENT.md —
     // `getString` ilə düymədə oxumaq scope ləğvinə məruzdur).
     val validation = validateParts(parts)
     val problemMessage = when (val problem = validation.problem) {

@@ -1087,7 +1087,7 @@ private val STEPPER_BUTTON_SIZE = 44.dp
  *
  * ⚠️ Sətirdə `%1$+d` **işlədilə bilməz**: Compose Resources-un formatlayıcısı Android `getString`-dən
  * fərqli olaraq işarə bayrağını açmır və ekranda hərfi `%1$+d` görünür — kompilyator da, testlər də
- * susur, yalnız ekran göstərir. (CLAUDE.md-dəki `%%` tələsinin eyni ailəsi.)
+ * susur, yalnız ekran göstərir. (docs/DEVELOPMENT.md-dəki `%%` tələsinin eyni ailəsi.)
  */
 private fun formatSigned(value: Int): String =
     if (value > 0) "+$value" else value.toString()

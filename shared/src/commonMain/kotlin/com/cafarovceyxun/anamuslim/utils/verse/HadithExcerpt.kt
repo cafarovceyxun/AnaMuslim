@@ -21,8 +21,9 @@ object HadithExcerpt {
     /**
      * Rəvayət sərhədləri — bu topluda hər hədisin ardınca gələn variantlar məhz belə başlayır.
      * Ərəbcə mətn eyni yerdə öz qarşılığı ilə bölünür, ona görə iki dil eyni sayda blok verir.
+     * «Başka bir rivayette» — türkcə tərcümənin sabit qarşılığıdır (`tools/muheymin-tr/GUIDE.md`).
      */
-    private val NARRATION_MARKERS = listOf("Digər bir rəvayətdə", "وفي رواية")
+    private val NARRATION_MARKERS = listOf("Digər bir rəvayətdə", "Başka bir rivayette", "وفي رواية")
 
     /**
      * İşarə ilə mətnin arasındakı ayırıcılar — [withoutNarrationMarker] onları da atır.

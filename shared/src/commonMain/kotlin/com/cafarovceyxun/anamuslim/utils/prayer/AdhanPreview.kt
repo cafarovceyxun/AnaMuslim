@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
  *
  * ⚠️ **Yalnız [AdhanSound.isCustom] üçün çağır.** Cihazın öz bildiriş səsini tətbiq çala bilməz
  * (`SYSTEM_DEFAULT`), «səssiz»in isə çalınacaq şeyi yoxdur — UI həmin ikisinə düymə göstərməməlidir,
- * yoxsa basılır və heç nə olmur (CLAUDE.md: «inert default UI-ni azad etmir»).
+ * yoxsa basılır və heç nə olmur (docs/DEVELOPMENT.md: «inert default UI-ni azad etmir»).
  *
  * Səs **bildiriş** kanalının səviyyəsi ilə çalınır, media səviyyəsi ilə yox: istifadəçi əslində
  * bildiriş gələndə nə eşidəcəyini yoxlayır.

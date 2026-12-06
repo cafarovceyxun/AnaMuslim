@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithEditingAllowed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,7 +88,8 @@ fun HadithBooksScreen(
     val viewModel = viewModel { HadithViewModel() }
     val authViewModel = viewModel { AuthViewModel() }
     val session by authViewModel.session.collectAsState()
-    val isAuthenticated = session != null
+    // Türkcə rejimdə model türkcə mətni daşıyır — redaktə bağlıdır (bax HadithContentLanguage).
+    val isAuthenticated = rememberHadithEditingAllowed(session != null)
 
     val books by viewModel.books.collectAsState()
     val chapterCounts by viewModel.bookChapterCounts.collectAsState()

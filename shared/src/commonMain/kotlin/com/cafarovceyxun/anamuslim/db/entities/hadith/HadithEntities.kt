@@ -17,7 +17,9 @@ data class HadithVolumeEntity(
     val name_ar: String? = null,
     val author: String? = null,
     val description: String? = null,
-    val updated_at: String? = null
+    val updated_at: String? = null,
+    /** Türkcə ad — yalnız türkcə rejim seçiləndə endirilir, bax [com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage]. */
+    val name_tr: String? = null,
 )
 
 @Serializable
@@ -31,7 +33,9 @@ data class HadithBookEntity(
     val book_no: Int,
     val name: String,
     val name_ar: String? = null,
-    val updated_at: String? = null
+    val updated_at: String? = null,
+    /** Türkcə ad — yalnız türkcə rejim seçiləndə endirilir, bax [com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage]. */
+    val name_tr: String? = null,
 )
 
 @Serializable
@@ -45,7 +49,9 @@ data class HadithChapterEntity(
     val chapter_no: Int,
     val name: String,
     val name_ar: String? = null,
-    val updated_at: String? = null
+    val updated_at: String? = null,
+    /** Türkcə ad — yalnız türkcə rejim seçiləndə endirilir, bax [com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage]. */
+    val name_tr: String? = null,
 )
 
 @Serializable
@@ -59,7 +65,9 @@ data class HadithSubChapterEntity(
     val sub_chapter_no: Int,
     val name: String,
     val name_ar: String? = null,
-    val updated_at: String? = null
+    val updated_at: String? = null,
+    /** Türkcə ad — yalnız türkcə rejim seçiləndə endirilir, bax [com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage]. */
+    val name_tr: String? = null,
 )
 
 @Serializable
@@ -79,5 +87,12 @@ data class HadithEntity(
     val text_az: String,
     val source: String? = null,
     val note: String? = null,
-    val updated_at: String? = null
+    val updated_at: String? = null,
+    /**
+     * Türkcə tərcümə (AI) — yalnız türkcə rejim seçiləndə endirilir, qalan hallarda null.
+     * Ekrana `toModel()` vasitəsilə `text_az`/`source`/`note`-un yerinə çıxır.
+     */
+    val text_tr: String? = null,
+    val source_tr: String? = null,
+    val note_tr: String? = null,
 )

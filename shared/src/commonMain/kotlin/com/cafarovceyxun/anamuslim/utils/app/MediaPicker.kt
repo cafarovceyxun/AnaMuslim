@@ -264,7 +264,7 @@ fun rememberMediaPicker(onResult: (MediaPickResult) -> Unit): (() -> Unit)? {
 
 /**
  * Platformanın seçicisi. `?: error(...)` yerinə null qaytarılır, çünki bu, hər platformada olmaya
- * bilən imkandır (bax CLAUDE.md, «Provider/DI seam qaydası»): düymə basılıb heç nə etməkdənsə,
+ * bilən imkandır (bax docs/DEVELOPMENT.md, «Provider/DI seam qaydası»): düymə basılıb heç nə etməkdənsə,
  * görünməsin.
  */
 @Composable

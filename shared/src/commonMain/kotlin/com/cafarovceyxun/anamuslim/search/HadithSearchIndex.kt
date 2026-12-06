@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.search
 
+import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
 import androidx.room.execSQL
 import androidx.room.immediateTransaction
 import androidx.room.useReaderConnection
@@ -99,7 +100,9 @@ object HadithSearchIndex {
         mutex.withLock {
             if (verifiedGeneration == wanted) return
 
-            val fingerprint = "${hadithDao.searchFingerprint()}|$INDEX_FORMAT"
+            // Dil də barmaq izindədir: türkcə rejimdə tərcümə sütunu türkcə mətndən qurulur.
+            val language = if (HadithContentLanguage.isTurkishNow()) HadithContentLanguage.TURKISH else HadithContentLanguage.AZERBAIJANI
+            val fingerprint = "${hadithDao.searchFingerprint()}|$INDEX_FORMAT|$language"
             if (db.searchIndexDao().getMeta(META_KEY)?.fingerprint != fingerprint) {
                 rebuild(fingerprint)
             }
@@ -108,6 +111,7 @@ object HadithSearchIndex {
     }
 
     private suspend fun rebuild(fingerprint: String) = withContext(Dispatchers.IO) {
+        val turkish = HadithContentLanguage.isTurkishNow()
         db.useWriterConnection { connection ->
             connection.immediateTransaction {
                 execSQL("DROP TABLE IF EXISTS $TABLE")
@@ -124,7 +128,8 @@ object HadithSearchIndex {
                     usePrepared("INSERT INTO $TABLE(docid, text_az, text_ar) VALUES (?, ?, ?)") { stmt ->
                         for (hadith in batch) {
                             stmt.bindLong(1, hadith.id)
-                            stmt.bindText(2, SearchNormalizer.normalize(hadith.text_az))
+                            val translation = if (turkish) hadith.text_tr?.takeIf { it.isNotBlank() } ?: hadith.text_az else hadith.text_az
+                            stmt.bindText(2, SearchNormalizer.normalize(translation))
                             // `text_ar` tam hərəkəli saxlanılır, sorğu isə hərəkəsiz gəlir — indeks
                             // sorğu ilə eyni reduksiyadan keçir ([SearchNormalizer.arabicNormalize]).
                             stmt.bindText(3, SearchNormalizer.arabicNormalize(hadith.text_ar))

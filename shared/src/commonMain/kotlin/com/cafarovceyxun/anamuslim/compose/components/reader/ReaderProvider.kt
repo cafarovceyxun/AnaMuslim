@@ -224,7 +224,7 @@ fun ReaderProvider(
         )
 
         // Seçim ekranları tam ekran `Dialog`-dur — burada inline emit edilsəydi `QuickReference`
-        // kimi modal vərəqdən açılanda həmin vərəqin pəncərəsinin altında qalardılar (CLAUDE.md).
+        // kimi modal vərəqdən açılanda həmin vərəqin pəncərəsinin altında qalardılar (docs/DEVELOPMENT.md).
         duaPickerVerse?.let { verse ->
             VerseExcerptPickerHost(
                 chapterNo = verse.chapterNo,

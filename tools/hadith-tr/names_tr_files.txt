@@ -1,0 +1,41 @@
+# PDF-lərdən gələn yeni bablar (names_tr.txt ilə eyni format)
+## c2or2 Oruç Kitabı
+ra8 | Ramazanda cömert olmak babı
+ay11 | Ayın günlerinin sayısı babı
+qa31 | Kadının tatavvu (nafile, kendi isteğiyle tuttuğu) orucu babı
+he34 | Her ayda üç gün oruç tutmak babı
+as36 | Aşura orucu babı
+ne37 | Nebi [s]'in Arefe gününde oruç tutmaması babı
+or41 | Oruçlunun misvak kullanması babı
+## c4em3 Emirlik Kitabı
+em15 | Emirlerin hıyanet etmesi hakkında bab
+## c4he4 Hadler (Şer'i Cezalar) ve Diyetler Kitabı
+al2 | Allah Teâlâ'nın "Şüphesiz iyilikler kötülükleri giderir" (Hud, 114) sözü ve müslümanın kendi günahını imamın huzurunda itiraf etmesi babı
+ha4 | Haksız yere birini öldürmenin haram olması babı
+og11 | Hırsızlık yapmanın cezası babı
+zi13 | Zinanın cezası babı
+zi15 | Zina ettiğini itiraf edip kendi aleyhine dört kez şahitlik eden kimsenin recmedilmesi babı
+eh19 | Ehl-i kitabın recmedilmesi babı
+ic20 | İçki içmenin cezası babı
+se21 | Şarap içenin ayakkabılar ve hurma dalı ile dövülmesi babı
+se22 | Şarap içene iki hurma dalı ile kırk kadar sopa vurulması babı
+he26 | "Hayvanın verdiği zararın, kuyuya düşen veya madende (kazaya uğrayan) kimsenin zararının tazminatı ödenmez" babı
+qa28 | Kasame (yemin ettirmek) babı
+## c5qu7 Kurbanlar Kitabı
+qu4 | Kurbanlıkların etlerinin, derilerinin ve çullarının sadaka edilmesinin ve ondan kasaplara (ücret olarak) hiçbir şey verilmemesinin emredilmesi babı
+## c7zu3 Zühd ve Rikak Kitabı
+ce8 | "Cennet hoşa gitmeyen şeylerle çevrilmiştir" babı
+eg9 | "Eğer benim bildiğimi bilseydiniz..." babı
+in10 | İnsanlara azap edenlerin cezası babı
+pi11 | Kediye ve benzerine azap etmenin haram olması ve bunun cezasının ateş olması babı
+al12 | Allah hakkında iyi zan babı
+te13 | Tekellüfün yasaklanması babı
+ki15 | "Kim altmış yaşına ulaşmışsa, artık Allah onun ömründe mazeretini kaldırmıştır" babı ve Allah Teâlâ'nın bu sözü
+gu19 | Günahların en kötüleri hakkında gelenler babı
+he20 | "Şüphesiz Rabbinin senin üzerinde hakkı vardır" babı
+ol35 | Ölümü temenni etmenin yasaklanması babı
+be38 | "Bazen öyle, bazen böyle" babı
+vi42 | Vişah günü babı
+ge46 | Genç, rahip ve sihirbazın kıssası babı
+ne51 | Nebi [s]'in "Allahumme! Ahiret hayatından başka hayat yoktur" sözü babı
+sa54 | Salihlerin (ölüp) gitmesi babı

@@ -64,6 +64,7 @@ object IosDatabaseProvider {
         Room.databaseBuilder<HadithDatabase>(name = dbPath("hadith_db"))
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.Default)
+            .addMigrations(HadithDatabase.MIGRATION_4_5)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

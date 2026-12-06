@@ -31,6 +31,7 @@ object HadithPreferences {
     private const val KEY_CHAPTER_PILL = "hadith.chapter_pill"
     private const val KEY_READING_PROGRESS = "hadith.reading_progress"
     private const val KEY_INDEX_STYLE = "hadith.index_style"
+    private const val KEY_CONTENT_LANGUAGE = "hadith.content_language"
 
     val ARABIC_ENABLED = PrefKey(booleanPreferencesKey(KEY_ARABIC_ENABLED), true)
     val AZERBAIJANI_ENABLED = PrefKey(booleanPreferencesKey(KEY_AZERBAIJANI_ENABLED), true)
@@ -108,6 +109,13 @@ object HadithPreferences {
      * görkəmi ayarsız dəyişmək olmaz.
      */
     val INDEX_STYLE = PrefKey(stringPreferencesKey(KEY_INDEX_STYLE), "PAGED")
+
+    /**
+     * Hədis məzmununun dili — yalnız türkcə interfeysdə mənası var. Boş sətir = istifadəçi hələ
+     * seçməyib (xəbərdarlıq dialoqu açılır), `tr` / `az` = seçim. Oxumaq və yazmaq yalnız
+     * [com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage] vasitəsilə.
+     */
+    val CONTENT_LANGUAGE = PrefKey(stringPreferencesKey(KEY_CONTENT_LANGUAGE), "")
 
     /**
      * Legacy: the hadith reader's old three-step scroll distance. No longer read at runtime — the

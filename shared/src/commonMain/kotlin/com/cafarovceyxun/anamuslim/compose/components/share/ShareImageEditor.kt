@@ -103,7 +103,7 @@ import org.jetbrains.compose.resources.stringResource
  * paylaşma axını. Ayrıca `QuranImageEditorScreen`/`HadithImageEditorScreen` yalnız məzmunu bura
  * ötürən nazik adapterlərdir.
  *
- * Tam ekranlı olduğu üçün öz `Dialog` pəncərəsində açılır (CLAUDE.md-dəki «tam ekran səth `Dialog`
+ * Tam ekranlı olduğu üçün öz `Dialog` pəncərəsində açılır (docs/DEVELOPMENT.md-dəki «tam ekran səth `Dialog`
  * olmalıdır» qaydası): redaktoru açan vərəqlər `ReaderProvider`-in altında yaşayır və inline emit
  * ediləndə modal vərəqin pəncərəsinin altında qalırdı.
  *

@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  *
  * [media] **qəsdən** [SuggestionMedia] modelini bölüşür: bazada da forma eynidir
  * (`[{"url","type"}]`) və hekayə slaydını çəkən kod da eynidir. Ayrı tip yaratmaq iki eyni sinif
- * demək olardı, CLAUDE.md-dəki dublikat tələsinə açıq.
+ * demək olardı, docs/DEVELOPMENT.md-dəki dublikat tələsinə açıq.
  *
  * Sxem: `docs/supabase/SCHEMA.md`.
  */

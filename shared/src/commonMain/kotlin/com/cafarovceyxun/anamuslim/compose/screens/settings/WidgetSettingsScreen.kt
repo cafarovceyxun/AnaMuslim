@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
  * Ayarlar növə görədir ([com.cafarovceyxun.anamuslim.compose.utils.preferences.WidgetAppearancePreferences]):
  * pleyerin fonu namaz vidcetinə toxunmur. Dəyişiklik dərhal yazılır, «Yadda saxla» düyməsi yoxdur.
  *
- * Parametrlərin default-u **yoxdur** (CLAUDE.md: paylaşılan ekrana default-lu platforma davranışı
+ * Parametrlərin default-u **yoxdur** (docs/DEVELOPMENT.md: paylaşılan ekrana default-lu platforma davranışı
  * vermə) — hostu yalnız Android-dir və hər dəyəri o verir.
  */
 @Composable

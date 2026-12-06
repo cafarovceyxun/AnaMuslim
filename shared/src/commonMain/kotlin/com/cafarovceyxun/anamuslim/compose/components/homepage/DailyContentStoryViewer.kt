@@ -105,7 +105,7 @@ private const val DAILY_STORY_DURATION_MILLIS = 8000
 /**
  * Günün elementlərinin tam ekran hekayə baxışı.
  *
- * `Dialog` olaraq açılır (CLAUDE.md, «tam ekran səth `Dialog` olmalıdır»): ana səhifə modal vərəqin
+ * `Dialog` olaraq açılır (docs/DEVELOPMENT.md, «tam ekran səth `Dialog` olmalıdır»): ana səhifə modal vərəqin
  * altından da göstərilə bilər, inline emit ediləndə hekayə vərəqin pəncərəsinin altında qalardı.
  *
  * Jestlər hekayə konvensiyasının özüdür: **basılı saxlayanda sayğac dayanır**, buraxanda davam edir;
@@ -518,7 +518,7 @@ private fun DailyContentStoryPage(
                 Text(
                     text = display.translation,
                     // Hədis və tərcümə mətni azərbaycancadır: istiqaməti düzülüşdən yox, öz
-                    // yazısından alır, yoxsa ərəbcə interfeysdə güzgülənir (CLAUDE.md).
+                    // yazısından alır, yoxsa ərəbcə interfeysdə güzgülənir (docs/DEVELOPMENT.md).
                     style = typography.bodyLarge
                         .copy(fontSize = 17.sp * scale, lineHeight = 17.sp * scale * 1.5f)
                         .withScriptDirection(arabic = false),
@@ -566,7 +566,7 @@ private fun contentScale(display: DailyContentDisplay): Float {
  * Paylaşma seçimləri — hekayənin **öz pəncərəsində** çəkilən alt vərəq.
  *
  * `ModalBottomSheet` qəsdən işlədilmir: hekayə onsuz da `Dialog` pəncərəsidir və pəncərə içində
- * pəncərə iOS-da etibarsızdır (CLAUDE.md-dəki eyni sinif problem). Burada vərəq sadəcə eyni
+ * pəncərə iOS-da etibarsızdır (docs/DEVELOPMENT.md-dəki eyni sinif problem). Burada vərəq sadəcə eyni
  * pəncərənin üstündəki qatdır — davranışı tam idarə olunur.
  */
 @Composable

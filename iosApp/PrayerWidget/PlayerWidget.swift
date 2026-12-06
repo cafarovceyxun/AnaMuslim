@@ -9,7 +9,7 @@
 //
 //  Deliberately missing next to Android: the in-widget surah/verse picker. Android pages through it
 //  inside the widget; on iOS a tap can only run an intent or open the app, and opening the surah
-//  list from outside would push a tab root over another screen (CLAUDE.md: tab roots open only
+//  list from outside would push a tab root over another screen (docs/DEVELOPMENT.md: tab roots open only
 //  through the bar).
 //
 

@@ -25,7 +25,7 @@ import org.jetbrains.compose.resources.getString
  *
  * Dəlil oxucudakı seçim ekranından (öz `viewModel { … }` instansiyası) yazılır, bələdçi isə başqa
  * instansiyanı oxuyur. Sayğac olmasa bələdçi yeni dəlili yalnız yenidən açılanda görərdi
- * (CLAUDE.md → «App-scoped ViewModel keşi iOS-da proses boyu yaşayır»).
+ * (docs/DEVELOPMENT.md → «App-scoped ViewModel keşi iOS-da proses boyu yaşayır»).
  */
 private val hajjContentRevision = MutableStateFlow(0)
 private val salahContentRevision = MutableStateFlow(0)

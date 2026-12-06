@@ -9,7 +9,7 @@ object SupabaseProvider {
     /**
      * Storage REST çağırışları üçün açıqdır — `storage-kt` plugin-i qəsdən quraşdırılmayıb:
      * yeni asılılıq Ktor versiyasını sürüşdürə bilər və bu, yalnız iOS-da runtime-da partlayır
-     * (bax CLAUDE.md, «Asılılıq versiya sürüşməsi tələsi»). Bir fayl yükləmək üçün paylaşılan
+     * (bax docs/DEVELOPMENT.md, «Asılılıq versiya sürüşməsi tələsi»). Bir fayl yükləmək üçün paylaşılan
      * Ktor klienti ilə iki HTTP çağırışı kifayətdir.
      */
     internal val restUrl: String get() = SUPABASE_URL

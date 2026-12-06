@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Önizləmə düyməsi **yalnız [AdhanSound.isCustom] səslərdə** var: cihazın öz bildiriş səsini tətbiq
  * çala bilmir, «səssiz»in isə çalınacaq şeyi yoxdur — o ikisinə düymə qoysaydıq basılar və heç nə
- * olmazdı (CLAUDE.md: «inert default UI-ni azad etmir»).
+ * olmazdı (docs/DEVELOPMENT.md: «inert default UI-ni azad etmir»).
  *
  * Vərəq bağlananda çalınan nümunə dayandırılır, yoxsa səs vərəqdən sonra da davam edərdi.
  */

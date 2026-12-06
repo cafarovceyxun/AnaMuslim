@@ -47,7 +47,7 @@ interface PcmSpeechOutput {
 /**
  * Seam. Hər iki platforma qeydiyyat edir, amma mühərrik hansısa səbəbdən (iOS-da xcframework
  * qoşulmayıb, Android-də native kitabxana yüklənmir) olmaya bilər — ona görə inert default və
- * [isAvailable]: UI «Dinlə» düyməsini yalnız bu `true` olanda göstərir (CLAUDE.md, «İnert default
+ * [isAvailable]: UI «Dinlə» düyməsini yalnız bu `true` olanda göstərir (docs/DEVELOPMENT.md, «İnert default
  * UI-ni azad etmir»).
  */
 object OfflineSpeechProvider {

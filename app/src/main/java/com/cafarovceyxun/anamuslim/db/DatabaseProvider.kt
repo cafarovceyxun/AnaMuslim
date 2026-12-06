@@ -171,6 +171,7 @@ object DatabaseProvider {
                 HadithDatabase::class.java,
                 "hadith_db"
             )
+                .addMigrations(HadithDatabase.MIGRATION_4_5)
                 .fallbackToDestructiveMigration(true)
                 .build()
                 .also { hadithDatabase = it }

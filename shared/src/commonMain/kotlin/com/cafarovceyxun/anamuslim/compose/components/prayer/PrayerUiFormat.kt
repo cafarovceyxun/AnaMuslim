@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
  *
  * ⚠️ Vaxt mətnləri **həmişə LTR-dir** ([ltrDigits]). `QuranAppTheme` ərəb interfeysində
  * `LocalLayoutDirection`-ı RTL edir və istiqamətini özü təyin etməyən hər mətn çevrilir: `05:42`
- * güzgülənib `42:05` kimi oxuna bilər. Kompilyator da, testlər də susur (CLAUDE.md, 2026-08-20).
+ * güzgülənib `42:05` kimi oxuna bilər. Kompilyator da, testlər də susur (docs/DEVELOPMENT.md, 2026-08-20).
  */
 object PrayerUiFormat {
 

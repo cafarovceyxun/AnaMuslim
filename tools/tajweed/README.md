@@ -7,7 +7,7 @@ Uthmani word-glyph atlas and writes them to:
 shared/src/commonMain/composeResources/files/atlas/uthmani/tajweed.bin
 ```
 
-It is a **build-time tool** (Phase 1 of `TAJWEED_PLAN.md`). The app ships the resulting
+It is a **build-time tool**. The app ships the resulting
 `tajweed.bin` and never runs this code. The reader pairs each colour class positionally
 with the glyph placements it already loads from `6x.zip`.
 
@@ -71,8 +71,7 @@ Requires (read-only) the repo font
 
 The shipped `tajweed.bin` is a derivative of the cpfair annotations (CC BY 4.0); attribution
 is recorded in the repo root `CREDITS.md`. The Tanzil text and the alquran.cloud tajweed
-markup are used **only** at generation time and are **not** redistributed. See
-`OPEN_SOURCE_CHECKLIST.md`.
+markup are used **only** at generation time and are **not** redistributed.
 
 CC BY 4.0 is one-way compatible with the app's GPLv3 code licence; the data asset keeps its
 own licence and attribution (it is not itself GPLv3), consistent with the other bundled

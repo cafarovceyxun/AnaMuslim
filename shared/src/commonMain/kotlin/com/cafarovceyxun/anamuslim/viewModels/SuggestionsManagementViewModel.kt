@@ -264,7 +264,7 @@ class SuggestionsManagementViewModel : ViewModel() {
      * Sətir həqiqətən getdisə mediasını bucket-dən silir.
      *
      * Yoxlama vacibdir: RLS silməni bloklayanda PostgREST xəta yox, boş nəticə qaytarır
-     * (CLAUDE.md) — yoxlamasaq hələ də görünən hekayənin faylları silinərdi. [applyAndRefresh]
+     * (docs/DEVELOPMENT.md) — yoxlamasaq hələ də görünən hekayənin faylları silinərdi. [applyAndRefresh]
      * siyahını yenidən oxuduğu üçün sətrin qalıb-qalmadığı burada bilinir.
      */
     private suspend fun purgeMediaIfGone(suggestion: Suggestion?) {

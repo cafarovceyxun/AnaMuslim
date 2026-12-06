@@ -93,6 +93,12 @@ fun CollapsingAppBar(
     logoLabel: String? = null,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /**
+     * Bar açıq ikən üst sətirdə, başlığın yerində (yəni hero başlığının **üstündə**) göstərilən
+     * idarə elementi — məs. hədis məzmununun dil düymələri. Bar yığıldıqca sönür və yerini adi
+     * sətir başlığına verir; yığılmış barda gizlidir, toxunuş da qəbul etmir.
+     */
+    centerContent: (@Composable () -> Unit)? = null,
 ) {
     val fraction = scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f)
     val barHeight = AppBarDefaults.barHeight
@@ -141,18 +147,32 @@ fun CollapsingAppBar(
                 ) {
                     BackButton(onClick = onBack)
 
-                    Text(
-                        text = title,
-                        style = AppBarDefaults.titleStyle,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 4.dp)
-                            .alpha(rowTitleAlpha),
-                    )
+                            .padding(horizontal = 4.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(
+                            text = title,
+                            style = AppBarDefaults.titleStyle,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.alpha(rowTitleAlpha),
+                        )
+
+                        // Sətir başlığı ilə eyni yeri paylaşır: biri gələndə o biri gedir. Yığılmış
+                        // barda ağacdan çıxır ki, görünməz düymələr toxunuşu udmasın.
+                        val centerAlpha = 1f - rowTitleAlpha
+                        if (centerContent != null && centerAlpha > 0f) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().alpha(centerAlpha),
+                                contentAlignment = Alignment.Center,
+                            ) { centerContent() }
+                        }
+                    }
 
                     actions()
                 }

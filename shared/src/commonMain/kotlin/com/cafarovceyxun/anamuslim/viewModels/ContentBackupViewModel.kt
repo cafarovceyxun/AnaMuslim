@@ -29,7 +29,7 @@ sealed interface ContentBackupStatus {
  *
  * Fayl **viewModelScope**-da qurulur, kompozisiyanın scope-unda yox: yığılma bir neçə saniyə çəkir
  * və bu müddətdə ekran dəyişsə (və ya sistem seçicisi açılanda kompozisiya yenidən qurulsa) iş
- * yarıda qalardı — bax CLAUDE.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil».
+ * yarıda qalardı — bax docs/DEVELOPMENT.md, «`rememberCoroutineScope()` çox addımlı iş üçün etibarlı deyil».
  */
 class ContentBackupViewModel : ViewModel() {
 

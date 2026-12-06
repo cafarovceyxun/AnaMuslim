@@ -115,7 +115,7 @@ internal enum class HajjPage { START, DAYS, STEP, IHRAM, MIQAT, COUNTER }
  * işarələdiyi addımları itirərdi — ona görə onu açan yer ([rememberHajjGuideState]) saxlayır.
  *
  * Prototipdə yaddaşdadır (proses ölənə qədər); real istifadə üçün DataStore-a köçməlidir — onda
- * açarlar ehtiyat nüsxəyə öz-özünə düşür (CLAUDE.md → «Ehtiyat nüsxə ayarları əl ilə sadalanmır»).
+ * açarlar ehtiyat nüsxəyə öz-özünə düşür (docs/DEVELOPMENT.md → «Ehtiyat nüsxə ayarları əl ilə sadalanmır»).
  */
 @Stable
 class HajjGuideState {

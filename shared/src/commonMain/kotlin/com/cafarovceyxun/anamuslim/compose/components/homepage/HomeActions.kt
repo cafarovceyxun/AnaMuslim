@@ -37,7 +37,7 @@ data class HomeActions(
      *
      * ⚠️ Default `{}`-dir, amma **hər iki host onu doldurmalıdır** — iOS `rememberNavHomeActions`,
      * Android `rememberHomeActions`. Biri unudulsa kart həmin platformada səssizcə heç nə etmir və
-     * kompilyator xəbərdarlıq vermir (CLAUDE.md-dəki məlum tələ).
+     * kompilyator xəbərdarlıq vermir (docs/DEVELOPMENT.md-dəki məlum tələ).
      */
     val onOpenPrayerTimes: () -> Unit = {},
     /**

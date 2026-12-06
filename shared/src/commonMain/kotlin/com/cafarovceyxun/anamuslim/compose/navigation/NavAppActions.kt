@@ -78,7 +78,7 @@ fun rememberNavHomeActions(navController: NavHostController): HomeActions =
  *
  * All three store rows — rate, update, share — hang off [AppStoreReviewProvider] and are null while
  * no platform has registered it, so each row stays hidden where there is nothing to open rather
- * than doing nothing when tapped (the seam rule in `CLAUDE.md`).
+ * than doing nothing when tapped (the seam rule in `docs/DEVELOPMENT.md`).
  *
  * They were held back while the App Store listing was still unpublished, on the grounds that a row
  * sharing a dead URL is worse than no row; the listing went live on 2026-08-15, so the seam now
