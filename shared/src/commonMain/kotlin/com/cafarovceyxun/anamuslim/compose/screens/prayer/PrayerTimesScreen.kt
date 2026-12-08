@@ -168,7 +168,7 @@ fun PrayerTimesScreen() {
 
                     if (upcoming != null && dayOffset == 0) {
                         NextPrayerBanner(
-                            prayerName = PrayerUiFormat.label(
+                            prayerName = PrayerUiFormat.fullLabel(
                                 upcoming.prayer,
                                 PrayerUiFormat.localDate(upcoming.atMillis),
                             ),
@@ -495,6 +495,15 @@ private fun PrayerCard(time: PrayerTime, dateIso: String, isHighlighted: Boolean
             color = content.alpha(if (isHighlighted) 1f else 0.85f),
             maxLines = 1,
         )
+        // Türkcədə «Öğle» altında «Zuhr» — əsl ad. Digər dillərdə ad onsuz da əsldir (null).
+        PrayerUiFormat.original(time.prayer, dateIso)?.let { original ->
+            Text(
+                text = original,
+                style = typography.labelSmall,
+                color = content.alpha(if (isHighlighted) 0.85f else 0.6f),
+                maxLines = 1,
+            )
+        }
         Text(
             // `≈` = vaxt təxminidir (yuxarı enlikdə bucaq həll olunmur).
             text = if (time.source == TimeSource.ASTRONOMICAL) {

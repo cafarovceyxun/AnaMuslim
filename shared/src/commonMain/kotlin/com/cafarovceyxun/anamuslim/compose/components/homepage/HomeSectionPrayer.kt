@@ -106,7 +106,7 @@ fun HomeSectionPrayer() {
                     Text(
                         text = stringResource(
                             Res.string.prayerNextLabel,
-                            PrayerUiFormat.label(
+                            PrayerUiFormat.fullLabel(
                                 upcoming.prayer,
                                 PrayerUiFormat.localDate(upcoming.atMillis),
                             ),
@@ -159,6 +159,15 @@ fun HomeSectionPrayer() {
                             style = typography.labelSmall,
                             color = colorScheme.onSurfaceVariant.alpha(0.9f),
                         )
+                        // Əsl ad (türkcədə «Öğle» → «Zuhr»), mötərizə ilə yox: altı sütun sıxılmasın.
+                        PrayerUiFormat.original(prayer, today.dateIso)?.let { original ->
+                            Text(
+                                text = original,
+                                style = typography.labelSmall,
+                                color = colorScheme.onSurfaceVariant.alpha(0.6f),
+                                maxLines = 1,
+                            )
+                        }
                         Text(
                             text = if (time.source == TimeSource.ASTRONOMICAL) {
                                 PrayerUiFormat.clock(time.atMillis)

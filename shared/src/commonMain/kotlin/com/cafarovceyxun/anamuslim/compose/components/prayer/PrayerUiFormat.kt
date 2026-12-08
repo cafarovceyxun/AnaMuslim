@@ -24,12 +24,17 @@ import com.cafarovceyxun.anamuslim.resources.hijriMonth11
 import com.cafarovceyxun.anamuslim.resources.hijriMonth12
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.prayerAsr
+import com.cafarovceyxun.anamuslim.resources.prayerAsrOriginal
 import com.cafarovceyxun.anamuslim.resources.prayerDhuhr
+import com.cafarovceyxun.anamuslim.resources.prayerDhuhrOriginal
 import com.cafarovceyxun.anamuslim.resources.prayerFajr
+import com.cafarovceyxun.anamuslim.resources.prayerFajrOriginal
 import com.cafarovceyxun.anamuslim.resources.prayerIsha
+import com.cafarovceyxun.anamuslim.resources.prayerIshaOriginal
 import com.cafarovceyxun.anamuslim.resources.prayerJumuah
 import com.cafarovceyxun.anamuslim.resources.prayerJumuahNotification
 import com.cafarovceyxun.anamuslim.resources.prayerMaghrib
+import com.cafarovceyxun.anamuslim.resources.prayerMaghribOriginal
 import com.cafarovceyxun.anamuslim.resources.prayerRemainingHm
 import com.cafarovceyxun.anamuslim.resources.prayerRemainingM
 import com.cafarovceyxun.anamuslim.resources.prayerRemainingSoon
@@ -41,6 +46,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -102,6 +108,51 @@ object PrayerUiFormat {
 
     private fun isJumuah(prayer: Prayer, dateIso: String): Boolean =
         prayer == Prayer.DHUHR && IsoDate.dayOfWeek(dateIso) == IsoDate.FRIDAY
+
+    /**
+     * Vaxtın **ərəbcə əsl adı** (Fəcr, Zöhr, Əsr, Məğrib, İşa) — interfeys dilinin öz adı ondan
+     * fərqlənəndə göstərmək üçün. Türkcədə vaxtlar İmsak/Öğle/İkindi/Akşam/Yatsı adlanır və əsl
+     * ad itir; digər dillərdə ad onsuz da əsl addır, ona görə orada sətir etiketin **eynisidir**
+     * və [original] null qaytarır. Yeni dil əlavə edəndə həmin qayda: ad əsl addırsa eynisini yaz.
+     *
+     * Günəşin və Cümənin ayrıca əsl adı yoxdur (null).
+     */
+    fun originalOf(prayer: Prayer): StringResource? = when (prayer) {
+        Prayer.FAJR -> Res.string.prayerFajrOriginal
+        Prayer.SUNRISE -> null
+        Prayer.DHUHR -> Res.string.prayerDhuhrOriginal
+        Prayer.ASR -> Res.string.prayerAsrOriginal
+        Prayer.MAGHRIB -> Res.string.prayerMaghribOriginal
+        Prayer.ISHA -> Res.string.prayerIshaOriginal
+    }
+
+    private fun originalOf(prayer: Prayer, dateIso: String?): StringResource? =
+        if (dateIso != null && isJumuah(prayer, dateIso)) null else originalOf(prayer)
+
+    /** Əsl ad, yalnız göstərilən etiketdən **fərqlənəndə** — əks halda null (təkrar yazılmasın). */
+    @Composable
+    fun original(prayer: Prayer, dateIso: String? = null): String? {
+        val res = originalOf(prayer, dateIso) ?: return null
+        val shown = if (dateIso != null) label(prayer, dateIso) else label(prayer)
+        return stringResource(res).takeIf { it != shown }
+    }
+
+    /**
+     * Sətir içi tam ad: «Öğle (Zuhr)». Dar sütunlarda (ana səhifə, karusel) bunu yox, adın
+     * altında kiçik [original] sətrini işlət — mötərizəli ad altı sütunu sıxır.
+     */
+    @Composable
+    fun fullLabel(prayer: Prayer, dateIso: String? = null): String {
+        val shown = if (dateIso != null) label(prayer, dateIso) else label(prayer)
+        return withOriginal(shown, original(prayer, dateIso))
+    }
+
+    /** Bildiriş kimi kompozisiyadan kənar yerlər üçün: [label]-ə əsl adı (fərqlənirsə) qoşur. */
+    suspend fun withOriginal(label: String, prayer: Prayer, dateIso: String): String =
+        withOriginal(label, originalOf(prayer, dateIso)?.let { getString(it) }?.takeIf { it != label })
+
+    private fun withOriginal(label: String, original: String?): String =
+        if (original == null) label else "$label ($original)"
 
     @Composable
     fun label(prayer: Prayer): String = stringResource(labelOf(prayer))

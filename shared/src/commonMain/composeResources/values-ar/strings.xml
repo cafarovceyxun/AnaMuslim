@@ -1056,6 +1056,11 @@
     <string name="prayerAsr">العصر</string>
     <string name="prayerMaghrib">المغرب</string>
     <string name="prayerIsha">العشاء</string>
+    <string name="prayerFajrOriginal">الفجر</string>
+    <string name="prayerDhuhrOriginal">الظهر</string>
+    <string name="prayerAsrOriginal">العصر</string>
+    <string name="prayerMaghribOriginal">المغرب</string>
+    <string name="prayerIshaOriginal">العشاء</string>
     <string name="prayerNextLabel">التالي: %1$s</string>
     <string name="prayerRemainingHm">%1$d س %2$d د</string>
     <string name="prayerRemainingM">%1$d د</string>

@@ -1030,6 +1030,11 @@
     <string name="prayerAsr">İkindi</string>
     <string name="prayerMaghrib">Akşam</string>
     <string name="prayerIsha">Yatsı</string>
+    <string name="prayerFajrOriginal">Fecr</string>
+    <string name="prayerDhuhrOriginal">Zuhr</string>
+    <string name="prayerAsrOriginal">Asr</string>
+    <string name="prayerMaghribOriginal">Mağrib</string>
+    <string name="prayerIshaOriginal">İşâ</string>
     <string name="prayerNextLabel">Sıradaki: %1$s</string>
     <string name="prayerRemainingHm">%1$d sa %2$d dk</string>
     <string name="prayerRemainingM">%1$d dakika</string>

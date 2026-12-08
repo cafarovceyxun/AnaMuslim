@@ -277,7 +277,7 @@ fun PrayerSettingsSection(
                     ).joinToString(" · ")
 
                     PrayerNotifyRow(
-                        title = PrayerUiFormat.label(prayer),
+                        title = PrayerUiFormat.fullLabel(prayer),
                         icon = PrayerUiFormat.iconOf(prayer),
                         summary = summary,
                         checked = notifying,
@@ -382,7 +382,7 @@ fun PrayerSettingsSection(
             Prayer.entries.forEach { prayer ->
                 item {
                     OffsetRow(
-                        label = PrayerUiFormat.label(prayer),
+                        label = PrayerUiFormat.fullLabel(prayer),
                         minutes = settings.params.offsetOf(prayer),
                     ) { delta ->
                         val next = (settings.params.offsetOf(prayer) + delta)

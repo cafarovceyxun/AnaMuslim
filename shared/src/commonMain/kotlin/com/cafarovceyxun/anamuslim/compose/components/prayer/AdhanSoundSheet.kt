@@ -80,7 +80,7 @@ fun AdhanSoundSheet(
         onDismiss = onClose,
         icon = Res.drawable.dr_icon_prayer_times,
         title = prayer?.let {
-            "${stringResource(PrayerUiFormat.labelOf(it))} · " +
+            "${PrayerUiFormat.fullLabel(it)} · " +
                 stringResource(Res.string.prayerSoundSheetTitle)
         },
     ) {

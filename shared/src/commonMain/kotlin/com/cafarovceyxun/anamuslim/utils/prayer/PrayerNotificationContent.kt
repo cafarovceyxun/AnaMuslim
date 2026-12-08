@@ -112,8 +112,12 @@ object PrayerNotificationContent {
         //     xəbərdarlıq bir gün geriyə sürüşüb «Cümə»ni itirərdi. Sonrakı xatırlatmada sürüşmə
         //     mənfidir, ona görə eyni düstur onu da geri qaytarır.
         val prayerAtMillis = atMillis + offsetMinutes * 60_000L
-        val name = getString(
-            PrayerUiFormat.notificationLabelOf(prayer, PrayerUiFormat.localDate(prayerAtMillis)),
+        val prayerDateIso = PrayerUiFormat.localDate(prayerAtMillis)
+        // Türkcədə «Öğle (Zuhr)» — əsl ad fərqlənəndə mötərizədə qoşulur.
+        val name = PrayerUiFormat.withOriginal(
+            getString(PrayerUiFormat.notificationLabelOf(prayer, prayerDateIso)),
+            prayer,
+            prayerDateIso,
         )
 
         val sound = settings.soundOf(prayer)
