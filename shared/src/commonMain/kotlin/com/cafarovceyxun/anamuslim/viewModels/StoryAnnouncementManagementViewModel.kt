@@ -10,6 +10,7 @@ import com.cafarovceyxun.anamuslim.resources.storyAnnouncementPublished
 import com.cafarovceyxun.anamuslim.resources.suggestionsImageFailed
 import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.IsoInstant
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryDuration
@@ -99,7 +100,7 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
             val expiresAt = duration.hours?.let { hours ->
                 IsoInstant.fromEpochMillis(currentEpochMillis() + hours * 3_600_000L)
             }
-            val created = runCatching {
+            val created = runCatchingCancellable {
                 repository.create(note = note?.takeIf { it.isNotBlank() }, media = media, expiresAt = expiresAt)
             }.getOrNull()
 

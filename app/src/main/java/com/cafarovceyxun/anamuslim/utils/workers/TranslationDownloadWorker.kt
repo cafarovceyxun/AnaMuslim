@@ -28,6 +28,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseTranslation
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -78,6 +79,8 @@ class TranslationDownloadWorker(
             // SharedTranslationDownloader. Dropping the slug here only cleared the user's
             // checkbox; the reader re-queries the store by slug on every build anyway.
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             Result.failure()
@@ -112,6 +115,8 @@ class TranslationDownloadWorker(
                 if (response.size < pageSize) break
                 offset += pageSize
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (error: Exception) {
             Logger.d("Supabase yükləmə xətası ($offset): ${error.message}")
             if (allRows.isEmpty()) throw error

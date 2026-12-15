@@ -6,7 +6,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("kotlinx-serialization")
-    id("kotlin-kapt")
     id("kotlin-parcelize")
     alias(libs.plugins.kotlin.compose.compiler)
     alias(libs.plugins.ksp)
@@ -60,8 +59,8 @@ android {
         minSdk = 24
         targetSdk = 36
 
-        versionCode = 202612071
-        versionName = "2026.12.07"
+        versionCode = 202612153
+        versionName = "2026.12.15.3"
 
         resValue("string", "app_name", "Ənə Muslim")
 
@@ -98,7 +97,6 @@ android {
 
     buildFeatures {
         viewBinding = true
-        dataBinding = true
         compose = true
         buildConfig = true
     }
@@ -182,7 +180,10 @@ android {
 
     lint {
         checkReleaseBuilds = false
-        abortOnError = false
+        // Existing findings are recorded in the baseline; anything new fails the build (and CI).
+        // Regenerate only on purpose: `./gradlew :app:updateLintBaseline`.
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
     }
 }
 
@@ -213,35 +214,45 @@ val sherpaOnnxAar = rootProject.file(
     "third_party/sherpa-onnx/sherpa-onnx-static-link-onnxruntime-$sherpaOnnxVersion.aar"
 )
 
-fun sha256Of(file: File): String = MessageDigest.getInstance("SHA-256").run {
-    file.inputStream().use { input ->
-        val buffer = ByteArray(1 shl 16)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            update(buffer, 0, read)
+/**
+ * Endirmə konfiqurasiya mərhələsində deyil, task-dadır: hər sinxron/`./gradlew` çağırışı şəbəkəyə
+ * baxmır, fayl yalnız onu istəyən task (kompilyasiya) işləyəndə və yalnız yoxdursa endirilir.
+ */
+val fetchSherpaOnnx by tasks.registering {
+    description = "sherpa-onnx AAR-ını endirir və sha256 ilə yoxlayır (yalnız fayl yoxdursa)."
+    val target = sherpaOnnxAar
+    val version = sherpaOnnxVersion
+    val expected = sherpaOnnxSha256
+    outputs.file(target)
+    onlyIf { !target.exists() }
+    doLast {
+        val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$version/" +
+            "sherpa-onnx-static-link-onnxruntime-$version.aar"
+        logger.lifecycle("sherpa-onnx $version endirilir: $url")
+        target.parentFile.mkdirs()
+        val part = File(target.path + ".part")
+        uri(url).toURL().openStream().use { input -> part.outputStream().use { input.copyTo(it) } }
+        val actual = MessageDigest.getInstance("SHA-256").run {
+            part.inputStream().use { input ->
+                val buffer = ByteArray(1 shl 16)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    update(buffer, 0, read)
+                }
+            }
+            digest().joinToString("") { "%02x".format(it) }
         }
+        if (actual != expected) {
+            part.delete()
+            throw GradleException("sherpa-onnx AAR sha256 uyğun gəlmir: $actual")
+        }
+        if (!part.renameTo(target)) throw GradleException("sherpa-onnx AAR yerinə qoyulmadı: $target")
     }
-    digest().joinToString("") { "%02x".format(it) }
-}
-
-if (!sherpaOnnxAar.exists()) {
-    val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaOnnxVersion/" +
-        "sherpa-onnx-static-link-onnxruntime-$sherpaOnnxVersion.aar"
-    logger.lifecycle("sherpa-onnx $sherpaOnnxVersion endirilir: $url")
-    sherpaOnnxAar.parentFile.mkdirs()
-    val part = File(sherpaOnnxAar.path + ".part")
-    uri(url).toURL().openStream().use { input -> part.outputStream().use { input.copyTo(it) } }
-    val actual = sha256Of(part)
-    if (actual != sherpaOnnxSha256) {
-        part.delete()
-        throw GradleException("sherpa-onnx AAR sha256 uyğun gəlmir: $actual")
-    }
-    part.renameTo(sherpaOnnxAar)
 }
 
 dependencies {
-    implementation(files(sherpaOnnxAar))
+    implementation(files(sherpaOnnxAar).builtBy(fetchSherpaOnnx))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -261,7 +272,8 @@ dependencies {
     implementation(libs.compose.material3.adaptive)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.runtime.livedata)
-    implementation(libs.compose.ui.tooling)
+    // Layout Inspector / @Preview support only — not shipped in release builds.
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.lifecycle.viewmodel.compose)
 
     implementation(libs.androidx.coreKtx)

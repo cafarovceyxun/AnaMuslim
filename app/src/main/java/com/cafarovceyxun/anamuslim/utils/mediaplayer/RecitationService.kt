@@ -56,6 +56,7 @@ import com.cafarovceyxun.anamuslim.utils.reader.factory.ReaderFactory
 import com.cafarovceyxun.anamuslim.utils.univ.ErrorEvent
 import com.cafarovceyxun.anamuslim.utils.univ.EventBus
 import com.cafarovceyxun.anamuslim.utils.univ.FileUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -574,6 +575,8 @@ class RecitationService : MediaLibraryService() {
                     action(result)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (requestId != latestPlaybackRequestId) return
             setResolving(null)
@@ -622,6 +625,8 @@ class RecitationService : MediaLibraryService() {
                 terminal ?: ResolvedAudioResult.Error(
                     IllegalStateException("Audio resolution ended without terminal result")
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 ResolvedAudioResult.Error(e)
             }
@@ -1379,6 +1384,11 @@ class RecitationService : MediaLibraryService() {
                     // Browsers may subscribe page by page: without slicing, every page would
                     // repeat all 114 chapters.
                     future.set(LibraryResult.ofItemList(children.pageSlice(page, pageSize), null))
+                } catch (e: CancellationException) {
+                    // Service is going away: complete the browser's future rather than leave it
+                    // pending forever, then let the cancellation through.
+                    future.cancel(false)
+                    throw e
                 } catch (e: Exception) {
                     future.setException(e)
                 }
@@ -1456,6 +1466,11 @@ class RecitationService : MediaLibraryService() {
                             LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
                         }
                     )
+                } catch (e: CancellationException) {
+                    // Service is going away: complete the browser's future rather than leave it
+                    // pending forever, then let the cancellation through.
+                    future.cancel(false)
+                    throw e
                 } catch (e: Exception) {
                     future.setException(e)
                 }

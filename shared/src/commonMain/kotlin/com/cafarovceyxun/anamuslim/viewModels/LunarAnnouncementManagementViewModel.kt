@@ -9,6 +9,7 @@ import com.cafarovceyxun.anamuslim.resources.lunarPruned
 import com.cafarovceyxun.anamuslim.resources.lunarPublishFailed
 import com.cafarovceyxun.anamuslim.resources.lunarPublished
 import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.LunarAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.LunarMediaStorage
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
@@ -69,7 +70,7 @@ class LunarAnnouncementManagementViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
 
-            val written = runCatching {
+            val written = runCatchingCancellable {
                 repository.upsert(
                     hijriYear = hijriYear,
                     hijriMonth = hijriMonth,

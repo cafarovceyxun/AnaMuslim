@@ -1,5 +1,7 @@
 package com.cafarovceyxun.anamuslim.viewModels
 
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
 import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
 import androidx.compose.runtime.mutableIntStateOf
@@ -790,6 +792,8 @@ class HadithViewModel : ViewModel() {
                 SupabaseProvider.client.from("hadith_volume").upsert(volume)
                 hadithDao.insertVolumes(listOf(volume.toEntity()))
                 withContext(Dispatchers.Main) { onComplete() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error upserting volume: ${ex.message}")
             } finally {
@@ -805,6 +809,8 @@ class HadithViewModel : ViewModel() {
                 SupabaseProvider.client.from("hadith_book").upsert(book)
                 hadithDao.insertBooks(listOf(book.toEntity()))
                 withContext(Dispatchers.Main) { onComplete() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error upserting book: ${ex.message}")
             } finally {
@@ -820,6 +826,8 @@ class HadithViewModel : ViewModel() {
                 SupabaseProvider.client.from("hadith_chapter").upsert(chapter)
                 hadithDao.insertChapters(listOf(chapter.toEntity()))
                 withContext(Dispatchers.Main) { onComplete() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error upserting chapter: ${ex.message}")
             } finally {
@@ -835,6 +843,8 @@ class HadithViewModel : ViewModel() {
                 SupabaseProvider.client.from("hadith_sub_chapter").upsert(subChapter)
                 hadithDao.insertSubChapters(listOf(subChapter.toEntity()))
                 withContext(Dispatchers.Main) { onComplete() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error upserting subChapter: ${ex.message}")
             } finally {
@@ -864,6 +874,8 @@ class HadithViewModel : ViewModel() {
                     PlatformUtils.showLongToast(getString(Res.string.strMsgEditQueuedForReview))
                 }
                 withContext(Dispatchers.Main) { onComplete() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error upserting hadith: ${ex.message}")
             } finally {
@@ -904,6 +916,8 @@ class HadithViewModel : ViewModel() {
                             // toxunmuruq.
                             queuedCount++
                         }
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (ex: Exception) {
                         failed += hadith
                         AppLogger.d("HadithViewModel", "Error upserting hadith: ${ex.message}")
@@ -916,7 +930,7 @@ class HadithViewModel : ViewModel() {
                 // Bildiriş ikinci dərəcəlidir və `onResult`-u heç vaxt udmamalıdır: sətirlər artıq
                 // yazılıb, forma isə bağlanmayıb qalsa istifadəçi «Yadda saxla»-nı təkrar basıb
                 // hamısını **ikinci dəfə** əlavə edər.
-                runCatching {
+                runCatchingCancellable {
                     if (queuedCount > 0) {
                         PlatformUtils.showLongToast(getString(Res.string.strMsgEditQueuedForReview))
                     } else if (savedCount > 1) {
@@ -1027,7 +1041,7 @@ class HadithViewModel : ViewModel() {
                 for ((index, entry) in rows.withIndex()) {
                     val structureBlocked = when (entry) {
                         is BulkRow.Chapter -> {
-                            val saved = runCatching {
+                            val saved = runCatchingCancellable {
                                 SupabaseProvider.client.from("hadith_chapter").upsert(entry.row) {
                                     select()
                                 }.decodeSingleOrNull<HadithChapter>()
@@ -1044,7 +1058,7 @@ class HadithViewModel : ViewModel() {
                         }
 
                         is BulkRow.SubChapter -> {
-                            val saved = runCatching {
+                            val saved = runCatchingCancellable {
                                 SupabaseProvider.client.from("hadith_sub_chapter").upsert(entry.row) {
                                     select()
                                 }.decodeSingleOrNull<HadithSubChapter>()
@@ -1061,7 +1075,7 @@ class HadithViewModel : ViewModel() {
                         }
 
                         is BulkRow.HadithRow -> {
-                            runCatching {
+                            runCatchingCancellable {
                                 SupabaseProvider.client.from("hadith").upsert(entry.row) {
                                     select()
                                 }.decodeSingleOrNull<Hadith>()
@@ -1163,7 +1177,7 @@ class HadithViewModel : ViewModel() {
                         continue
                     }
 
-                    val gone = runCatching {
+                    val gone = runCatchingCancellable {
                         SupabaseProvider.client.from("hadith").delete {
                             select()
                             filter { eq("id", id) }
@@ -1212,7 +1226,7 @@ class HadithViewModel : ViewModel() {
     }
 
     /** Bir struktur sətrini slug ilə silir; RLS bloklayıbsa cavab boş gəlir və `false` qayıdır. */
-    private suspend fun deleteStructureRow(table: String, slug: String): Boolean = runCatching {
+    private suspend fun deleteStructureRow(table: String, slug: String): Boolean = runCatchingCancellable {
         SupabaseProvider.client.from(table).delete {
             select()
             filter { eq("slug", slug) }
@@ -1268,6 +1282,8 @@ class HadithViewModel : ViewModel() {
                     DeleteOutcome.QueuedForReview
                 }
                 withContext(Dispatchers.Main) { onResult(outcome) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error deleting hadith: ${ex.message}")
                 withContext(Dispatchers.Main) { onResult(DeleteOutcome.Failed) }
@@ -1340,6 +1356,8 @@ class HadithViewModel : ViewModel() {
                     DeleteOutcome.NotAllowed
                 }
                 withContext(Dispatchers.Main) { onResult(outcome) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (ex: Exception) {
                 AppLogger.d("HadithViewModel", "Error deleting $table: ${ex.message}")
                 withContext(Dispatchers.Main) { onResult(DeleteOutcome.Failed) }

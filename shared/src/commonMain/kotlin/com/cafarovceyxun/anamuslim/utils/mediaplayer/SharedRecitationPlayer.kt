@@ -11,6 +11,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.RecitationPreferenc
 import com.cafarovceyxun.anamuslim.repository.QuranVerseStructure
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.utils.AppLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -364,6 +365,8 @@ class SharedRecitationPlayer(
 
         val result = try {
             resolveAudio(chapterNo, effective)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "SharedRecitationPlayer.playChapter")
             ResolvedAudioResult.Error(e)

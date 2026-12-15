@@ -18,6 +18,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationAudioFileDownload
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioDownloadProgressBus
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioRepository
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -112,6 +113,8 @@ class WbwAudioBulkDownloadWorker(
                                     totalBytes,
                                 )
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             outputFile.delete()
                             Log.saveError(e, "WbwAudioBulkDownload: ${pending.chapterNo}")
@@ -126,6 +129,8 @@ class WbwAudioBulkDownloadWorker(
 
             updateForeground(completed.get())
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure()
         }

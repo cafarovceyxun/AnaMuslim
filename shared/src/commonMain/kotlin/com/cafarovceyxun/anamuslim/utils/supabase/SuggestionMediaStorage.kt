@@ -13,6 +13,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -34,7 +35,7 @@ class MediaStorage(private val bucket: String, private val namePrefix: String) {
 
     suspend fun upload(bytes: ByteArray, mimeType: String): Result<String> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val token = SupabaseProvider.client.auth.currentSessionOrNull()?.accessToken
                     ?: error("not signed in")
 
@@ -58,9 +59,9 @@ class MediaStorage(private val bucket: String, private val namePrefix: String) {
 
     /** Şəkil dəyişdiriləndə/silinəndə köhnə faylı bucket-də qoymuruq. */
     suspend fun delete(publicUrl: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val name = publicUrl.substringAfterLast("/$bucket/", "").takeIf { it.isNotBlank() }
-                ?: return@runCatching Unit
+                ?: return@runCatchingCancellable Unit
 
             val token = SupabaseProvider.client.auth.currentSessionOrNull()?.accessToken
                 ?: error("not signed in")

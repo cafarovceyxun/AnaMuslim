@@ -19,6 +19,7 @@ import com.cafarovceyxun.anamuslim.utils.prayer.PrayerNotification
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerNotificationContent
 import com.cafarovceyxun.anamuslim.utils.univ.Codes
 import com.cafarovceyxun.anamuslim.views.prayer.updateAllPrayerWidgets
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -52,6 +53,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 PrayerAlarmScheduler.armNext(appContext)
                 // Vidcet növbəti vaxtı göstərir — bildirişlə birlikdə təzələnməlidir.
                 updateAllPrayerWidgets(appContext)
+            } catch (e: CancellationException) {
+                throw e
             } catch (throwable: Throwable) {
                 AppLogger.saveError(throwable, "prayer.alarm.receiver")
             } finally {

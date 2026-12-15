@@ -1,0 +1,3 @@
+Yeni: hadisler artık Türkçe. Uygulama dili Türkçe iken Hadis Kitapları bölümünün üstünden Türkçe ile Azerbaycan Türkçesi arasında geçiş yapabilirsiniz.
+Türkçe çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; her hadisin Arapça aslı yanında verilir.
+Arapça bilen ve çeviriye yardım etmek isteyenler uygulamadaki iletişim adresinden bize yazabilir.

@@ -23,7 +23,9 @@ class CrashReceiver : BroadcastReceiver() {
         ContextCompat.getSystemService(context, NotificationManager::class.java)?.cancel(NOTIFICATION_ID_CRASH)
 
         if (intent?.action == CRASH_ACTION_COPY_LOG || intent?.action == CRASH_ACTION_CREATE_ISSUE) {
-            context.copyToClipboard(intent.getStringExtra(Intent.EXTRA_TEXT)!!)
+            // The component that reports crashes must not become one: no log text → nothing to copy.
+            val log = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+            context.copyToClipboard(log)
             SPLog.removeLastCrashLogFilename(context)
         }
 

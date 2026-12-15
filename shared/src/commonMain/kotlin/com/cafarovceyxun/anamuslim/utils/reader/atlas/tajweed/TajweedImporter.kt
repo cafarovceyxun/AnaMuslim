@@ -13,6 +13,7 @@ import com.cafarovceyxun.anamuslim.utils.reader.atlas.atlasJson
 import com.cafarovceyxun.anamuslim.utils.reader.atlas.isPageScopedGlyphAtlas
 import com.cafarovceyxun.anamuslim.utils.reader.atlas.prebuiltAtlasResourcePath
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -57,6 +58,8 @@ object TajweedImporter {
         lock.withLock {
             try {
                 ensureImportedLocked(db, bundleKey)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "TajweedImporter.ensureImported($bundleKey)")
                 false

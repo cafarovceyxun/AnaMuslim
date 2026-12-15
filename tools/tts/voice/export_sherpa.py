@@ -148,8 +148,11 @@ def upload() -> None:
         src = os.path.join(OUT, name)
         subprocess.run(SSH + [f"cat > /tmp/tts-{name}"], stdin=open(src, "rb"), check=True)
         cmd = (f'set -e; KEY=$(sudo grep -E "^SERVICE_ROLE_KEY=" /opt/supabase/.env | cut -d= -f2-); '
-               f'curl -s -o /dev/null -w "%{{http_code}}" -X POST '
-               f'-H "Authorization: Bearer $KEY" -H "apikey: $KEY" -H "x-upsert: true" '
+               # Açar curl-ə stdin-dən (-K -) verilir: `-H` arqumenti kimi olsa işlədiyi müddətdə
+               # serverdəki hər kəs onu `ps`-də görər. `printf` bash-ın daxili əmridir, prosesi yoxdur.
+               f'printf \'header = "Authorization: Bearer %s"\\nheader = "apikey: %s"\\n\' "$KEY" "$KEY" | '
+               f'curl -K - -s -o /dev/null -w "%{{http_code}}" -X POST '
+               f'-H "x-upsert: true" '
                f'-H "Cache-Control: max-age=31536000" -H "Content-Type: application/octet-stream" '
                f'--data-binary @/tmp/tts-{name} '
                f'https://anamuslim.cafarovceyxun.com/storage/v1/object/tts/az-v1/{name}; '

@@ -76,6 +76,7 @@ import com.cafarovceyxun.anamuslim.resources.shareImageBackgroundLabel
 import com.cafarovceyxun.anamuslim.resources.shareImageBrandLabel
 import com.cafarovceyxun.anamuslim.resources.shareImageFailed
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.formatLocalDateMedium
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -297,7 +298,7 @@ fun PrayerShareEditorScreen(
                                 saving = true
                                 // Qat paylaşma ilə eyni yerdən oxunur — önizləmədə görünən nə
                                 // varsa, fayla da o düşür.
-                                val saved = runCatching {
+                                val saved = runCatchingCancellable {
                                     PlatformUtils.saveImageToGallery(
                                         image = graphicsLayer.toImageBitmap(),
                                         fileName = "AnaMuslim-$monthName-${span?.year ?: 0}",

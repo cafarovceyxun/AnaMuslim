@@ -1,0 +1,22 @@
+# Weekly update PRs. Versions are only ever raised one PR at a time so each can be checked on its own:
+# a Ktor / serialization / supabase bump must also pass `/dep-check` (resolved iOS versions), since a
+# transitive upgrade breaks only Kotlin/Native at runtime — see docs/DEVELOPMENT.md.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Released together and must stay on one version (engines call core's @InternalAPI).
+      ktor:
+        patterns: ["io.ktor:*"]
+      compose-multiplatform:
+        patterns: ["org.jetbrains.compose*"]
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

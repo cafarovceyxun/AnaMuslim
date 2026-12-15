@@ -5,6 +5,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.GuideEvidence
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -33,7 +34,7 @@ class GuideEvidenceRepository(
 
     /** Hamısı, mövzu → növ → sıra ilə; uğurda keşə də yazılır. */
     suspend fun fetchAll(): Result<List<GuideEvidence>> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val items = fetchAllPages { from, to ->
                 SupabaseProvider.client.from(table)
                     .select {
@@ -56,7 +57,7 @@ class GuideEvidenceRepository(
     }
 
     suspend fun add(evidence: GuideEvidence): Result<GuideEvidence> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(table)
                 .insert(evidence.copy(id = null)) { select() }
                 .decodeList<GuideEvidence>()
@@ -67,7 +68,7 @@ class GuideEvidenceRepository(
 
     /** Mətnləri, qeydi və sıranı yeniləyir; mənbə və mövzu dəyişmir (bax `AsmaRepository.updateEvidence`). */
     suspend fun update(evidence: GuideEvidence): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val id = evidence.id ?: throw IllegalArgumentException("id yoxdur")
 
             val updated = SupabaseProvider.client.from(table)
@@ -88,7 +89,7 @@ class GuideEvidenceRepository(
     }
 
     suspend fun delete(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(table).delete { filter { eq("id", id) } }
 
             val stillThere = SupabaseProvider.client.from(table)

@@ -24,7 +24,9 @@ import com.cafarovceyxun.anamuslim.utils.chapterInfo.ChapterInfoUtils
 import com.cafarovceyxun.anamuslim.utils.network.isNetworkConnected
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import org.jetbrains.compose.resources.getString
-import com.cafarovceyxun.anamuslim.api.AlfaazPlusApi
+import com.cafarovceyxun.anamuslim.api.ChapterInfoApi
+import com.cafarovceyxun.anamuslim.compose.utils.appLocale
+import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.api.models.chapterInfo.ChapterInfoApiResponse
 import com.cafarovceyxun.anamuslim.compose.theme.toCssHex
 import com.cafarovceyxun.anamuslim.compose.theme.toCssRgba
@@ -44,6 +46,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
+import kotlin.random.Random
 
 
 sealed interface ChapterInfoContentState {
@@ -107,7 +110,11 @@ class ChapterInfoViewModel : ViewModel() {
             return
         }
 
-        val langCode = language?.takeIf { it.isNotEmpty() } ?: "en"
+        // In-app navigation passes no language: use the app's. Only `en`/`ar` exist upstream (and in
+        // our mirror), so the rest read English — see ChapterInfoApi.
+        val langCode = ChapterInfoApi.mirroredLanguage(
+            ChapterInfoUtils.sanitizeLanguage(language ?: appLocale().language)
+        )
 
         val chapterMeta = withContext(Dispatchers.IO) {
             repository.getSurahWithLocalizations(chapterNo)
@@ -155,13 +162,13 @@ class ChapterInfoViewModel : ViewModel() {
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                e.printStackTrace()
-                LoadOutcome.Failed(e.message ?: getString(Res.string.strMsgChapInfoFailedLoad))
+                AppLogger.saveError(e, "ChapterInfoViewModel.loadContent")
+                LoadOutcome.Failed(getString(Res.string.strMsgChapInfoFailedLoad))
             }
 
             when (outcome) {
                 is LoadOutcome.Success -> {
-                    val resultLangCode = outcome.res.chapterInfo.languageCode ?: "en"
+                    val resultLangCode = outcome.res.chapterInfo.languageCode ?: langCode
                     val html = buildHtml(
                         outcome.res.chapterInfo.primaryContent(),
                         resultLangCode
@@ -220,7 +227,7 @@ class ChapterInfoViewModel : ViewModel() {
         }
 
         return try {
-            val payload = AlfaazPlusApi.getChapterInfo(chapterNo, langCode, null)
+            val payload = ChapterInfoApi.getChapterInfo(chapterNo, langCode)
             val text = payload.chapterInfo.primaryContent()
 
             if (text.isNotEmpty()) {
@@ -235,7 +242,9 @@ class ChapterInfoViewModel : ViewModel() {
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             AppFileSystem.delete(chapterInfoFile)
-            LoadOutcome.Failed(e.message ?: getString(Res.string.strMsgChapInfoFailedLoad))
+            // The raw exception (an NSURLError dump on iOS) is for the log, not for the reader.
+            AppLogger.saveError(e, "ChapterInfoViewModel.loadChapterInfoData")
+            LoadOutcome.Failed(getString(Res.string.strMsgChapInfoFailedLoad))
         }
     }
 
@@ -276,7 +285,12 @@ class ChapterInfoViewModel : ViewModel() {
             surah.revelationType,
         )
 
+        // A fresh nonce per page, filled in before any other value: {{CONTENT}} (third-party HTML)
+        // goes in last, so a placeholder or nonce it carries is never expanded or known.
+        val cspNonce = Random.nextBytes(16).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+
         return template
+            .replace(ChapterInfoAssets.CSP_NONCE_PLACEHOLDER, cspNonce)
             .replace("{{STYLE}}", buildChapterInfoThemeStyle(colorScheme))
             .replace("{{THEME}}", theme)
             .replace("{{TEXT_DIRECTION}}", textDirection)

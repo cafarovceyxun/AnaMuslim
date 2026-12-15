@@ -35,10 +35,12 @@ import com.cafarovceyxun.anamuslim.utils.currentLocalDateIsoString
 import com.cafarovceyxun.anamuslim.utils.formatLocalDateTime
 import com.cafarovceyxun.anamuslim.utils.parseLocalDateTime
 import com.cafarovceyxun.anamuslim.utils.reader.QuranScriptVariant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
@@ -91,15 +93,48 @@ object ExportImportManager {
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    /** Builds the export file off the UI's scope, then hands it to [onReady]. */
-    fun export(scopes: Map<String, Boolean>, onReady: (String) -> Unit) {
-        scope.launch { onReady(buildExportJson(scopes)) }
+    /**
+     * Builds the export file off the UI's scope, then hands it to [onReady] — or `null` when it
+     * could not be built (a failed DB read must surface as a message, not as an uncaught throw in
+     * [scope], which crashes the app on Android).
+     */
+    fun export(scopes: Map<String, Boolean>, onReady: (String?) -> Unit) {
+        scope.launch {
+            val content = try {
+                buildExportJson(scopes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLogger.saveError(e, "ExportImportManager.export")
+                null
+            }
+            onReady(content)
+        }
     }
 
     /** Applies [content] off the UI's scope, then reports to [onResult]. */
     fun import(content: String, scopes: Map<String, Boolean>, onResult: (ImportResult) -> Unit) {
-        scope.launch { onResult(applyImport(content, scopes)) }
+        scope.launch {
+            val result = try {
+                applyImport(content, scopes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLogger.saveError(e, "ExportImportManager.import")
+                FAILED_IMPORT
+            }
+            onResult(result)
+        }
     }
+
+    private val FAILED_IMPORT = ImportResult(
+        bookmarksImported = 0,
+        hadithBookmarksImported = 0,
+        duaBookmarksImported = 0,
+        historyImported = 0,
+        settingsImported = false,
+        failed = true,
+    )
 
     /** v1-dən qalan qısa açarlar — buraxılmış build-lər bu adları yazır, dəyişdirmək olmaz. */
     private object BookmarkKeys {
@@ -242,7 +277,10 @@ object ExportImportManager {
             put(ExportKeys.VERSION, VERSION)
         }
 
-        return JsonHelper.json.encodeToString(JsonObject.serializer(), root)
+        // A full backup runs to megabytes; encoding it on the main thread freezes the screen.
+        return withContext(Dispatchers.Default) {
+            JsonHelper.json.encodeToString(JsonObject.serializer(), root)
+        }
     }
 
     /**
@@ -250,18 +288,17 @@ object ExportImportManager {
      * [ImportResult] rather than thrown: the file comes from the user's storage and may be anything.
      */
     internal suspend fun applyImport(content: String, scopes: Map<String, Boolean>): ImportResult {
+        // Parsing is the heavy part and touches nothing platform-bound, so it runs off the main
+        // thread; the writes below stay on [scope]'s dispatcher (the locale step needs main).
         val root = try {
-            JsonHelper.json.parseToJsonElement(content).jsonObject
+            withContext(Dispatchers.Default) {
+                JsonHelper.json.parseToJsonElement(content).jsonObject
+            }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "ExportImportManager.parse")
-            return ImportResult(
-                bookmarksImported = 0,
-                hadithBookmarksImported = 0,
-                duaBookmarksImported = 0,
-                historyImported = 0,
-                settingsImported = false,
-                failed = true,
-            )
+            return FAILED_IMPORT
         }
 
         val repository = RepositoryProvider.userRepository
@@ -277,6 +314,8 @@ object ExportImportManager {
             root.safeJsonArray(ExportKeys.BOOKMARKS)?.let { bookmarks ->
                 try {
                     bookmarksImported = repository.addMissingBookmarks(parseBookmarks(bookmarks))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importBookmarks")
                     failed = true
@@ -287,6 +326,8 @@ object ExportImportManager {
                 try {
                     hadithBookmarksImported =
                         repository.addMissingHadithBookmarks(parseHadithBookmarks(bookmarks))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importHadithBookmarks")
                     failed = true
@@ -297,6 +338,8 @@ object ExportImportManager {
                 try {
                     duaBookmarksImported =
                         repository.addMissingDuaBookmarks(parseDuaBookmarks(bookmarks))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importDuaBookmarks")
                     failed = true
@@ -313,6 +356,8 @@ object ExportImportManager {
                         repository.saveReadHistory(it)
                         historyImported++
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importReadHistory")
                     failed = true
@@ -325,6 +370,8 @@ object ExportImportManager {
                         repository.saveHadithReadHistory(it)
                         historyImported++
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importHadithReadHistory")
                     failed = true
@@ -334,6 +381,8 @@ object ExportImportManager {
             root.safeJsonArray(ExportKeys.DUA_READ_HISTORY)?.let { entries ->
                 try {
                     historyImported += repository.addMissingDuaReadHistory(parseDuaReadHistory(entries))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importDuaReadHistory")
                     failed = true
@@ -343,6 +392,8 @@ object ExportImportManager {
             root.safeJsonArray(ExportKeys.DUA_READ_PROGRESS)?.let { entries ->
                 try {
                     historyImported += repository.addMissingDuaReadProgress(parseDuaReadProgress(entries))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     AppLogger.saveError(e, "ExportImportManager.importDuaReadProgress")
                     failed = true
@@ -367,6 +418,8 @@ object ExportImportManager {
                 // Dil DataStore-da deyil (platformanın öz yaddaşındadır), ona görə hər iki formatda
                 // `settings` blokundan gəlir və **ən sonda** tətbiq olunur.
                 settings?.let { applyImportedLocale(it) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "ExportImportManager.importSettings")
                 failed = true

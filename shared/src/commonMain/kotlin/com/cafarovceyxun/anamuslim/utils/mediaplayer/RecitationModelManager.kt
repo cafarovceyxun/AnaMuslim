@@ -14,6 +14,7 @@ import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.app.AppUtils
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -254,6 +255,8 @@ object RecitationModelManager : RecitationModelSource {
                     AppFileSystem.readText(file)
                 )
                 filterReciters(model)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationManager.loadQuranFromLocal")
                 null
@@ -272,6 +275,8 @@ object RecitationModelManager : RecitationModelSource {
                 JsonHelper.json.decodeFromString<AvailableRecitationTranslationsModel>(
                     AppFileSystem.readText(file)
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationManager.loadTranslationFromLocal")
                 null
@@ -286,6 +291,8 @@ object RecitationModelManager : RecitationModelSource {
                     GithubApi.getAvailableRecitations(),
                 )
                 loadQuranFromLocal()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationManager.loadQuranFromNetwork")
                 null
@@ -300,6 +307,8 @@ object RecitationModelManager : RecitationModelSource {
                     GithubApi.getAvailableRecitationTranslations(),
                 )
                 loadTranslationFromLocal()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationManager.loadTranslationFromNetwork")
                 null

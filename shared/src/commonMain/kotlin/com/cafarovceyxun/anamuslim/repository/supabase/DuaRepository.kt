@@ -7,6 +7,8 @@ import com.cafarovceyxun.anamuslim.utils.supabase.DuaSubcategory
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -49,6 +51,8 @@ class DuaRepository {
 
             DuaPreferences.setCategoriesCache(json.encodeToString(categorySerializer, items))
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedCategories()
         }
@@ -70,6 +74,8 @@ class DuaRepository {
                 json.encodeToString(subcategorySerializer, items)
             )
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedSubcategories()
         }
@@ -95,6 +101,8 @@ class DuaRepository {
 
             DuaPreferences.setDuasCache(json.encodeToString(duaSerializer, items))
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedDuas()
         }
@@ -117,7 +125,7 @@ class DuaRepository {
      */
     suspend fun createCategory(category: DuaCategory): Result<DuaCategory> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE_CATEGORY)
                     .insert(category) { select() }
                     .decodeList<DuaCategory>()
@@ -129,7 +137,7 @@ class DuaRepository {
     /** Yeni alt başlıq; slug çağıran tərəfdə qurulur (bax [createCategory]). */
     suspend fun createSubcategory(subcategory: DuaSubcategory): Result<DuaSubcategory> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE_SUBCATEGORY)
                     .insert(subcategory) { select() }
                     .decodeList<DuaSubcategory>()
@@ -144,7 +152,7 @@ class DuaRepository {
      */
     suspend fun renameCategory(slug: String, name: String, nameAr: String?): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val updated = SupabaseProvider.client.from(TABLE_CATEGORY)
                     .update({
                         set("name", name)
@@ -162,7 +170,7 @@ class DuaRepository {
     /** Alt başlığın adını dəyişir — bax [renameCategory]. */
     suspend fun renameSubcategory(slug: String, name: String, nameAr: String?): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val updated = SupabaseProvider.client.from(TABLE_SUBCATEGORY)
                     .update({
                         set("name", name)
@@ -184,7 +192,7 @@ class DuaRepository {
      * qalxır. Başlıq silmədən fərqi budur (orada CASCADE var).
      */
     suspend fun deleteSubcategory(slug: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE_SUBCATEGORY).delete { filter { eq("slug", slug) } }
 
             val stillThere = SupabaseProvider.client.from(TABLE_SUBCATEGORY)
@@ -198,7 +206,7 @@ class DuaRepository {
 
     /** Duanı əlavə edir. `id` göndərilmir — sütun `GENERATED ALWAYS`-dır. */
     suspend fun addDua(dua: Dua): Result<Dua> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE_DUA)
                 .insert(dua.copy(id = null)) { select() }
                 .decodeList<Dua>()
@@ -238,7 +246,7 @@ class DuaRepository {
         }
 
         val inserted = withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val returned = SupabaseProvider.client.from(TABLE_DUA)
                     .insert(rows) { select() }
                     .decodeList<Dua>()
@@ -266,7 +274,7 @@ class DuaRepository {
      * yaratmaqla eynidir, üstəlik `md5(text_ar)` unikal indeksi ilə də ziddiyyət yarada bilər.
      */
     suspend fun updateDua(dua: Dua): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val id = dua.id ?: throw IllegalArgumentException("id yoxdur")
 
             val updated = SupabaseProvider.client.from(TABLE_DUA)
@@ -308,7 +316,7 @@ class DuaRepository {
         partOfId: Long?,
         partNo: Int,
     ): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val updated = SupabaseProvider.client.from(TABLE_DUA)
                 .update({
                     set("part_of_id", partOfId)
@@ -331,7 +339,7 @@ class DuaRepository {
      * eyni səbəb).
      */
     suspend fun deleteDua(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE_DUA).delete { filter { eq("id", id) } }
 
             val stillThere = SupabaseProvider.client.from(TABLE_DUA)
@@ -345,7 +353,7 @@ class DuaRepository {
 
     /** Başlığı silir — bazadakı `on delete cascade` içindəki duaları da aparır. */
     suspend fun deleteCategory(slug: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE_CATEGORY).delete { filter { eq("slug", slug) } }
 
             val stillThere = SupabaseProvider.client.from(TABLE_CATEGORY)

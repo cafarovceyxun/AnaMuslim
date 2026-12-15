@@ -7,6 +7,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrefKey
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
@@ -116,6 +117,8 @@ object TranslationCatalogRepository {
             DataStoreManager.write(KEY_CACHE, json.encodeToString(rows))
             rows
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.d("TranslCatalog", "Catalog fetch failed: ${e.message}")
         cached()
@@ -135,6 +138,8 @@ object TranslationCatalogRepository {
         // RLS blokladıqda PostgREST xəta yox, boş nəticə qaytarır — sətir sayına baxırıq.
         if (affected > 0) refresh()
         affected > 0
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.d("TranslCatalog", "setPublic failed: ${e.message}")
         false

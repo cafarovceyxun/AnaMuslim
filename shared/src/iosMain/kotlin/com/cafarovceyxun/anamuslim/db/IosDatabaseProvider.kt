@@ -25,17 +25,7 @@ object IosDatabaseProvider {
         Room.databaseBuilder<UserDatabase>(name = dbPath("user_db"))
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.Default)
-            .addMigrations(
-                UserDatabase.MIGRATION_1_2,
-                UserDatabase.MIGRATION_2_3,
-                UserDatabase.MIGRATION_3_4,
-                UserDatabase.MIGRATION_4_5,
-                UserDatabase.MIGRATION_5_6,
-                UserDatabase.MIGRATION_6_7,
-                UserDatabase.MIGRATION_7_8,
-                UserDatabase.MIGRATION_8_9,
-                UserDatabase.MIGRATION_9_10,
-            )
+            .addMigrations(*UserDatabase.ALL_MIGRATIONS)
             .build()
     }
 
@@ -43,12 +33,7 @@ object IosDatabaseProvider {
         Room.databaseBuilder<ExternalQuranDatabase>(name = dbPath("quranapp_external"))
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.Default)
-            .addMigrations(
-                ExternalQuranDatabaseMigrations.MIGRATION_1_2,
-                ExternalQuranDatabaseMigrations.MIGRATION_2_3,
-                ExternalQuranDatabaseMigrations.MIGRATION_3_4,
-                ExternalQuranDatabaseMigrations.MIGRATION_4_5,
-            )
+            .addMigrations(*ExternalQuranDatabaseMigrations.ALL)
             .build()
     }
 

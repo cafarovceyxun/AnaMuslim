@@ -23,8 +23,11 @@ object MessageUtils {
             toast?.get()?.cancel()
         } catch (ignored: Exception) {
         }
-        toast = WeakReference(Toast.makeText(context, msg, duration))
-        toast!!.get()!!.show()
+        // Hold the new toast in a local: wrapped straight into a WeakReference, nothing kept it
+        // reachable, so a GC before `get()` turned `toast!!.get()!!` into a crash.
+        val newToast = Toast.makeText(context, msg, duration)
+        toast = WeakReference(newToast)
+        newToast.show()
     }
 
     fun popNoInternetToast(ctx: Context) {

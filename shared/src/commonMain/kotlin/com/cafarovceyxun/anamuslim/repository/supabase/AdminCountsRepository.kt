@@ -6,6 +6,7 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Count
 import io.github.jan.supabase.postgrest.query.filter.PostgrestFilterBuilder
+import kotlinx.coroutines.CancellationException
 
 /** İdarəetmə panelindəki nişanların göstərdiyi emal olunmamış sətir sayları. */
 data class AdminPendingCounts(
@@ -40,6 +41,8 @@ object AdminCountsRepository {
             // View artıq yalnız gözləyənləri təklif başına qruplaşdırır — sətir sayı = təklif sayı.
             reportedSuggestions = count("suggestion_report_summary", column = "suggestion_id") {},
         )
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.d("AdminCounts", "Pending count fetch failed: ${e.message}")
         AdminPendingCounts()

@@ -65,6 +65,7 @@ object PreferenceBackup {
         // onboardinq və yeniləmə
         "onboarding_completed_version",
         "app_update_info_json",
+        "update_rollout_bucket",
         // adminin son məzmun yedəyi — hansı cihazdan alındığı həmin cihazın işidir
         "content_backup_at",
         // resurs vəziyyəti

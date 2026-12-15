@@ -16,7 +16,6 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.FileProvider;
 
 import com.cafarovceyxun.anamuslim.utils.app.AppUtils;
 import com.cafarovceyxun.anamuslim.utils.chapterInfo.ChapterInfoUtils;
@@ -217,7 +216,6 @@ public final class FileUtils {
 
     /**
      * Decodes URI into Bitmap.
-     * URI from file can be obtained by using {@link #getFileURI(File)}
      *
      * @param uri The URI from which bitmap is to be decoded
      * @return Returns {@link Bitmap} decoded from the queried URI
@@ -271,18 +269,6 @@ public final class FileUtils {
             in.close();
             out.close();
         }
-    }
-
-    /**
-     * Creates {@link URI} of a file.
-     *
-     * @param file The {@link File} of which URI to be formed.
-     * @return Returns the {@link URI} of the file.
-     */
-    @NonNull
-    public Uri getFileURI(@NonNull File file) {
-        return FileProvider.getUriForFile(getContext(),
-            getContext().getApplicationContext().getPackageName() + ".provider", file);
     }
 
     @Nullable

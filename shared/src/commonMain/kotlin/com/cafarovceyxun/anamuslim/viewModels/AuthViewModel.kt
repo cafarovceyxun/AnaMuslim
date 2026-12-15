@@ -9,6 +9,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -26,12 +27,6 @@ class AuthViewModel : ViewModel() {
 
     val isAuthenticated: Boolean
         get() = session.value != null
-
-    fun isAuthorized(): Boolean {
-        val user = session.value?.user
-        AppLogger.d("AuthCheck", "Session user: ${user?.email}")
-        return isAuthenticated
-    }
 
     private val _isAdmin = MutableStateFlow(false)
 
@@ -67,6 +62,8 @@ class AuthViewModel : ViewModel() {
                     this.password = password
                 }
                 onSuccess()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _error.value = e.message ?: getString(Res.string.strMsgAuthError)
             } finally {
@@ -75,9 +72,28 @@ class AuthViewModel : ViewModel() {
         }
     }
 
+    /**
+     * `signOut()` first asks the server to revoke the session; offline that request throws, and an
+     * uncaught throw in [viewModelScope] takes the whole app down on Android. The server-side
+     * revoke is best-effort — the local session is cleared either way, so the button always works.
+     */
     fun logout() {
         viewModelScope.launch {
-            SupabaseProvider.client.auth.signOut()
+            val auth = SupabaseProvider.client.auth
+            try {
+                auth.signOut()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLogger.d("AuthCheck", "signOut failed, clearing local session: ${e.message}")
+                try {
+                    auth.clearSession()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    AppLogger.saveError(e, "AuthViewModel.logout")
+                }
+            }
         }
     }
 }

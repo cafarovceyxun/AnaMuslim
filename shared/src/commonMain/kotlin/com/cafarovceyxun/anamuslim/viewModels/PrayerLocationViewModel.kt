@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
 import com.cafarovceyxun.anamuslim.utils.prayer.SavedPlace
 import com.cafarovceyxun.anamuslim.utils.prayer.location.City
@@ -64,7 +65,7 @@ class PrayerLocationViewModel : ViewModel() {
      * açılanda zəngin siyahı özü gəlir — ayrıca yenilənmə siqnalı lazım deyil.
      */
     private suspend fun loadCatalog() {
-        val loaded = runCatching {
+        val loaded = runCatchingCancellable {
             withContext(Dispatchers.Default) {
                 downloadedCatalog() ?: bundledCatalog()
             }
@@ -142,7 +143,7 @@ class PrayerLocationViewModel : ViewModel() {
         _locationFailed.value = false
 
         viewModelScope.launch {
-            val point = runCatching { currentDeviceLocation(maxCacheAgeMillis, settleMillis) }
+            val point = runCatchingCancellable { currentDeviceLocation(maxCacheAgeMillis, settleMillis) }
                 .onFailure { AppLogger.saveError(it, "prayer.location") }
                 .getOrNull()
 
@@ -154,7 +155,7 @@ class PrayerLocationViewModel : ViewModel() {
 
             // Geocoding uğursuz olsa da (şəbəkə yox, xidmət əlçatmaz) funksiya işləyir —
             // etiket koordinat kimi göstərilir, hesablama onsuz da koordinatla gedir.
-            val name = runCatching { reverseGeocode(point) }
+            val name = runCatchingCancellable { reverseGeocode(point) }
                 .onFailure { AppLogger.saveError(it, "prayer.geocode") }
                 .getOrNull()
 
@@ -211,7 +212,7 @@ class PrayerLocationViewModel : ViewModel() {
         if (!base.isValid) return
 
         viewModelScope.launch {
-            val name = runCatching { reverseGeocode(base) }
+            val name = runCatchingCancellable { reverseGeocode(base) }
                 .onFailure { AppLogger.saveError(it, "prayer.geocode") }
                 .getOrNull()
 

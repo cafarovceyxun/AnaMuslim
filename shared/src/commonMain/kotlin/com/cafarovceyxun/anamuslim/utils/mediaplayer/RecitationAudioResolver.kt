@@ -17,6 +17,7 @@ import com.cafarovceyxun.anamuslim.utils.reader.recitation.RecitationUtils.URL_C
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
 import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
@@ -214,6 +215,8 @@ object RecitationAudioResolver {
             }
 
             resolveChapterTimingMetadata(model ?: return, 1)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "RecitationAudioResolver.cacheTimingMetadata")
         }
@@ -237,6 +240,8 @@ object RecitationAudioResolver {
                     TimingParseResult.ChapterMissing -> return@withContext null
                     TimingParseResult.ParseFailed -> AppFileSystem.delete(cacheFile)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationAudioResolver.resolveChapterTimingMetadata - read cache")
                 AppFileSystem.delete(cacheFile)
@@ -269,6 +274,8 @@ object RecitationAudioResolver {
 
                 TimingParseResult.ParseFailed -> null
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "RecitationAudioResolver.resolveChapterTimingMetadata - download")
             null

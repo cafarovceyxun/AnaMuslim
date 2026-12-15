@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.utils.managers.HadithSyncProvider
 import com.cafarovceyxun.anamuslim.utils.managers.TranslationDownloadProvider
 import com.cafarovceyxun.anamuslim.utils.reader.factory.QuranTranslationFactory
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 
 /**
  * Throttled (at most hourly, [RESOURCE_CHECK_INTERVAL_MS]) check against the `resource_updates`
@@ -44,6 +45,8 @@ object ResourceUpdateManager {
 
                 refreshDownloadedResources()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (ex: Exception) {
             // Update check failed; will simply retry on the next daily check.
         }
@@ -72,6 +75,8 @@ object ResourceUpdateManager {
             SupabaseProvider.client.from("resource_updates_admin")
                 .select { filter { eq("id", 1) } }
                 .decodeSingleOrNull<ResourceUpdateStatus>()
+        } catch (e: CancellationException) {
+            throw e
         } catch (ex: Exception) {
             null
         }
@@ -84,6 +89,8 @@ object ResourceUpdateManager {
 
             // When admin updates, force a re-check for testing.
             DataStoreManager.write(ResourceUpdatePreferences.KEY_LAST_UPDATE_CHECK_AT, 0L)
+        } catch (e: CancellationException) {
+            throw e
         } catch (ex: Exception) {
             // Admin update failed; ignore.
         }

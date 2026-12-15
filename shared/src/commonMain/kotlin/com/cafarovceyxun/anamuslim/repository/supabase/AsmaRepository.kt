@@ -6,6 +6,8 @@ import com.cafarovceyxun.anamuslim.utils.supabase.AsmaName
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -76,6 +78,8 @@ class AsmaRepository {
 
             DuaPreferences.setAsmaNamesCache(json.encodeToString(nameSerializer, items))
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedNames()
         }
@@ -91,6 +95,8 @@ class AsmaRepository {
 
             DuaPreferences.setAsmaCountsCache(json.encodeToString(countSerializer, counts))
             counts
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedCounts()
         }
@@ -116,6 +122,8 @@ class AsmaRepository {
 
             cacheEvidence(nameNo, items)
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedEvidence(nameNo)
         }
@@ -136,7 +144,7 @@ class AsmaRepository {
      */
     suspend fun fetchAllEvidence(): Result<Map<Int, List<AsmaEvidence>>> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val grouped = fetchAllPages { from, to ->
                     SupabaseProvider.client.from(TABLE_EVIDENCE)
                         .select {
@@ -178,6 +186,8 @@ class AsmaRepository {
 
             DuaPreferences.setAsmaHiddenCache(json.encodeToString(hiddenSerializer, rows))
             rows.toHiddenMap()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedAutoHidden()
         }
@@ -196,7 +206,7 @@ class AsmaRepository {
      */
     suspend fun hideAuto(nameNo: Int, chapterNo: Int, verseNo: Int): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val inserted = SupabaseProvider.client.from(TABLE_AUTO_HIDDEN)
                     .insert(
                         AutoHiddenRow(name_no = nameNo, chapter_no = chapterNo, verse_no = verseNo),
@@ -210,7 +220,7 @@ class AsmaRepository {
     /** Gizlədilmiş uyğunluğu geri qaytarır — bax [hideAuto]. */
     suspend fun unhideAuto(nameNo: Int, chapterNo: Int, verseNo: Int): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE_AUTO_HIDDEN).delete {
                     filter {
                         eq("name_no", nameNo)
@@ -259,7 +269,7 @@ class AsmaRepository {
 
     suspend fun addEvidence(evidence: AsmaEvidence): Result<AsmaEvidence> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE_EVIDENCE)
                     .insert(evidence.copy(id = null)) { select() }
                     .decodeList<AsmaEvidence>()
@@ -274,7 +284,7 @@ class AsmaRepository {
      * `no` dəyişmir: o, həm PK, həm də dəlillərin xarici açarıdır.
      */
     suspend fun updateName(name: AsmaName): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val updated = SupabaseProvider.client.from(TABLE_NAME)
                 .update({
                     set("name_ar", name.name_ar)
@@ -314,7 +324,7 @@ class AsmaRepository {
 
     /** Dəlilin mətnini/qeydini yeniləyir; mənbəyi dəyişmir (bax `DuaRepository.updateDua`). */
     suspend fun updateEvidence(evidence: AsmaEvidence): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val id = evidence.id ?: throw IllegalArgumentException("id yoxdur")
 
             val updated = SupabaseProvider.client.from(TABLE_EVIDENCE)
@@ -336,7 +346,7 @@ class AsmaRepository {
     }
 
     suspend fun deleteEvidence(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE_EVIDENCE).delete { filter { eq("id", id) } }
 
             val stillThere = SupabaseProvider.client.from(TABLE_EVIDENCE)

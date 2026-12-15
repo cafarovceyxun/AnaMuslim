@@ -282,10 +282,11 @@ def _rate_from_mime(mime: str) -> int:
     return C.SAMPLE_RATE
 
 
-def _call_gemini(text: str) -> bytes:
+def _call_gemini(text: str, seed_offset: int = 0) -> bytes:
     url = f"{C.GEMINI_ENDPOINT}/models/{C.TTS_MODEL}:generateContent"
+    inline = C.STYLE_MODE == "inline"
     payload = {
-        "contents": [{"parts": [{"text": f"{C.STYLE_PROMPT}\n\n{text}"}]}],
+        "contents": [{"parts": [{"text": f"{C.STYLE_PROMPT}\n\n{text}" if inline else text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -293,6 +294,10 @@ def _call_gemini(text: str) -> bytes:
             },
         },
     }
+    if not inline:
+        payload["systemInstruction"] = {"parts": [{"text": C.STYLE_PROMPT}]}
+    if C.TTS_SEED is not None:
+        payload["generationConfig"]["seed"] = C.TTS_SEED + seed_offset
 
     body = _request(url, payload, api_key=C.GEMINI_API_KEY)
     parts = body["candidates"][0]["content"]["parts"]
@@ -325,7 +330,13 @@ def _call_cloud_tts(text: str) -> bytes:
 
 
 def chunk_hash(text: str) -> str:
-    key = "|".join([backend(), C.TTS_MODEL, C.VOICE, C.LANGUAGE_CODE, C.STYLE_PROMPT, text])
+    parts = [backend(), C.TTS_MODEL, C.VOICE, C.LANGUAGE_CODE, C.STYLE_PROMPT]
+    # v2 parametrləri yalnız v1-dən fərqlənəndə hash-ə girir — köhnə keş açarları dəyişməsin.
+    if C.STYLE_MODE != "inline":
+        parts.append(f"style={C.STYLE_MODE}")
+    if C.TTS_SEED is not None:
+        parts.append(f"seed={C.TTS_SEED}")
+    key = "|".join(parts + [text])
     return hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
 
 
@@ -338,14 +349,22 @@ def synthesize_chunk(
     retries: int = 6,
     allow_split: bool = True,
     cache: bool = True,
+    seed_offset: int = 0,
 ) -> bytes:
-    """Bir parçanı render edir (keşdə varsa oxuyur). LINEAR16 → RIFF/WAV baytları."""
+    """Bir parçanı render edir (keşdə varsa oxuyur). LINEAR16 → RIFF/WAV baytları.
+
+    `seed_offset` yalnız Gemini-dədir: yoxlamadan keçməyən qrupu eyni seed ilə təkrar çəkmək
+    eyni səhvi qaytarardı, ona görə `grouped.py` hər cəhddə onu artırır (keşi üstələyir).
+    """
     path = cache_path(text)
-    if cache and path.exists() and path.stat().st_size > 44:
+    if cache and not seed_offset and path.exists() and path.stat().st_size > 44:
         return path.read_bytes()
 
     active = backend()
-    call = _call_gemini if active == "gemini" else _call_cloud_tts
+    if active == "gemini":
+        call = lambda t: _call_gemini(t, seed_offset)          # noqa: E731
+    else:
+        call = _call_cloud_tts
 
     delay = 2.0
     for attempt in range(retries):

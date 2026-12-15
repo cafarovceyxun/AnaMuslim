@@ -5,6 +5,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.VerseReport
 import com.cafarovceyxun.anamuslim.utils.supabase.VerseReportSubmission
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
 class VerseReportRepository {
 
     suspend fun submit(report: VerseReportSubmission): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE).insert(report)
             Unit
         }
@@ -29,7 +30,7 @@ class VerseReportRepository {
     }
 
     suspend fun updateStatus(id: Long, status: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE).update({ set("status", status) }) {
                 filter { eq("id", id) }
             }
@@ -38,7 +39,7 @@ class VerseReportRepository {
     }
 
     suspend fun delete(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE).delete {
                 filter { eq("id", id) }
             }

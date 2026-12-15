@@ -11,6 +11,8 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -65,6 +67,8 @@ class DailyContentRepository {
             )
 
             items
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             cachedUpcoming(today)
         }
@@ -97,7 +101,7 @@ class DailyContentRepository {
         withContext(Dispatchers.IO) {
             val today = currentLocalDateIsoString()
 
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE)
                     .select {
                         filter { lt("date", today) }
@@ -116,7 +120,7 @@ class DailyContentRepository {
      * Bu günün vaxtı keçmiş yuvaları atlanır: ora düşən element heç vaxt bildirilməzdi.
      */
     suspend fun enqueue(item: DailyContent): Result<DailyContent> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val queue = fetchQueue()
             val taken = queue.mapTo(HashSet()) { it.slotKey }
 
@@ -141,7 +145,7 @@ class DailyContentRepository {
 
     /** Mövcud elementin məzmununu yeniləyir; yeri (`date`/`slot_index`) dəyişmir. */
     suspend fun update(item: DailyContent): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             val id = item.id ?: throw IllegalArgumentException("id yoxdur")
 
             val updated = SupabaseProvider.client.from(TABLE)
@@ -176,7 +180,7 @@ class DailyContentRepository {
      * yeganə birmənalı cavabdır.
      */
     suspend fun delete(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.from(TABLE).delete { filter { eq("id", id) } }
 
             val stillThere = SupabaseProvider.client.from(TABLE)
@@ -197,8 +201,8 @@ class DailyContentRepository {
      */
     suspend fun reschedule(orderedItems: List<DailyContent>): Result<Unit> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                if (orderedItems.isEmpty()) return@runCatching
+            runCatchingCancellable {
+                if (orderedItems.isEmpty()) return@runCatchingCancellable
 
                 val now = currentEpochMillis()
                 val today = currentLocalDateIsoString()
@@ -206,7 +210,7 @@ class DailyContentRepository {
                 // ⚠️ Vaxtı keçmiş yuvalar toxunulmazdır. Onlar artıq bildirilib (və kartda
                 // görünür); gələcək yuvaya köçürülsələr eyni ayə ikinci dəfə çalınardı.
                 val movable = orderedItems.filterNot { it.isPast(now) }
-                if (movable.isEmpty()) return@runCatching
+                if (movable.isEmpty()) return@runCatchingCancellable
 
                 val startSlot = DailyContentSchedule.firstFreeSlot(
                     taken = emptySet(),
@@ -229,7 +233,7 @@ class DailyContentRepository {
                     movable[index].date != row.date || movable[index].slot_index != row.slot_index
                 }
 
-                if (changed.isEmpty()) return@runCatching
+                if (changed.isEmpty()) return@runCatchingCancellable
 
                 // ⚠️ Upsert **yaramır**: `id` sütunu `GENERATED ALWAYS AS IDENTITY`-dir, PostgREST-in
                 // `on_conflict=id` upsert-i isə açıq id göndərir. Ona görə yerdəyişmə serverdəki
@@ -265,7 +269,7 @@ class DailyContentRepository {
     suspend fun registerView(itemId: Long) = withContext(Dispatchers.IO) {
         if (VersePreferences.isViewCounted(itemId)) return@withContext
 
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.postgrest.rpc(
                 function = "increment_daily_content_view",
                 parameters = buildJsonObject { put("p_id", itemId) },

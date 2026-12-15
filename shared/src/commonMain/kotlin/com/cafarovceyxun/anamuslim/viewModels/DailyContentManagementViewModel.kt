@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cafarovceyxun.anamuslim.repository.supabase.DailyContentRepository
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.DailyContent
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentFactory
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +51,7 @@ class DailyContentManagementViewModel : ViewModel() {
             _isLoading.value = true
             _error.value = null
 
-            runCatching {
+            runCatchingCancellable {
                 _queue.value = repository.fetchQueue()
                 _history.value = repository.fetchHistory()
             }.onFailure { _error.value = it.message }
@@ -171,7 +172,7 @@ class DailyContentManagementViewModel : ViewModel() {
         _isSaving.value = true
         _error.value = null
 
-        runCatching { block() }
+        runCatchingCancellable { block() }
             .onFailure { _error.value = it.message ?: ERROR_GENERIC }
 
         _isSaving.value = false
@@ -179,7 +180,7 @@ class DailyContentManagementViewModel : ViewModel() {
     }
 
     private suspend fun refreshQuiet() {
-        runCatching {
+        runCatchingCancellable {
             _queue.value = repository.fetchQueue()
             _history.value = repository.fetchHistory()
         }

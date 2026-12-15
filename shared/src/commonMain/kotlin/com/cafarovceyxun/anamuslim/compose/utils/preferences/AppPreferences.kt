@@ -110,11 +110,19 @@ object AppPreferences {
         PrefKey(androidx.datastore.preferences.core.longPreferencesKey("content_backup_at"), 0L)
 
     /**
-     * The raw `app_updates_v2.json` last fetched, so the home banner can render on a cold start
-     * before (or without) a network round trip. See `AppUpdateChecker`.
+     * The last `UpdateSnapshot` fetched (this channel's published builds + policy), so the banner and
+     * the forced update are right on a cold start without a network round trip. See `AppUpdateChecker`.
      */
     val KEY_APP_UPDATE_INFO =
         PrefKey(stringPreferencesKey("app_update_info_json"), "")
+
+    /**
+     * This install's staged-rollout bucket, 0–99 (−1 = not drawn yet): a release reaches it when its
+     * `rollout_percent` is above the number. Device-bound (`DEVICE_LOCAL_KEYS`) — a backup restored
+     * on another phone must not drag that phone's bucket along.
+     */
+    val KEY_UPDATE_ROLLOUT_BUCKET =
+        PrefKey(androidx.datastore.preferences.core.intPreferencesKey("update_rollout_bucket"), -1)
 
     /**
      * İcazə sistem dialoqunun **ən azı bir dəfə** göstərildiyini bildirir.
@@ -215,6 +223,12 @@ object AppPreferences {
 
     suspend fun setCachedAppUpdateInfo(json: String) {
         DataStoreManager.write(KEY_APP_UPDATE_INFO, json)
+    }
+
+    fun getUpdateRolloutBucket(): Int = DataStoreManager.read(KEY_UPDATE_ROLLOUT_BUCKET)
+
+    suspend fun setUpdateRolloutBucket(bucket: Int) {
+        DataStoreManager.write(KEY_UPDATE_ROLLOUT_BUCKET, bucket)
     }
 
     fun contentBackupAtFlow() = DataStoreManager.flow(KEY_CONTENT_BACKUP_AT)

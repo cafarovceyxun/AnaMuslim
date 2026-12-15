@@ -85,6 +85,7 @@ import com.cafarovceyxun.anamuslim.utils.univ.toDate
 import com.cafarovceyxun.anamuslim.viewModels.AuthViewModel
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -371,6 +372,8 @@ private fun RemoteLogs() {
                 }
                 logs = result.decodeList<AppLog>()
                 com.cafarovceyxun.anamuslim.utils.Log.d("SupabaseFetch", "Successfully decoded ${logs.size} logs")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 com.cafarovceyxun.anamuslim.utils.Log.d("SupabaseFetch", "Error fetching logs: ${e.message}")
                 errorMessage = e.message ?: "Unknown error"
@@ -393,6 +396,8 @@ private fun RemoteLogs() {
                 }
                 logs = emptyList()
                 MessageUtils.showRemovableToast(context, "All remote logs cleared", Toast.LENGTH_SHORT)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 MessageUtils.showRemovableToast(context, "Clear failed: ${e.message}", Toast.LENGTH_LONG)
             } finally {

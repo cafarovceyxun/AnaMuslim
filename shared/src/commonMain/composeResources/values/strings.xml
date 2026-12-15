@@ -1056,11 +1056,11 @@
     <string name="prayerAsr">Asr</string>
     <string name="prayerMaghrib">Maghrib</string>
     <string name="prayerIsha">Isha</string>
-    <string name="prayerFajrOriginal">Fajr</string>
-    <string name="prayerDhuhrOriginal">Dhuhr</string>
-    <string name="prayerAsrOriginal">Asr</string>
-    <string name="prayerMaghribOriginal">Maghrib</string>
-    <string name="prayerIshaOriginal">Isha</string>
+    <string name="prayerFajrCommon">Fajr</string>
+    <string name="prayerDhuhrCommon">Dhuhr</string>
+    <string name="prayerAsrCommon">Asr</string>
+    <string name="prayerMaghribCommon">Maghrib</string>
+    <string name="prayerIshaCommon">Isha</string>
     <string name="prayerNextLabel">Next: %1$s</string>
     <string name="prayerRemainingHm">%1$d h %2$d min</string>
     <string name="prayerRemainingM">%1$d min</string>

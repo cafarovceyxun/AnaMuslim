@@ -44,6 +44,12 @@ jobs:
           }
           check "REST (app_releases)" 200 "$BASE/rest/v1/app_releases?select=platform"
           check "Auth" 200 "$BASE/auth/v1/health"
+          # Admin qapısı buna söykənir: tətbiqdə «daxil olub = admin» (AuthViewModel), bir neçə RLS
+          # siyasəti də istənilən daxil olmuş istifadəçiyə yazma verir. Qeydiyyat açılsa hər kəs admin olur.
+          signup=$(curl -s --max-time 20 --retry 2 -H "apikey: $KEY" "$BASE/auth/v1/settings" \
+            | grep -oE '"disable_signup":[a-z]+' | cut -d: -f2)
+          [ "$signup" = "true" ] && echo "OK   qeydiyyat bağlıdır" \
+            || { echo "FAIL qeydiyyat: disable_signup=${signup:-oxunmadı} — GOTRUE_DISABLE_SIGNUP=true olmalıdır"; fail=1; }
           check "Storage" 200 "$BASE/storage/v1/version"
           check "Qiblə taylı" 200 "$BASE/functions/v1/qibla-tiles/street/0/0/0"
           # Qari səsi keçidi (Caddy → quranicaudio): tətbiq 11 qarinin səsini buradan alır.
@@ -68,6 +74,12 @@ jobs:
           KEY=sb_publishable_AK_a6SILFQHpLeuSOJR5lA_6jxZd3_v
           at=$(curl -s --max-time 20 --retry 2 -H "apikey: $KEY" "$BASE/rest/v1/backup_sync_status?select=synced_at" \
             | grep -oE '"synced_at":"[^"]+"' | cut -d'"' -f4)
+          # Ehtiyatın /auth/v1/-i Cloudflare proxy (backup.cafarovceyxun.com) ilə tətbiqə açıqdır — orada da
+          # qeydiyyat bağlı qalmalıdır (Oracle-dakı yoxlamanın səbəbi ilə eyni).
+          signup=$(curl -s --max-time 20 --retry 2 -H "apikey: $KEY" "$BASE/auth/v1/settings" \
+            | grep -oE '"disable_signup":[a-z]+' | cut -d: -f2)
+          [ "$signup" = "true" ] && echo "OK   ehtiyat: qeydiyyat bağlıdır" \
+            || { echo "FAIL ehtiyat qeydiyyatı: disable_signup=${signup:-oxunmadı} — Dashboard → Auth → Sign In / Providers"; exit 1; }
           [ -n "$at" ] || { echo "FAIL ehtiyat: synced_at oxunmadı"; exit 1; }
           hours=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 3600 ))
           [ "$hours" -le 26 ] && echo "OK   ehtiyat: $hours saat əvvəl köçürülüb" \

@@ -26,6 +26,8 @@ internal object ChapterInfoAssets {
     private const val SCRIPT_TAG =
         """<script src="https://assets-file/chapter_info/chapter_info_script.js"></script>"""
 
+    const val CSP_NONCE_PLACEHOLDER = "{{CSP_NONCE}}"
+
     private const val FONT_URL = "https://assets-font/surah-icon"
     private const val IMAGE_URL = "https://assets-image/revelation-image"
 
@@ -45,7 +47,8 @@ internal object ChapterInfoAssets {
         return template
             .replace(CSS_LINK, "<style>$css</style>")
             // The script is inlined as-is; `</script>` cannot appear inside it, and it does not.
-            .replace(SCRIPT_TAG, "<script>$js</script>")
+            // The nonce matches the page's CSP, so this script runs and any in {{CONTENT}} do not.
+            .replace(SCRIPT_TAG, "<script nonce=\"$CSP_NONCE_PLACEHOLDER\">$js</script>")
             .replace(IMAGE_URL, dataUri("image/webp", imageBytes))
     }
 

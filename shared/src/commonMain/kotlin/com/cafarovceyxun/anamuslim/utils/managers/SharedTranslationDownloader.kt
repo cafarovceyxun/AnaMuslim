@@ -16,6 +16,7 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.ktor.utils.io.readRemaining
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,7 +92,7 @@ class SharedTranslationDownloader(
                 // Android's worker hands this to `SearchIndexScheduler`; here it runs inline, so a
                 // freshly downloaded book is searchable without a scheduler. Indexing failures must
                 // not fail the download — the book is already stored and readable.
-                runCatching { TranslationSearchIndexer.indexSlugIfNeeded(slug) }
+                runCatchingCancellable { TranslationSearchIndexer.indexSlugIfNeeded(slug) }
                     .onFailure { AppLogger.saveError(it, "SearchIndex:$slug") }
 
                 // The saved reader selection is deliberately left alone. Older builds dropped the

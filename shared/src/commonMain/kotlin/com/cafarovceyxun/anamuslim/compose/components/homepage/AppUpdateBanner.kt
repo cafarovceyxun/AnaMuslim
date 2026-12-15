@@ -60,13 +60,13 @@ import org.jetbrains.compose.resources.stringResource
  * [AppUpdateChecker] for where that answer comes from.
  *
  * Closing it silences the current session only — the banner is back on the next launch and keeps
- * asking until the update is actually installed. A build below `min_version` never reaches this
+ * asking until the update is actually installed. A build below the minimum never reaches this
  * banner in the first place: both hosts block that case before the homepage exists — Android in
  * `UpdateManager.check4CriticalUpdate`, iOS in `ForceUpdateGate`.
  */
 @Composable
 fun AppUpdateBanner() {
-    val release by AppUpdateChecker.release.collectAsStateWithLifecycle()
+    val decision by AppUpdateChecker.decision.collectAsStateWithLifecycle()
     val dismissedVersion by AppUpdateChecker.dismissedVersion.collectAsStateWithLifecycle()
     val locale by appLocaleFlow.collectAsStateWithLifecycle()
 
@@ -74,12 +74,12 @@ fun AppUpdateBanner() {
         AppUpdateChecker.refresh()
     }
 
-    val update = release
-    val status = AppUpdateChecker.statusOf(update)
+    val update = decision.release
+    val status = decision.status
     if (update == null || status == AppUpdateStatus.NONE) return
 
     val isRequired = status == AppUpdateStatus.REQUIRED
-    if (!isRequired && dismissedVersion >= update.latest_version) return
+    if (!isRequired && dismissedVersion >= update.version_code) return
 
     val notes = remember(update, locale) { update.releaseNotesFor(locale.fallbackLanguageCodes()) }
     val accent = if (isRequired) colorScheme.error else colorScheme.primary
@@ -126,7 +126,7 @@ fun AppUpdateBanner() {
                 color = colorScheme.onSurface,
             )
 
-            update.latest_version_name?.takeIf { it.isNotBlank() }?.let { versionName ->
+            update.version_name.takeIf { it.isNotBlank() }?.let { versionName ->
                 VersionChip(versionName = versionName, accent = accent)
             }
 
@@ -140,7 +140,7 @@ fun AppUpdateBanner() {
                     contentDescription = stringResource(Res.string.strLabelClose),
                     tint = colorScheme.onSurfaceVariant,
                     small = true,
-                    onClick = { AppUpdateChecker.dismiss(update.latest_version) },
+                    onClick = { AppUpdateChecker.dismiss(update.version_code) },
                 )
             }
         }
@@ -182,7 +182,7 @@ fun AppUpdateBanner() {
 
         // No listing to open at all — the rest of the banner still informs, but a button that goes
         // nowhere would not. A self-updating build needs no listing: it downloads the APK itself.
-        val actionUrl = AppUpdateChecker.actionUrl(update)
+        val actionUrl = AppUpdateChecker.actionUrl()
         val selfUpdate = AppSelfUpdateProvider.isAvailable
         val selfUpdateState = rememberSelfUpdateState()
         if (selfUpdate || actionUrl != null) {
@@ -202,7 +202,7 @@ fun AppUpdateBanner() {
             ) {
                 Button(
                     onClick = {
-                        if (selfUpdate) AppSelfUpdateProvider.updater.start(update.latest_version)
+                        if (selfUpdate) AppSelfUpdateProvider.updater.start(update)
                         else if (actionUrl != null) PlatformUtils.browseLink(actionUrl)
                     },
                     enabled = selfUpdateState.isIdleOrFailed,

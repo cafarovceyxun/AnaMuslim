@@ -16,6 +16,7 @@ import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
 import com.cafarovceyxun.anamuslim.utils.reader.ReaderChapterIndexFilters
 import com.cafarovceyxun.anamuslim.utils.reader.ReadType
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +117,8 @@ class ReaderIndexViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _surahNosWithSajdah.value = repository.getSurahNosWithSajdah()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "surahNosWithSajdah")
             }

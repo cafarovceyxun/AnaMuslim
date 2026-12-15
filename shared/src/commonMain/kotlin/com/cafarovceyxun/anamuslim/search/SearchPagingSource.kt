@@ -12,6 +12,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.HadithChapter
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithSubChapter
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithVolume
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
+import kotlinx.coroutines.CancellationException
 
 data class SearchResult(
     val chapterNo: Int? = null,
@@ -162,6 +163,8 @@ class SearchPagingSource(
                 nextKey = nextKey
             )
 
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             LoadResult.Error(e)
         }

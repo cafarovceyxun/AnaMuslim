@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.cafarovceyxun.anamuslim.utils.Log
 import com.cafarovceyxun.anamuslim.utils.receivers.NetworkStateReceiver
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -208,6 +209,8 @@ object WbwAudioPlayer {
     suspend fun warmUp(context: Context) {
         try {
             WbwAudioRepository.ensureTimingsAvailable(context)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "WbwAudioPlayer.warmUp")
         }

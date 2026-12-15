@@ -46,6 +46,31 @@ python3 tools/tts/upload.py --kind quran         # GitHub Releases + manifest
 
 Hədis üçün eyni ardıcıllıq, `--kind hadith`.
 
+## Quran v2 — qrup rejimi (2026-12-09)
+
+v1-də hər ayə ayrıca sorğu idi. Model hər sorğuda tembri bir az başqa seçir, ona görə surə
+«bir neçə nəfər oxuyur» kimi səslənirdi (həm 3.1/Iapetus-da, həm 3.8/Cruz-da eşidildi). v2-də
+surənin ardıcıl ayələri ~2500 baytlıq qruplara yığılıb **bir sorğuda** səsləndirilir (bütün
+Quran 548 sorğu), ayə sərhədləri isə lokal Whisper ilə tapılır:
+
+```bash
+export TTS_MODEL=gemini-3.8-flash-tts TTS_VOICE=Cruz
+python3 tools/tts/grouped.py --dry-run                         # qrup/simvol sayı
+uv run --with mlx-whisper --with scipy python3 tools/tts/sample.py --chapter 35
+uv run --with mlx-whisper --with scipy python3 tools/tts/grouped.py            # tam render
+python3 tools/tts/assemble.py --kind quran
+```
+
+- Whisper həm də **keyfiyyət qapısıdır**: prompt səsləndirilibsə, ayə təkrarlanıb/buraxılıbsa və
+  ya səs olan yerdə söz tanınmırsa qrup seed dəyişdirilərək yenidən çəkilir (`TTS_GROUP_RETRIES`).
+- ⚠️ `language="az"` ilə Whisper **ingiliscə nitqi yazmır, ötürür** — 3.8 Flash promptu hərdən
+  oxuyurdu (Fatir 10 ayədən 2-si), yoxlama bunu yalnız «enerji var, söz yoxdur» əlaməti ilə tutur.
+- Prompt artıq mətnə qoşulmur, `systemInstruction`-a gedir (`TTS_STYLE_MODE=system`). Model
+  bunu qəbul etməsə (400): `export TTS_STYLE_MODE=inline`.
+- Sabit `seed` (`TTS_SEED`, default 42) qruplar arası tembr sürüşməsini azaldır.
+- v1-i təkrarlamaq üçün: `TTS_GROUPED=0 TTS_STYLE_MODE=inline TTS_SEED=` — keş açarları dəyişməyib.
+- Qrup səsi kəsilmir; fasilə yalnız qruplar arasına qoyulur, ayə vaxtları `<hash>.split.json`-dandır.
+
 ## Bilinməsi vacib olanlar
 
 - **Keş mətnə bağlıdır.** `build/tts/cache/<hash>.wav` — hash mətn + model + səs +

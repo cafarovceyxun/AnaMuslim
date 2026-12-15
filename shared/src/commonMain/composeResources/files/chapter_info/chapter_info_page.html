@@ -3,6 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
+    <!-- The chapter text below is third-party HTML: only this page's own (nonce-tagged) script may run, and
+         nothing may be fetched, framed or submitted. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{CSP_NONCE}}'; style-src 'unsafe-inline'; img-src data: https:; font-src data:; base-uri 'none'; form-action 'none'">
     {{STYLE}}
     <link type="text/css" href="https://assets-file/chapter_info/chapter_info_page.css" rel="stylesheet">
 </head>

@@ -20,6 +20,7 @@ import com.cafarovceyxun.anamuslim.db.DatabaseProvider
 import com.cafarovceyxun.anamuslim.utils.Log
 import com.cafarovceyxun.anamuslim.utils.app.NotificationUtils
 import com.cafarovceyxun.anamuslim.utils.reader.atlas.AtlasFiles
+import kotlinx.coroutines.CancellationException
 import okio.Path.Companion.toPath
 import com.cafarovceyxun.anamuslim.utils.reader.atlas.SharedAtlasImporter
 import com.cafarovceyxun.anamuslim.utils.app.NotificationUtils.createForegroundInfoFallback
@@ -53,6 +54,8 @@ class AtlasDownloadWorker(
         return try {
             downloadAndStore(scriptKey, densityLevel)
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             val msg = e.message ?: if (e is IOException) {
                 "Atlas download failed"
@@ -82,6 +85,8 @@ class AtlasDownloadWorker(
 
             val db = DatabaseProvider.getExternalQuranDatabase(ctx)
             SharedAtlasImporter.importFromZip(tmpFile.absolutePath.toPath(), scriptKey, db)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "AtlasDownloadWorker.downloadAndStore")
         } finally {

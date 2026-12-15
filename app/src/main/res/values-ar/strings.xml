@@ -101,4 +101,7 @@
     <string name="prayer_widget_asr">العصر</string>
     <string name="prayer_widget_maghrib">المغرب</string>
     <string name="prayer_widget_isha">العشاء</string>
+    <string name="strIntentLabelChapterInfo">عن السورة (Ənə Muslim)</string>
+    <string name="strLabelTexts">النصوص</string>
+    <string name="strLabelVerseNo" formatted="false">الآية %d</string>
 </resources>

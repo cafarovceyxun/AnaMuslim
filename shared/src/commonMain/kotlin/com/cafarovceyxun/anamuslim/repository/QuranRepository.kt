@@ -20,6 +20,7 @@ import com.cafarovceyxun.anamuslim.utils.quran.AzerbaijaniSurahNames
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
 import com.cafarovceyxun.anamuslim.utils.reader.QuranScriptUtils
 import com.cafarovceyxun.anamuslim.utils.reader.toQuranMushafId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -725,6 +726,8 @@ class QuranRepository(
                     .filter { it.isNotBlank() }
                     .joinToString(" ") { "$it*" }
             ).map { it.surahNo }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             emptyList()
         }

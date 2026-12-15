@@ -30,6 +30,7 @@ import com.cafarovceyxun.anamuslim.resources.strMsgTryLater
 import com.cafarovceyxun.anamuslim.resources.strTitleFailed
 import com.cafarovceyxun.anamuslim.resources.strTitleInfo
 import com.cafarovceyxun.anamuslim.resources.strTitleSuccess
+import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -398,6 +399,8 @@ class TranslationViewModel : ViewModel() {
                         error = null
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "TranslationViewModel.loadTranslations")
                 _uiState.update {

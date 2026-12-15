@@ -137,4 +137,11 @@ object ExternalQuranDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * The one list both platforms open the database with and the migration tests run. No
+     * destructive fallback (see `UserDatabase.ALL_MIGRATIONS`). Declared last: object properties
+     * initialise in order.
+     */
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

@@ -112,8 +112,8 @@ class UpdateManager private constructor(private val ctx: Context) {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
                 setTextColor(UPDATE_BUTTON_COLOR)
-                val selfUpdateVersion = AppUpdateChecker.release.value?.latest_version ?: 0L
-                val selfUpdate = AppSelfUpdateProvider.isAvailable && selfUpdateVersion > 0
+                val selfUpdateRelease = AppUpdateChecker.decision.value.release
+                val selfUpdate = AppSelfUpdateProvider.isAvailable && selfUpdateRelease != null
                 if (selfUpdate) {
                     val button = this
                     selfUpdateJob = CoroutineScope(Dispatchers.Main).launch {
@@ -136,8 +136,8 @@ class UpdateManager private constructor(private val ctx: Context) {
                     }
                 }
                 setOnClickListener {
-                    if (selfUpdate) {
-                        AppSelfUpdateProvider.updater.start(selfUpdateVersion)
+                    if (selfUpdate && selfUpdateRelease != null) {
+                        AppSelfUpdateProvider.updater.start(selfUpdateRelease)
                         return@setOnClickListener
                     }
                     openPlayStore()

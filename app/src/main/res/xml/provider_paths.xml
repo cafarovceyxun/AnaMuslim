@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only the two folders the app actually shares. The old `external-path "."` / `files-path "/"` /
+  `cache-path "/"` made every file in the sandbox addressable, so any code path that granted a URI
+  built from outside input could leak user data.
+    artwork/        RecitationChapterArtwork (media session / Android Auto cover art)
+    shared_images/  PlatformUtils.shareImage (share sheet)
+-->
 <paths>
-    <external-path
-        name="external_files"
-        path="." />
-    <files-path
-        name="app_files"
-        path="/" />
     <cache-path
-        name="cache_files"
-        path="/" />
+        name="artwork"
+        path="artwork/" />
+    <cache-path
+        name="shared_images"
+        path="shared_images/" />
 </paths>

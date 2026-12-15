@@ -20,6 +20,7 @@ import com.cafarovceyxun.anamuslim.utils.app.NotificationUtils.createForegroundI
 import com.cafarovceyxun.anamuslim.utils.reader.ScriptFontInstaller
 import com.cafarovceyxun.anamuslim.utils.reader.getQuranScriptName
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
+import kotlinx.coroutines.CancellationException
 
 class ScriptFontsDownloadWorker(
     private val ctx: Context, params: WorkerParameters
@@ -49,6 +50,8 @@ class ScriptFontsDownloadWorker(
         return try {
             ScriptFontInstaller.install(scriptKey) { progress -> updateProgres(scriptKey, progress) }
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "KFQPCScriptFontsDownloadWorker")
             Result.failure()

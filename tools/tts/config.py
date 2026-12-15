@@ -71,6 +71,27 @@ STYLE_PROMPT = os.environ.get(
     "Read only the text, do not add anything:",
 )
 
+# ==================== Qrup rejimi (v2, 2026-12-09) ====================
+#
+# v1-də hər ayə ayrıca sorğu idi və model hər sorğuda tembri bir az başqa seçirdi — surə
+# «bir neçə nəfər oxuyur» kimi səslənirdi (istifadəçi həm 3.1/Iapetus, həm 3.8/Cruz-da eşitdi).
+# v2-də surənin ardıcıl ayələri bir sorğuya yığılır, ayə sərhədləri isə Whisper ilə tapılır
+# (`grouped.py`). Eyni yoxlama promptun səsləndirilməsini, təkrarı və buraxılmış ayəni də tutur.
+#
+# ⚠️ v1-i bayt-bayt təkrarlamaq üçün: TTS_GROUPED=0 TTS_STYLE_MODE=inline TTS_SEED=
+QURAN_GROUPED = os.environ.get("TTS_GROUPED", "1") == "1"
+# ~2500 bayt ≈ 2–3 dəqiqə səs. Böyütmək qrup sərhədlərini azaldır, amma uzun generasiyada
+# model sürüşə (söz buraxa/təkrarlaya) bilər — yoxlama bunu tutub qrupu yenidən çəkir.
+GROUP_MAX_BYTES = int(os.environ.get("TTS_GROUP_BYTES", "2500"))
+# 3.8 Flash promptu hərdən mətnin bir hissəsi sanıb **oxuyurdu** (Fatir 3: «Read the following
+# Azerbaijani text…»). `system` → prompt `systemInstruction`-a gedir, oxunacaq mətnə qarışmır.
+STYLE_MODE = os.environ.get("TTS_STYLE_MODE", "system")        # system | inline
+# Sabit seed tembrin sorğudan sorğuya sürüşməsini azaldır. Boş → seed göndərilmir (v1).
+_seed = os.environ.get("TTS_SEED", "42").strip()
+TTS_SEED = int(_seed) if _seed else None
+# Whisper yoxlaması alınmayan qrupu neçə dəfə yenidən çəkək (hər dəfə seed+1).
+GROUP_RETRIES = int(os.environ.get("TTS_GROUP_RETRIES", "3"))
+
 # 24 kHz mono 16-bit PCM. Cloud TTS bunu RIFF/WAV kimi qaytarır, Gemini API isə
 # başlıqsız xam PCM — `synthesize.py` ikincisini WAV-a bükür ki, yığım eyni olsun.
 AUDIO_ENCODING = "LINEAR16"

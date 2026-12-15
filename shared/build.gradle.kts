@@ -150,6 +150,13 @@ tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimu
     )
 }
 
+// Room writes the schema of every exported database version here (UserDatabase,
+// ExternalQuranDatabase) — commit the new JSON with each migration. A record of what every shipped
+// version looked like is what lets a migration be tested later; there was none before 2026-12-14.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 // Room KSP processor must run per target (Android + each iOS target).
 dependencies {
     add("kspAndroid", libs.androidx.room.compiler)

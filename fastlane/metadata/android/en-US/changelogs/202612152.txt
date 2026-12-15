@@ -1,0 +1,2 @@
+New: hadiths in Turkish. When the app language is Turkish, a switch above Hadith Books toggles between Turkish and Azerbaijani.
+The Turkish translation is AI-made and may contain errors; the Arabic original is always shown alongside it.

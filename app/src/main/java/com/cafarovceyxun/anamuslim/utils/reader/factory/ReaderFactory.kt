@@ -1,6 +1,8 @@
 package com.cafarovceyxun.anamuslim.utils.reader.factory
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import com.cafarovceyxun.anamuslim.activities.MainActivity
 import com.cafarovceyxun.anamuslim.activities.reference.ActivityReference
@@ -19,14 +21,33 @@ import com.cafarovceyxun.anamuslim.utils.reader.ReaderIntentData
 import com.cafarovceyxun.anamuslim.utils.reader.ReaderLaunchParams
 
 object ReaderFactory {
+    /**
+     * `startActivity`, amma Activity olmayan kontekstdən də işləyir.
+     *
+     * `QuranApp`-dakı `ReaderUiHooks` (axtarışdakı surə/cüz/hizb keçidləri) bu funksiyaları
+     * **application context** ilə çağırır. Bayraqsız intent orada
+     * `AndroidRuntimeException: Calling startActivity() from outside of an Activity context`
+     * verir və tətbiq çökür. Activity-dən çağırışda bayraq qoyulmur, yəni yeni task açılmır.
+     */
+    private fun Context.launch(intent: Intent) {
+        if (findActivity() == null) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
+
     fun startEmptyReader(context: Context) {
-        context.startActivity(Intent().setClass(context, MainActivity::class.java).apply {
+        context.launch(Intent().setClass(context, MainActivity::class.java).apply {
             action = INTENT_ACTION_OPEN_READER
         })
     }
 
     fun startJuz(context: Context, juzNo: Int) {
-        context.startActivity(
+        context.launch(
             prepareJuzIntent(juzNo).setClass(
                 context,
                 MainActivity::class.java
@@ -37,7 +58,7 @@ object ReaderFactory {
     }
 
     fun startHizb(context: Context, hizbNo: Int) {
-        context.startActivity(
+        context.launch(
             prepareHizbIntent(hizbNo).setClass(
                 context,
                 MainActivity::class.java
@@ -51,7 +72,7 @@ object ReaderFactory {
         val mushafCode = ReaderPreferences.getQuranScript()
         val variant = ReaderPreferences.getQuranScriptVariant()
 
-        context.startActivity(
+        context.launch(
             ReaderLaunchParams(
                 data = ReaderIntentData.MushafPage(
                     mushafCode = mushafCode,
@@ -66,7 +87,7 @@ object ReaderFactory {
     }
 
     fun startChapter(context: Context, chapterNo: Int) {
-        context.startActivity(
+        context.launch(
             prepareChapterIntent(chapterNo).setClass(context, MainActivity::class.java).apply {
                 action = INTENT_ACTION_OPEN_READER
             }
@@ -84,7 +105,7 @@ object ReaderFactory {
             data = ReaderIntentData.FullChapter(chapterNo),
             slugs = translSlugs.toSet(),
         )
-        context.startActivity(
+        context.launch(
             params.toIntent().setClass(context, MainActivity::class.java).apply {
                 action = INTENT_ACTION_OPEN_READER
             }
@@ -93,7 +114,7 @@ object ReaderFactory {
 
     @JvmStatic
     fun startVerse(context: Context, chapterNo: Int, verseNo: Int) {
-        context.startActivity(
+        context.launch(
             prepareSingleVerseIntent(chapterNo, verseNo)
                 .setClass(context, MainActivity::class.java).apply {
                     action = INTENT_ACTION_OPEN_READER
@@ -102,7 +123,7 @@ object ReaderFactory {
     }
 
     fun startVerseRange(context: Context, chapterNo: Int, fromVerse: Int, toVerse: Int) {
-        context.startActivity(
+        context.launch(
             prepareVerseRangeIntent(chapterNo, fromVerse, toVerse)
                 .setClass(context, MainActivity::class.java).apply {
                     action = INTENT_ACTION_OPEN_READER
@@ -160,7 +181,7 @@ object ReaderFactory {
     fun startReferenceVerse(context: Context, referenceVerseModel: ReferenceVerseModel) {
         val intent = prepareReferenceVerseIntent(referenceVerseModel)
         intent.setClass(context, ActivityReference::class.java)
-        context.startActivity(intent)
+        context.launch(intent)
     }
 
     fun prepareReferenceVerseIntent(referenceVerseModel: ReferenceVerseModel): Intent {

@@ -7,6 +7,8 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -33,6 +35,8 @@ class StoryAnnouncementRepository {
                     limit(MAX_ROWS.toLong())
                 }
                 .decodeList<StoryAnnouncement>()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.d(TAG, "Fetch failed: ${e.message}")
             emptyList()
@@ -44,7 +48,7 @@ class StoryAnnouncementRepository {
      * funksiya hekayələri ilə eyni naxış. Uğursuzluq səssiz keçir.
      */
     suspend fun markViewed(id: Long): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.postgrest.rpc(
                 function = "increment_story_announcement_view",
                 parameters = buildJsonObject { put("p_id", id) },

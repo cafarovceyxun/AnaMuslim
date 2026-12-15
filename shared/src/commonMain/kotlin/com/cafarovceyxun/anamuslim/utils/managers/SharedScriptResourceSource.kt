@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.utils.managers
 
+import com.cafarovceyxun.anamuslim.api.InventoryMirror
 import com.cafarovceyxun.anamuslim.api.resolveInventoryUrl
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.utils.AppLogger
@@ -77,15 +78,24 @@ class SharedScriptResourceSource(
                     "${scriptKey.toAtlasBundleDownloadKey()}/${densityLevel}x.zip"
 
                 var lastPercent = -1
-                BackgroundFileTransfer.download(
-                    resolveInventoryUrl(url),
-                    tmpFile,
-                ) { consumed, total ->
+                val onProgress: suspend (Long, Long) -> Unit = { consumed, total ->
                     val percent = if (total > 0L) ((consumed * 100L) / total).toInt() else 0
                     if (percent != lastPercent) {
                         lastPercent = percent
                         events.emit(scriptKey to ResourceDownloadStatus.InProgress(percent))
                     }
+                }
+                val primary = resolveInventoryUrl(url)
+                try {
+                    BackgroundFileTransfer.download(primary, tmpFile, onProgress = onProgress)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Our copy failed (server down, failover proxy has no /storage): the original.
+                    val original = InventoryMirror.originalFor(primary) ?: throw e
+                    AppLogger.saveError(e, "SharedScriptResourceSource.atlas: mirror failed")
+                    lastPercent = -1
+                    BackgroundFileTransfer.download(original, tmpFile, onProgress = onProgress)
                 }
 
                 SharedAtlasImporter.importFromZip(

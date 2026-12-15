@@ -10,6 +10,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationModelManager
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioRepository
 import com.cafarovceyxun.anamuslim.utils.reader.wbw.WbwManager
 import com.cafarovceyxun.anamuslim.utils.univ.FileUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +77,11 @@ class ResourceUpdateManager private constructor(private val ctx: Context) {
             } else {
                 _updateState.value = ResourceUpdateState.IDLE
             }
+        } catch (e: CancellationException) {
+            // Without this the state stays CHECKING/UPDATING and the guard above refuses every
+            // later check for the rest of the process.
+            _updateState.value = ResourceUpdateState.IDLE
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "ResourceUpdateManager.checkAndPerformUpdates")
             _updateState.value = ResourceUpdateState.FAILED
@@ -105,6 +111,8 @@ class ResourceUpdateManager private constructor(private val ctx: Context) {
                 ) {
                     try {
                         RecitationModelManager.refreshManifests()
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Log.saveError(e, "ResourceUpdateManager.updateRecitations")
                     }
@@ -116,6 +124,8 @@ class ResourceUpdateManager private constructor(private val ctx: Context) {
                 if (force || local == null || remote.wbwVersion > local.wbwVersion) {
                     try {
                         WbwManager.getAvailable(ctx, forceRefresh = true)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Log.saveError(e, "ResourceUpdateManager.updateWbw")
                     }
@@ -127,6 +137,8 @@ class ResourceUpdateManager private constructor(private val ctx: Context) {
                 if (force || local == null || remote.wbwAudioVersion > local.wbwAudioVersion) {
                     try {
                         WbwAudioRepository.refreshTimingsFromRemote(ctx)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         Log.saveError(e, "ResourceUpdateManager.updateWbwAudio")
                     }

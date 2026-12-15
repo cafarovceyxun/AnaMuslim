@@ -17,6 +17,7 @@ import com.cafarovceyxun.anamuslim.compose.navigation.SettingRoutes
 import com.cafarovceyxun.anamuslim.utils.app.NotificationUtils
 import com.cafarovceyxun.anamuslim.utils.managers.HadithSyncEngine
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -39,6 +40,8 @@ class HadithDownloadWorker(
         try {
             HadithSyncEngine.sync { label, progress -> updateProgress(label, progress) }
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             Result.failure()

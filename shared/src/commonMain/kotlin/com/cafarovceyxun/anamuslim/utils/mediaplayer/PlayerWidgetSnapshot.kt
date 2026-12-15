@@ -21,6 +21,7 @@ import com.cafarovceyxun.anamuslim.utils.quran.QuranGlyphs
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
 import com.cafarovceyxun.anamuslim.utils.reader.factory.QuranTranslationFactory
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.getString
 
@@ -92,10 +93,10 @@ suspend fun loadPlayerWidgetVerseText(
     verseNo: Int,
 ): PlayerWidgetVerseText {
     val ayahId = QuranMeta.getAyahId(chapterNo, verseNo)
-    val arabic = runCatching {
+    val arabic = runCatchingCancellable {
         repository.getVerseTextsForAyahs(listOf(ayahId))[ayahId].orEmpty()
     }.getOrDefault("")
-    val translation = runCatching {
+    val translation = runCatchingCancellable {
         QuranTranslationFactory().use { factory ->
             factory.getTranslationsSingleSlugVerse(
                 ReaderPreferences.primaryTranslationSlug(),

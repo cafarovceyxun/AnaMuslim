@@ -23,6 +23,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationAudioFileDownload
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationAudioResolver
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationDownloadProgressBus
 import java.io.File
+import kotlinx.coroutines.CancellationException
 
 class RecitationAudioDownloadWorker(
     private val ctx: Context,
@@ -157,6 +158,8 @@ class RecitationAudioDownloadWorker(
             }
 
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             outputFile.delete()
             Log.saveError(e, "RecitationSingleDownload: ${chapterNo}")

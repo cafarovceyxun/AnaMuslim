@@ -495,10 +495,10 @@ private fun PrayerCard(time: PrayerTime, dateIso: String, isHighlighted: Boolean
             color = content.alpha(if (isHighlighted) 1f else 0.85f),
             maxLines = 1,
         )
-        // Türkcədə «Öğle» altında «Zuhr» — əsl ad. Digər dillərdə ad onsuz da əsldir (null).
-        PrayerUiFormat.original(time.prayer, dateIso)?.let { original ->
+        // Türkcədə «Zuhr» altında el arasındakı «Öğle». Digər dillərdə ikinci ad yoxdur (null).
+        PrayerUiFormat.commonName(time.prayer, dateIso)?.let { common ->
             Text(
-                text = original,
+                text = common,
                 style = typography.labelSmall,
                 color = content.alpha(if (isHighlighted) 0.85f else 0.6f),
                 maxLines = 1,

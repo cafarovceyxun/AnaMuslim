@@ -9,6 +9,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import com.cafarovceyxun.anamuslim.utils.supabase.VerseReport
 import com.cafarovceyxun.anamuslim.utils.supabase.VerseReportSubmission
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -103,6 +104,8 @@ class VerseReportViewModel : ViewModel() {
             _error.value = null
             try {
                 _reports.value = repository.fetchAll()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d("VerseReport", "Fetch failed: ${e.message}")
                 _error.value = e.message

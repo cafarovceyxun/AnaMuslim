@@ -1,9 +1,12 @@
 package com.cafarovceyxun.anamuslim.utils.mediaplayer
 
+import com.cafarovceyxun.anamuslim.api.InventoryMirror
 import com.cafarovceyxun.anamuslim.api.downloadStream
+import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.currentCoroutineContext
@@ -33,7 +36,30 @@ object RecitationAudioFileDownloader {
         onProgress: suspend (consumed: Long, total: Long) -> Unit,
     ) = downloadToFile(urlStr, outputPath.toPath(), onProgress)
 
+    /**
+     * When [urlStr] is our own copy of a third-party file ([InventoryMirror]) and that download
+     * fails, the original is downloaded instead, so an unreachable server of ours costs nothing
+     * more than before the copy existed.
+     */
     suspend fun downloadToFile(
+        urlStr: String,
+        finalFile: Path,
+        onProgress: suspend (consumed: Long, total: Long) -> Unit,
+    ) {
+        val original = InventoryMirror.originalFor(urlStr)
+            ?: return downloadOnce(urlStr, finalFile, onProgress)
+
+        try {
+            downloadOnce(urlStr, finalFile, onProgress)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLogger.saveError(e, "RecitationAudioFileDownloader: mirror failed, using original")
+            downloadOnce(original, finalFile, onProgress)
+        }
+    }
+
+    private suspend fun downloadOnce(
         urlStr: String,
         finalFile: Path,
         onProgress: suspend (consumed: Long, total: Long) -> Unit,

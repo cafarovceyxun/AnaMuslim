@@ -16,6 +16,7 @@ import com.cafarovceyxun.anamuslim.concurrent.withLock
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -90,6 +91,8 @@ private suspend fun loadRemoteImage(url: String): ImageBitmap? = withContext(Dis
 
         RemoteImageCache.put(url, decoded)
         decoded
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.saveError(e, "RemoteImage.load")
         null

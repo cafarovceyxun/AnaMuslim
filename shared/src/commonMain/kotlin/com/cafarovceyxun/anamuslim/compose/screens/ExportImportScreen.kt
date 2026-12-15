@@ -86,7 +86,11 @@ fun ExportImportScreen() {
 
     fun export(scopes: Map<String, Boolean>) {
         ExportImportManager.export(scopes) { content ->
-            saver.save(ExportImportManager.exportFileName(), content)
+            if (content == null) {
+                PlatformUtils.showToast(msgExportFail)
+            } else {
+                saver.save(ExportImportManager.exportFileName(), content)
+            }
         }
     }
 

@@ -22,6 +22,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /**
  * In-app updater for the `direct` build (APK installs outside Play): downloads the APK from public
@@ -69,10 +70,11 @@ object SelfUpdater : AppSelfUpdate {
             try {
                 val installed = installedVersionCode(ctx)
                 File(ctx.cacheDir, DIR).listFiles()?.forEach { file ->
-                    val version = if (file.name.endsWith(".part")) {
-                        // An unfinished download cannot be parsed yet, but it is what the next
-                        // press resumes from — keep it while its version is still ahead of us.
-                        file.name.removePrefix("anamuslim-").removeSuffix(".apk.part").toLongOrNull()
+                    val name = file.name.removeSuffix(ETAG_SUFFIX)
+                    val version = if (name.endsWith(".part")) {
+                        // An unfinished download (and its ETag note) cannot be parsed yet, but it is
+                        // what the next press resumes from — keep it while its version is still ahead.
+                        name.removePrefix("anamuslim-").removeSuffix(".apk.part").toLongOrNull()
                     } else {
                         ctx.packageManager.getPackageArchiveInfo(file.path, 0)
                             ?.let { PackageInfoCompat.getLongVersionCode(it) }
@@ -87,8 +89,16 @@ object SelfUpdater : AppSelfUpdate {
         }
     }
 
-    override fun start(versionCode: Long) {
+    override fun start(release: ReleaseBuild) {
         val ctx = appContext ?: return
+        val versionCode = release.version_code
+        val fileName = release.apk_path
+        val expectedSha256 = release.apk_sha256?.lowercase()
+        if (fileName.isNullOrBlank() || expectedSha256.isNullOrBlank()) {
+            // Not an APK-channel row; nothing to download (the UI should not have offered it).
+            _state.value = SelfUpdateState.Failed
+            return
+        }
         if (job?.isActive == true) return
 
         pendingConfirmation?.let { confirm ->
@@ -103,12 +113,21 @@ object SelfUpdater : AppSelfUpdate {
                 val dir = File(ctx.cacheDir, DIR).apply { mkdirs() }
                 val target = File(dir, "anamuslim-$versionCode.apk")
 
-                if (!(target.exists() && isInstallable(ctx, target))) {
+                // A file left over from an earlier attempt is reused only if it is still this build.
+                if (!(target.exists() && sha256Hex(target) == expectedSha256 && isInstallable(ctx, target))) {
                     _state.value = SelfUpdateState.Downloading(null)
                     val part = File(dir, "${target.name}.part")
-                    download(ApkStorage.publicUrl(versionCode), part)
+                    download(ApkStorage.publicUrl(fileName), part)
+                    etagFile(part).delete()
                     target.delete()
                     if (!part.renameTo(target)) error("Could not move the downloaded APK into place")
+                    // A resumed or interrupted download can be complete in length and still wrong;
+                    // the installer would only say "App not installed". The row's SHA-256 is the
+                    // one the admin's panel read from the APK before publishing it.
+                    if (sha256Hex(target) != expectedSha256) {
+                        target.delete()
+                        error("Downloaded APK does not match its published SHA-256")
+                    }
                     if (!isInstallable(ctx, target)) {
                         target.delete()
                         error("Downloaded APK is not a newer build of this app")
@@ -175,6 +194,7 @@ object SelfUpdater : AppSelfUpdate {
     private suspend fun download(url: String, out: File) {
         var stalledAttempts = 0
         var lastPercent = -1
+        val etagNote = etagFile(out)
 
         while (true) {
             val have = if (out.exists()) out.length() else 0L
@@ -193,7 +213,21 @@ object SelfUpdater : AppSelfUpdate {
 
                 // A server that ignores `Range` answers 200 with the whole file: start over.
                 val append = code == 206 && have > 0
-                if (!append) received = 0L
+                val etag = connection.getHeaderField("ETag")
+                if (append && etag != null && etag != etagNote.readTextOrNull()) {
+                    // The bytes on disk belong to another upload of this version (the admin replaced
+                    // the APK mid-download) or to a part file from before ETags were noted. Appending
+                    // would splice two files into one corrupt APK. The storage server ignores
+                    // `If-Range` (checked 2026-12-14: a wrong one still gets 206), so the check is ours.
+                    AppLogger.d(TAG, "APK changed on the server since the partial download, restarting")
+                    out.delete()
+                    etagNote.delete()
+                    continue
+                }
+                if (!append) {
+                    received = 0L
+                    if (etag != null) etagNote.writeText(etag) else etagNote.delete()
+                }
                 val remaining = connection.contentLengthLong
                 val total = if (remaining > 0) received + remaining else -1L
                 val buffer = ByteArray(BUFFER_SIZE)
@@ -228,6 +262,26 @@ object SelfUpdater : AppSelfUpdate {
                 connection.disconnect()
             }
         }
+    }
+
+    private const val ETAG_SUFFIX = ".etag"
+
+    /** Remembers which upload [part] holds, so a resume never appends bytes of a different file. */
+    private fun etagFile(part: File) = File(part.parentFile, part.name + ETAG_SUFFIX)
+
+    private fun File.readTextOrNull(): String? = if (exists()) readText() else null
+
+    private fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered(BUFFER_SIZE).use { input ->
+            val buffer = ByteArray(BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun install(ctx: Context, apk: File) {

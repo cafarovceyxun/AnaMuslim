@@ -1025,11 +1025,11 @@
     <string name="prayerAsr">Əsr</string>
     <string name="prayerMaghrib">Axşam</string>
     <string name="prayerIsha">İşa</string>
-    <string name="prayerFajrOriginal">Fəcr</string>
-    <string name="prayerDhuhrOriginal">Zöhr</string>
-    <string name="prayerAsrOriginal">Əsr</string>
-    <string name="prayerMaghribOriginal">Axşam</string>
-    <string name="prayerIshaOriginal">İşa</string>
+    <string name="prayerFajrCommon">Fəcr</string>
+    <string name="prayerDhuhrCommon">Zöhr</string>
+    <string name="prayerAsrCommon">Əsr</string>
+    <string name="prayerMaghribCommon">Axşam</string>
+    <string name="prayerIshaCommon">İşa</string>
     <string name="prayerNextLabel">Növbəti: %1$s</string>
     <string name="prayerRemainingHm">%1$d saat %2$d dəq</string>
     <string name="prayerRemainingM">%1$d dəqiqə</string>

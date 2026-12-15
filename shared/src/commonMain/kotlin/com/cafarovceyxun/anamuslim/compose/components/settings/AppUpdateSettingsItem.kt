@@ -73,18 +73,20 @@ fun AppUpdateSettingsItem(openStore: (() -> Unit)?) {
         if (busy) return@SettingsItem
         checking = true
         scope.launch {
-            val release = AppUpdateChecker.checkNow()
+            val decision = AppUpdateChecker.checkNow()
             checking = false
+            val release = decision?.release
             when {
                 // No answer: a store build can still let the store decide; the APK build cannot.
-                release == null ->
+                decision == null ->
                     if (!selfUpdate && openStore != null) openStore() else PlatformUtils.showToast(checkFailed)
 
-                AppUpdateChecker.statusOf(release) == AppUpdateStatus.NONE -> PlatformUtils.showToast(upToDate)
+                // NONE also covers a release the staged rollout has not reached this install with yet.
+                decision.status == AppUpdateStatus.NONE || release == null -> PlatformUtils.showToast(upToDate)
 
-                selfUpdate -> AppSelfUpdateProvider.updater.start(release.latest_version)
+                selfUpdate -> AppSelfUpdateProvider.updater.start(release)
 
-                else -> AppUpdateChecker.actionUrl(release)?.let(PlatformUtils::browseLink) ?: openStore?.invoke()
+                else -> AppUpdateChecker.actionUrl()?.let(PlatformUtils::browseLink) ?: openStore?.invoke()
             }
         }
     }

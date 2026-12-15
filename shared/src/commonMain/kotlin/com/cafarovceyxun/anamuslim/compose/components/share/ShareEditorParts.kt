@@ -51,6 +51,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.shareImageCustomBackground
 import com.cafarovceyxun.anamuslim.utils.AppLogger
+import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -281,6 +282,8 @@ internal suspend fun shareCapturedCard(
     logTag: String,
 ): Boolean = try {
     PlatformUtils.shareImage(graphicsLayer.toImageBitmap(), chooserTitle)
+} catch (e: CancellationException) {
+    throw e
 } catch (e: Exception) {
     AppLogger.saveError(e, logTag)
     false

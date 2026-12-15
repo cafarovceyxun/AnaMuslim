@@ -10,6 +10,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -50,7 +51,7 @@ class SuggestionRepository {
         appVersion: String?,
         platform: String?,
     ): Result<String> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.postgrest.rpc(
                 function = "submit_suggestion",
                 parameters = buildJsonObject {
@@ -78,7 +79,7 @@ class SuggestionRepository {
 
     /** [delta] yalnız `+1` və ya `-1` ola bilər; nəticə səsin yeni sayıdır. */
     suspend fun vote(suggestionId: Long, delta: Int): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.postgrest.rpc(
                 function = "vote_suggestion",
                 parameters = buildJsonObject {
@@ -94,7 +95,7 @@ class SuggestionRepository {
      * baxılma vəziyyəti cihazdadır, ona görə sayğac təxminidir.
      */
     suspend fun markViewed(suggestionId: Long): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             SupabaseProvider.client.postgrest.rpc(
                 function = "mark_suggestion_viewed",
                 parameters = buildJsonObject { put("p_suggestion_id", suggestionId) },
@@ -111,7 +112,7 @@ class SuggestionRepository {
      */
     suspend fun report(suggestionId: Long, reason: String): Result<Boolean> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.postgrest.rpc(
                     function = "report_suggestion",
                     parameters = buildJsonObject {

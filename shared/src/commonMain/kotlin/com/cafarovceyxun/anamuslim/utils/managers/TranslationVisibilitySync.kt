@@ -8,6 +8,7 @@ import com.cafarovceyxun.anamuslim.utils.reader.TranslUtils
 import com.cafarovceyxun.anamuslim.utils.reader.factory.QuranTranslationFactory
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -84,6 +85,8 @@ object TranslationVisibilitySync {
             val catalog = TranslationCatalogRepository.refresh()
             val signedIn = SupabaseProvider.client.auth.currentSessionOrNull() != null
             purgeHidden(catalog, signedIn)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "TranslationVisibilitySync.refreshAndPurge")
         }

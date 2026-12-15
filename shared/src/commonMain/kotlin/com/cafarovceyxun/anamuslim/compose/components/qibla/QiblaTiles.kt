@@ -11,6 +11,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -161,6 +162,8 @@ object QiblaTileStore {
 
             else -> null
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.saveError(e, "$LOG_TAG.download")
         null

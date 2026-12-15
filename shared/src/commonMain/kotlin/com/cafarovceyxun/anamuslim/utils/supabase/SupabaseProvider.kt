@@ -27,7 +27,10 @@ object SupabaseProvider {
             supabaseKey = SUPABASE_KEY
         ) {
             install(Postgrest)
-            install(Auth)
+            install(Auth) {
+                // Tokenlər açıq preferences-də yox, Keystore/Keychain-də — bax [SecureSessionManager].
+                sessionManager = SecureSessionManager()
+            }
             // Oracle cavab verməsə oxu sorğuları ehtiyata (Supabase Frankfurt) gedir — bax [SupabaseFailover].
             // `httpConfig` @SupabaseInternal-dır, amma Ktor plugin-i qoşmağın yeganə yoludur.
             @OptIn(SupabaseInternal::class)

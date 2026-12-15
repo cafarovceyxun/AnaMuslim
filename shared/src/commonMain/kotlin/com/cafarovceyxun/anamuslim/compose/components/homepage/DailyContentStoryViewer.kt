@@ -93,6 +93,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.DailyContent
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentBookmarks
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentDisplay
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -312,6 +313,8 @@ fun DailyContentStoryViewer(
 
                             val shared = try {
                                 PlatformUtils.shareImage(cardLayer.toImageBitmap(), shareTitle)
+                            } catch (e: CancellationException) {
+                                throw e
                             } catch (e: Exception) {
                                 AppLogger.saveError(e, "DailyContentStoryViewer.share")
                                 false

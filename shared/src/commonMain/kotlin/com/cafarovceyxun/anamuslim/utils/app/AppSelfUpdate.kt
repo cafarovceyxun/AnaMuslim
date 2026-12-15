@@ -28,8 +28,11 @@ sealed interface SelfUpdateState {
 interface AppSelfUpdate {
     val state: StateFlow<SelfUpdateState>
 
-    /** Starts downloading and installing [versionCode]; a call while one is running does nothing. */
-    fun start(versionCode: Long)
+    /**
+     * Downloads and installs [release] (an `android_apk` row: file, size, SHA-256); a call while one
+     * is running does nothing.
+     */
+    fun start(release: ReleaseBuild)
 }
 
 /**
@@ -60,5 +63,5 @@ object AppSelfUpdateProvider {
 
 private object NoAppSelfUpdate : AppSelfUpdate {
     override val state: StateFlow<SelfUpdateState> = MutableStateFlow(SelfUpdateState.Idle)
-    override fun start(versionCode: Long) = Unit
+    override fun start(release: ReleaseBuild) = Unit
 }

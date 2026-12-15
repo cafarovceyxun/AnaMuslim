@@ -70,6 +70,13 @@ async function rpc<T>(fn: string, body: unknown = {}): Promise<T> {
  * Dəqiq sətir sayı — `Content-Range` başlığından. Mac səhifə sayını bundan hesablayır və yüklənən
  * sətirlərin sayını tutuşdurur (natamam yedək səssizcə keçməsin).
  */
+// A non-number (`"abc"`, `null`, `1e999`) used to reach SQL as NaN/null — and `limit null` is
+// "no limit", i.e. a whole table in one response. Anything that is not a finite integer falls back.
+function pageNumber(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback
+  return Math.min(Math.max(Math.trunc(value), min), max)
+}
+
 async function tableCount(table: string): Promise<number> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
     method: "HEAD",
@@ -115,8 +122,8 @@ Deno.serve(async (req) => {
       // Ağ siyahı yoxlaması `backup_table_json`-un içindədir (injection qapısı).
       const page = await rpcText("backup_table_json", {
         p_table: body.table,
-        p_offset: Math.max(body.offset ?? 0, 0),
-        p_limit: Math.min(body.limit ?? PAGE_LIMIT, PAGE_LIMIT),
+        p_offset: pageNumber(body.offset, 0, Number.MAX_SAFE_INTEGER, 0),
+        p_limit: pageNumber(body.limit, 1, PAGE_LIMIT, PAGE_LIMIT),
       })
       return new Response(page, { headers: { "Content-Type": "application/json" } })
     }

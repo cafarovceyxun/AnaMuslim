@@ -1040,11 +1040,11 @@
     <string name="prayerAsr">Аср</string>
     <string name="prayerMaghrib">Магриб</string>
     <string name="prayerIsha">Иша</string>
-    <string name="prayerFajrOriginal">Фаджр</string>
-    <string name="prayerDhuhrOriginal">Зухр</string>
-    <string name="prayerAsrOriginal">Аср</string>
-    <string name="prayerMaghribOriginal">Магриб</string>
-    <string name="prayerIshaOriginal">Иша</string>
+    <string name="prayerFajrCommon">Фаджр</string>
+    <string name="prayerDhuhrCommon">Зухр</string>
+    <string name="prayerAsrCommon">Аср</string>
+    <string name="prayerMaghribCommon">Магриб</string>
+    <string name="prayerIshaCommon">Иша</string>
     <string name="prayerNextLabel">Следующий: %1$s</string>
     <string name="prayerRemainingHm">%1$d ч %2$d мин</string>
     <string name="prayerRemainingM">%1$d мин</string>

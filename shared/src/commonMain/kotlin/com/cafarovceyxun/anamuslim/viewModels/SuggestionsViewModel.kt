@@ -11,6 +11,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionCategory
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionLocalStore
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionReportReason
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionTicket
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -91,6 +92,8 @@ class SuggestionsViewModel : ViewModel() {
                 _votedIds.value = SuggestionLocalStore.votedIds()
                 _reportedIds.value = SuggestionLocalStore.reportedIds()
                 loadMyTickets()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d(TAG, "Fetch failed: ${e.message}")
                 _error.value = e.message

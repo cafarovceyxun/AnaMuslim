@@ -10,6 +10,7 @@ import com.cafarovceyxun.anamuslim.resources.suggestionsImageFailed
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
 import com.cafarovceyxun.anamuslim.utils.app.RemoteImageLoader
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaStorage
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaType
@@ -18,6 +19,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.Suggestion
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionSubmissionRow
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionStatus
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionSubmissionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -92,6 +94,8 @@ class SuggestionsManagementViewModel : ViewModel() {
                 _submissions.value = repository.fetchSubmissions()
                 _published.value = repository.fetchApproved()
                 _reports.value = fetchReports()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d(TAG, "Fetch failed: ${e.message}")
                 _error.value = e.message
@@ -157,7 +161,7 @@ class SuggestionsManagementViewModel : ViewModel() {
      * nüsxə) sorğu xəta verir, növbə və yayımlananlar isə yenə də işləməlidir.
      */
     private suspend fun fetchReports(): Map<Long, SuggestionReportSummary> =
-        runCatching { repository.fetchReportSummaries().associateBy { it.suggestion_id } }
+        runCatchingCancellable { repository.fetchReportSummaries().associateBy { it.suggestion_id } }
             .onFailure { AppLogger.d(TAG, "Report summary fetch failed: ${it.message}") }
             .getOrDefault(emptyMap())
 
@@ -189,6 +193,8 @@ class SuggestionsManagementViewModel : ViewModel() {
                 _submissions.value = repository.fetchSubmissions()
                 _published.value = repository.fetchApproved()
                 _reports.value = fetchReports()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d(TAG, "$label failed: ${e.message}")
                 _error.value = "$label failed: ${e.message}"

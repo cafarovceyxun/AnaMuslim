@@ -4,6 +4,7 @@ import android.content.Context
 import com.cafarovceyxun.anamuslim.db.ExternalQuranDatabase
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.utils.reader.isPrebuiltAtlas
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -38,6 +39,8 @@ class AndroidAtlasBundleLoader(
                 // so both platforms now import the very same bytes through the shared importer.
                 val zipBytes = Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
                 ent = SharedAtlasImporter.importFromBytes(zipBytes, bundleKey, db)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {

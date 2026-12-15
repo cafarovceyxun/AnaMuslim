@@ -19,9 +19,18 @@ from synthesize import item_chunks
 
 
 def render(rows, name, is_hadith=False):
-    for row in rows:
-        for chunk in item_chunks(row["spoken"]):
-            synthesize.synthesize_chunk(chunk)
+    if C.QURAN_GROUPED and not is_hadith:
+        # v2: Whisper lazımdır → `uv run --with mlx-whisper --with scipy python3 …`
+        from grouped import render_chapter
+        failures = render_chapter(rows)
+        if failures:
+            for a, b, issues in failures:
+                print(f"  ✗ ayə {a}–{b}: {'; '.join(issues)}")
+            raise SystemExit("bəzi qruplar yoxlamadan keçmədi — yuxarıya bax")
+    else:
+        for row in rows:
+            for chunk in item_chunks(row["spoken"]):
+                synthesize.synthesize_chunk(chunk)
 
     if is_hadith:
         import io

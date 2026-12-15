@@ -46,18 +46,12 @@ object DatabaseProvider {
                 UserDatabase::class.java,
                 "user_db"
             )
-                .addMigrations(
-                    UserDatabase.MIGRATION_1_2, 
-                    UserDatabase.MIGRATION_2_3,
-                    UserDatabase.MIGRATION_3_4,
-                    UserDatabase.MIGRATION_4_5,
-                    UserDatabase.MIGRATION_5_6,
-                    UserDatabase.MIGRATION_6_7,
-                    UserDatabase.MIGRATION_7_8,
-                    UserDatabase.MIGRATION_8_9,
-                    UserDatabase.MIGRATION_9_10
-                )
-                .fallbackToDestructiveMigration(false)
+                .addMigrations(*UserDatabase.ALL_MIGRATIONS)
+                // No destructive fallback: this DB holds the user's own bookmarks and history.
+                // `fallbackToDestructiveMigration(false)` does not turn the fallback off — since
+                // Room 2.7 the argument is `dropAllTables`, so it *enabled* silent wiping on a
+                // missing migration. A missing migration must crash in testing instead
+                // (iOS `IosDatabaseProvider` already has none). See docs/DEVELOPMENT.md.
                 .build()
                 .also { userDatabase = it }
         }
@@ -92,13 +86,8 @@ object DatabaseProvider {
                 ExternalQuranDatabase::class.java,
                 "quranapp_external"
             )
-                .addMigrations(
-                    ExternalQuranDatabaseMigrations.MIGRATION_1_2,
-                    ExternalQuranDatabaseMigrations.MIGRATION_2_3,
-                    ExternalQuranDatabaseMigrations.MIGRATION_3_4,
-                    ExternalQuranDatabaseMigrations.MIGRATION_4_5,
-                )
-                .fallbackToDestructiveMigration(false)
+                .addMigrations(*ExternalQuranDatabaseMigrations.ALL)
+                // No destructive fallback, same reason as [getUserDatabase].
                 .build()
                 .also { externalQuranDatabase = it }
         }
@@ -149,18 +138,30 @@ object DatabaseProvider {
         val translDir = File(fileUtils.appFilesDirectory, TranslUtilsAndroid.DIR_NAME)
         if (!translDir.exists()) return
 
+        // The legacy files are the user's only copy of these translations, so the directory is
+        // deleted only when every file made it into the store. A failure leaves them on disk.
+        var allMigrated = true
         try {
             TranslUtilsAndroid.getTranslInfosAndFilesForMigration(fileUtils, translDir)?.let {
                 for (pair in it) {
-                    store.storeTranslation(pair.first, pair.second.readText())
+                    try {
+                        store.storeTranslation(pair.first, pair.second.readText())
+                    } catch (e: Exception) {
+                        allMigrated = false
+                        Log.saveError(e, "DatabaseProvider.migrateFileBasedTranslations")
+                    }
                 }
             }
         } catch (e: Exception) {
+            allMigrated = false
             Log.saveError(e, "DatabaseProvider.migrateFileBasedTranslations")
-            e.printStackTrace()
-        } finally {
+        }
+
+        if (allMigrated) {
             translDir.deleteRecursively()
-            Log.d("Migration finished anyhow, deleting root translation directory: " + translDir.name)
+            Log.d("Migration finished, deleting root translation directory: " + translDir.name)
+        } else {
+            Log.d("Migration incomplete, keeping root translation directory: " + translDir.name)
         }
     }
 
@@ -187,7 +188,10 @@ object DatabaseProvider {
             hadithDatabase?.close(); hadithDatabase = null
             userRepository = null
             quranRepository = null
-            quranTranslationStore = null
+            // quranTranslationStore stays open on purpose. It is one process-wide connection, and
+            // `QuranTranslationFactory.remember()` keeps a reference for as long as its screen
+            // lives: closing it here would crash that screen on return, and dropping it without
+            // closing (as before) leaked the old connection and opened a second one next time.
         }
     }
 }

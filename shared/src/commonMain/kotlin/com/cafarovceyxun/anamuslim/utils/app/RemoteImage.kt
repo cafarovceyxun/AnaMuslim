@@ -10,6 +10,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -38,9 +39,9 @@ object RemoteImageLoader {
         mutex.withLock { cache[url] }?.let { return it }
 
         val bitmap = withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val response: HttpResponse = NetworkClient.client.get(url)
-                if (!response.status.isSuccess()) return@runCatching null
+                if (!response.status.isSuccess()) return@runCatchingCancellable null
 
                 response.body<ByteArray>().takeIf { it.isNotEmpty() }?.decodeToImageBitmap()
             }.onFailure {

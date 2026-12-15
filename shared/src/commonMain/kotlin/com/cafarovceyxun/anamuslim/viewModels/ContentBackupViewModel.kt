@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.AppPreferences
 import com.cafarovceyxun.anamuslim.repository.supabase.ContentBackupRepository
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +48,7 @@ class ContentBackupViewModel : ViewModel() {
 
         viewModelScope.launch {
             _status.value = ContentBackupStatus.Running
-            runCatching { ContentBackupRepository.build() }
+            runCatchingCancellable { ContentBackupRepository.build() }
                 .onSuccess {
                     _status.value = ContentBackupStatus.Ready(it, ContentBackupRepository.fileName())
                 }

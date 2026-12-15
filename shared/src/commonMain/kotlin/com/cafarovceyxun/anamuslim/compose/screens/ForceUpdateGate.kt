@@ -48,37 +48,38 @@ import com.cafarovceyxun.anamuslim.resources.strLabelWhatsNew
 import com.cafarovceyxun.anamuslim.resources.strMsgAppUpdateRequired
 import com.cafarovceyxun.anamuslim.resources.strMsgSelfUpdateFailed
 import com.cafarovceyxun.anamuslim.resources.strTitleAppUpdateRequired
-import com.cafarovceyxun.anamuslim.utils.supabase.AppRelease
 import com.cafarovceyxun.anamuslim.utils.app.AppSelfUpdateProvider
 import com.cafarovceyxun.anamuslim.utils.app.AppUpdateChecker
 import com.cafarovceyxun.anamuslim.utils.app.AppUpdateStatus
+import com.cafarovceyxun.anamuslim.utils.app.ReleaseBuild
 import com.cafarovceyxun.anamuslim.utils.app.SelfUpdateState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Keeps a build below `min_version` from being used at all: while the row demands a newer build,
+ * Keeps a build below the channel's `min_supported_version_code` from being used at all: while the row demands a newer build,
  * this draws in place of [content] instead of over it, so there is no screen underneath to reach.
  *
  * Android does the same job in its own hosting Activity (`UpdateManager.check4CriticalUpdate`),
  * where a non-cancellable dialog goes up before the first frame. iOS has no Activity to hang that
  * on, and the shared `AppUpdateBanner` only drops its close button in the required case — a banner
  * sits on the homepage, so the user could simply move to another tab and carry on. That is why the
- * gate exists as its own composable: on iOS it is the *only* thing `min_version` acts through.
+ * gate exists as its own composable: on iOS it is the *only* thing the minimum acts through.
  *
- * A build whose row has not arrived yet is not blocked — [AppUpdateChecker] answers `NONE` from an
+ * A build whose data has not arrived yet is not blocked — [AppUpdateChecker] answers `NONE` from an
  * empty cache, and the fetch started here raises the gate a moment later if it is warranted. A
  * fresh install with no network therefore stays usable, which is the right way round: the block is
- * a deliberate, published decision, never the default when nothing is known.
+ * a deliberate, published decision, never the default when nothing is known. Nor does a minimum
+ * that no published build reaches block anyone ([com.cafarovceyxun.anamuslim.utils.app.decideUpdate]).
  */
 @Composable
 fun ForceUpdateGate(content: @Composable () -> Unit) {
-    val release by AppUpdateChecker.release.collectAsStateWithLifecycle()
+    val decision by AppUpdateChecker.decision.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { AppUpdateChecker.refresh() }
 
-    val update = release
-    if (update == null || AppUpdateChecker.statusOf(update) != AppUpdateStatus.REQUIRED) {
+    val update = decision.release
+    if (update == null || decision.status != AppUpdateStatus.REQUIRED) {
         content()
         return
     }
@@ -87,9 +88,11 @@ fun ForceUpdateGate(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ForceUpdateScreen(update: AppRelease) {
+private fun ForceUpdateScreen(update: ReleaseBuild) {
     val locale by appLocaleFlow.collectAsStateWithLifecycle()
     val notes = remember(update, locale) { update.releaseNotesFor(locale.fallbackLanguageCodes()) }
+    // The admin's own explanation for this minimum, if they wrote one; the standard text otherwise.
+    val policyMessage = remember(locale) { AppUpdateChecker.policy?.messageFor(locale.fallbackLanguageCodes()) }
     val accent = colorScheme.error
 
     Box(
@@ -136,13 +139,13 @@ private fun ForceUpdateScreen(update: AppRelease) {
             )
 
             Text(
-                text = stringResource(Res.string.strMsgAppUpdateRequired),
+                text = policyMessage ?: stringResource(Res.string.strMsgAppUpdateRequired),
                 style = typography.bodyMedium,
                 color = colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
 
-            update.latest_version_name?.takeIf { it.isNotBlank() }?.let { versionName ->
+            update.version_name.takeIf { it.isNotBlank() }?.let { versionName ->
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
@@ -188,7 +191,7 @@ private fun ForceUpdateScreen(update: AppRelease) {
             // No listing to send anyone to means no button: the text above still says what is wrong,
             // while a button that opens nothing would only look broken. A self-updating build needs
             // no listing: it downloads the APK itself.
-            val actionUrl = AppUpdateChecker.actionUrl(update)
+            val actionUrl = AppUpdateChecker.actionUrl()
             val selfUpdate = AppSelfUpdateProvider.isAvailable
             val selfUpdateState = rememberSelfUpdateState()
             if (selfUpdate || actionUrl != null) {
@@ -203,7 +206,7 @@ private fun ForceUpdateScreen(update: AppRelease) {
                 }
                 Button(
                     onClick = {
-                        if (selfUpdate) AppSelfUpdateProvider.updater.start(update.latest_version)
+                        if (selfUpdate) AppSelfUpdateProvider.updater.start(update)
                         else if (actionUrl != null) PlatformUtils.browseLink(actionUrl)
                     },
                     enabled = selfUpdateState.isIdleOrFailed,

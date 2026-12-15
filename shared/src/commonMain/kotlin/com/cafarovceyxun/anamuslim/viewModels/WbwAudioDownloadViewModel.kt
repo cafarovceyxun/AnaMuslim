@@ -12,6 +12,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioDownloadProgressBus
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioDownloadProvider
 import com.cafarovceyxun.anamuslim.utils.network.canProceedOnline
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +77,8 @@ class WbwAudioDownloadViewModel : ViewModel() {
                 }
 
                 source.startChapter(audioId, chapterNo)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "WbwAudioDownloadViewModel.downloadChapter")
                 _events.emit(
@@ -92,6 +95,8 @@ class WbwAudioDownloadViewModel : ViewModel() {
             try {
                 source.cancelChapter(chapterNo)
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "WbwAudioDownloadViewModel.cancelChapter")
             }
@@ -103,6 +108,8 @@ class WbwAudioDownloadViewModel : ViewModel() {
             try {
                 source.deleteChapter(chapterNo)
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "WbwAudioDownloadViewModel.deleteChapter")
             }
@@ -128,6 +135,8 @@ class WbwAudioDownloadViewModel : ViewModel() {
                 }
 
                 source.startBulk(audioId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "WbwAudioDownloadViewModel.startBulkDownload")
                 _events.emit(
@@ -144,6 +153,8 @@ class WbwAudioDownloadViewModel : ViewModel() {
             try {
                 source.cancelBulk(audioId)
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "WbwAudioDownloadViewModel.cancelBulkDownload")
             }

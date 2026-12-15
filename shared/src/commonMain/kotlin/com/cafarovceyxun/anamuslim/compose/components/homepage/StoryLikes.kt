@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.storyLike
 import com.cafarovceyxun.anamuslim.utils.AppLogger
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionLocalStore
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.postgrest
@@ -92,7 +93,7 @@ internal class StoryLikes private constructor(private val kind: StoryKind) {
 
         scope.launch {
             SuggestionLocalStore.setStoryLiked(kind.key, id, liked)
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.postgrest.rpc(
                     function = "like_story",
                     parameters = buildJsonObject {

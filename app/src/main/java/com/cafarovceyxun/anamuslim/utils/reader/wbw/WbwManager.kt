@@ -7,6 +7,7 @@ import com.cafarovceyxun.anamuslim.api.models.wbw.AvailableWbwInfoModel
 import com.cafarovceyxun.anamuslim.utils.Log
 import com.cafarovceyxun.anamuslim.utils.app.AppUtils
 import com.cafarovceyxun.anamuslim.utils.univ.FileUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -107,6 +108,8 @@ object WbwManager {
     ): AvailableWbwInfoModel? = withContext(Dispatchers.IO) {
         val manifest = try {
             GithubApi.getAvailableWbwInfo()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "WbwManager.loadNetwork")
             return@withContext null

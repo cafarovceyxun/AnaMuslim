@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.api.models.wbw.AvailableWbwInfoModel
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.app.AppUtils
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -61,6 +62,8 @@ object WbwManifest {
 
         try {
             JsonHelper.json.decodeFromString<AvailableWbwInfoModel>(AppFileSystem.readText(file))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "WbwManifest.loadLocal")
             null
@@ -70,6 +73,8 @@ object WbwManifest {
     private suspend fun loadNetwork(): AvailableWbwInfoModel? = withContext(Dispatchers.IO) {
         val manifest = try {
             GithubApi.getAvailableWbwInfo()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "WbwManifest.loadNetwork")
             return@withContext null

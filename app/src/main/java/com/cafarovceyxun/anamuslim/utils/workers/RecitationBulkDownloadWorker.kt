@@ -26,6 +26,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationDownloadProgressB
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationModelManager
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.getRecitationAudioFile
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -161,6 +162,8 @@ class RecitationBulkDownloadWorker(
                                     total,
                                 )
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             outputFile.delete()
                             Log.saveError(e, "RecitationBulkDownload: ${pending.chapterNo}")
@@ -203,6 +206,8 @@ class RecitationBulkDownloadWorker(
             notifyCompleted(displayTitle, onDisk, QuranMeta.chapterRange.last)
 
             return Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             return Result.failure()
         }

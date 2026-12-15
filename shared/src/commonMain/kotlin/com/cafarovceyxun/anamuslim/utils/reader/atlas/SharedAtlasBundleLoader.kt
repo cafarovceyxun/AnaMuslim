@@ -8,6 +8,7 @@ import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.reader.isPrebuiltAtlas
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -153,6 +154,8 @@ class SharedAtlasBundleLoader : AtlasBundleLoader {
             )
 
             lock.withLock { bundleCache.getOrPut(bundleKey) { bundle } }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "SharedAtlasBundleLoader.loadBundle($bundleKey)")
             null
@@ -167,6 +170,8 @@ class SharedAtlasBundleLoader : AtlasBundleLoader {
 
         val zipBytes = Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
         SharedAtlasImporter.importFromBytes(zipBytes, bundleKey, db)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AppLogger.saveError(e, "SharedAtlasBundleLoader.importPrebuilt($bundleKey)")
         null

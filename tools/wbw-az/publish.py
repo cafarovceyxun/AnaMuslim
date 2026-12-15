@@ -205,8 +205,11 @@ def upload():
         subprocess.run(SSH + [f'cat > /tmp/{name}'], stdin=open(src, 'rb'), check=True)
         # Paket əvvəl, manifest sonra: manifest yeni versiyanı elan edəndə paket artıq yerində olsun.
         cmd = (f'set -e; KEY=$(sudo grep -E "^SERVICE_ROLE_KEY=" /opt/supabase/.env | cut -d= -f2-); '
-               f'curl -s -o /dev/null -w "%{{http_code}}" -X POST '
-               f'-H "Authorization: Bearer $KEY" -H "apikey: $KEY" -H "x-upsert: true" '
+               # Açar curl-ə stdin-dən (-K -) verilir: `-H` arqumenti kimi olsa işlədiyi müddətdə
+               # serverdəki hər kəs onu `ps`-də görər. `printf` bash-ın daxili əmridir, prosesi yoxdur.
+               f'printf \'header = "Authorization: Bearer %s"\\nheader = "apikey: %s"\\n\' "$KEY" "$KEY" | '
+               f'curl -K - -s -o /dev/null -w "%{{http_code}}" -X POST '
+               f'-H "x-upsert: true" '
                f'-H "Cache-Control: max-age=300" -H "Content-Type: {ctype}" '
                f'--data-binary @/tmp/{name} https://anamuslim.cafarovceyxun.com/storage/v1/object/wbw/{name}; '
                f'rm -f /tmp/{name}')

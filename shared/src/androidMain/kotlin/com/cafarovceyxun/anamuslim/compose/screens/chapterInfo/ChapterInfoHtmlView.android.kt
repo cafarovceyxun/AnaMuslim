@@ -1,6 +1,8 @@
 package com.cafarovceyxun.anamuslim.compose.screens.chapterInfo
 
 import android.annotation.SuppressLint
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -66,6 +68,12 @@ actual fun ChapterInfoHtmlView(
                 webView.loadDataWithBaseURL(null, html, "text/html; charset=UTF-8", "utf-8", null)
             }
         },
+        // The WebView owns a renderer process and native memory; without destroy() every visit
+        // to the chapter info screen leaks one.
+        onRelease = { webView ->
+            webView.removeJavascriptInterface("ChapterInfoJSInterface")
+            webView.destroy()
+        },
         modifier = modifier,
     )
 }
@@ -74,10 +82,19 @@ actual fun ChapterInfoHtmlView(
 private val TAG_KEY = "chapter_info_html".hashCode()
 
 private class JsBridge {
+    /** Written from composition (main thread), read from the WebView's JavaBridge thread. */
+    @Volatile
     var onOpenReference: (Int, Int, Int) -> Unit = { _, _, _ -> }
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /**
+     * Called on the WebView's background `JavaBridge` thread, not the main one. The callback
+     * navigates and touches Compose state, so it is posted to the main thread first.
+     */
     @JavascriptInterface
     fun openReference(chapterNo: Int, fromVerse: Int, toVerse: Int) {
-        onOpenReference(chapterNo, fromVerse, toVerse)
+        val callback = onOpenReference
+        mainHandler.post { callback(chapterNo, fromVerse, toVerse) }
     }
 }

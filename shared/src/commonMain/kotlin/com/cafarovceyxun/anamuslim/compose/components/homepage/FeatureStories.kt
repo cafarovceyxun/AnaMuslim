@@ -86,6 +86,7 @@ import com.cafarovceyxun.anamuslim.utils.app.appPlatformId
 import com.cafarovceyxun.anamuslim.utils.app.rememberRemoteImage
 import com.cafarovceyxun.anamuslim.repository.supabase.StoryAnnouncementRepository
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.Suggestion
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionLocalStore
@@ -168,7 +169,7 @@ fun FeatureStoriesRow() {
         announcements = storyRepository.fetch().filter { it.hasStory && it.isActive(now) }
         val versionName = NetworkConfig.appVersionName()
 
-        features = runCatching {
+        features = runCatchingCancellable {
             repository.fetchApproved()
                 // Şəkilsiz/videosuz təklif də hekayəyə düşür — admin qeydi varsa. Qeyd elə
                 // «funksiya haradadır» izahıdır, ona görə mətn slaydı kimi göstərilir.

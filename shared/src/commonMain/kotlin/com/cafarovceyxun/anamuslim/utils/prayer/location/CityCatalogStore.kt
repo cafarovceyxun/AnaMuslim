@@ -15,6 +15,7 @@ import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -134,6 +135,8 @@ object CityCatalogStore {
                 if (upToDate || !usable || install(manifest)) {
                     DataStoreManager.write(KEY_CHECKED_ON, currentLocalDateIsoString())
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "prayer.cities.refresh")
             }

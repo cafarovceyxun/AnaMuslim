@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [ main ]
 
+# Build and test only read the repo; a narrow token limits what a compromised step could do.
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Build debug APK + JVM/metadata targets
+    name: Build debug APK + JVM/metadata targets + JVM tests
     runs-on: ubuntu-latest
 
     steps:
@@ -39,6 +43,24 @@ jobs:
           :shared:compileCommonMainKotlinMetadata
           --stacktrace
 
+      # Yuxarıdakı hədəflər test mənbələrini QURMUR — test dəsti 2026-07-27 → 08-09 arası
+      # kompilyasiya olunmadan qalmışdı və heç kim görməmişdi (docs/DEVELOPMENT.md).
+      - name: Unit tests (JVM)
+        run: ./gradlew :shared:testDebugUnitTest :app:testDebugUnitTest --stacktrace
+
+      - name: Upload JVM test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jvm-test-reports
+          path: |
+            shared/build/reports/tests/
+            app/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Lint (new findings only; old ones are in app/lint-baseline.xml)
+        run: ./gradlew :app:lintDebug --stacktrace
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
@@ -50,7 +72,7 @@ jobs:
           if-no-files-found: warn
 
   ios-target:
-    name: Compile shared for iOS simulator
+    name: Compile shared for iOS simulator + iOS tests
     # Kotlin/Native iOS hədəfi yalnız macOS-da qurula bilir — ubuntu-da bu addım mümkün deyil.
     # Repo public olduğu üçün macOS runner dəqiqələri pulsuzdur.
     runs-on: macos-latest
@@ -73,3 +95,15 @@ jobs:
 
       - name: Compile iosSimulatorArm64
         run: ./gradlew :shared:compileKotlinIosSimulatorArm64 --stacktrace
+
+      # Test yalnız JVM-də keçirsə, bu, iOS-da olmayan API deməkdir — ona görə iOS dəsti ayrıca.
+      - name: Unit tests (iOS simulator)
+        run: ./gradlew :shared:iosSimulatorArm64Test --stacktrace
+
+      - name: Upload iOS test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-reports
+          path: shared/build/reports/tests/
+          if-no-files-found: ignore

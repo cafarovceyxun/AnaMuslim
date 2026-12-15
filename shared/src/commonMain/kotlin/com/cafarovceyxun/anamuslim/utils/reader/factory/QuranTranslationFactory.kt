@@ -18,6 +18,7 @@ import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.utils.reader.TranslUtils
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 
 /**
  * This factory prepares contents of translations for the requesters.
@@ -267,6 +268,8 @@ class QuranTranslationFactory : AutoCloseable {
                     eq("verse_no", verseNo)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
         }

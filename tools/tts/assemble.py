@@ -97,8 +97,42 @@ def _split_shared_window(start_ms: int, end_ms: int, count: int):
     return bounds
 
 
+def _assemble_grouped(verses):
+    """v2: hər qrupun səsi bütöv yığılır (kəsilmir), ayə vaxtları Whisper pəncərələrindən gəlir.
+
+    Fasilə yalnız qruplar arasına qoyulur — qrup daxilindəki ayələr arası pauza modelin öz
+    təbii nəfəsidir, ona görə səs bir axın kimi qalır.
+    """
+    from grouped import chapter_windows
+
+    buf = io.BytesIO()
+    buf.write(_silence(C.LEAD_IN_MS))
+    timings = []
+
+    for gi, (wav_path, windows, group) in enumerate(chapter_windows(verses)):
+        if gi:
+            buf.write(_silence(C.VERSE_GAP_MS))
+        offset = _ms(buf.tell())
+        with wave.open(str(wav_path), "rb") as w:
+            if w.getframerate() != C.SAMPLE_RATE or w.getnchannels() != C.CHANNELS:
+                raise SystemExit(f"gözlənilməz format: {wav_path.name}")
+            buf.write(w.readframes(w.getnframes()))
+
+        for win, item in zip(windows, group):
+            s, e = offset + win["start_ms"], offset + win["end_ms"]
+            members = item["shared"] + [item["verse"]] + item.get("trailing", [])
+            for verse_no, (vs, ve) in zip(members, _split_shared_window(s, e, len(members))):
+                timings.append({"verse": verse_no, "start_ms": vs, "end_ms": ve})
+
+    pcm = buf.getvalue()
+    return pcm, sorted(timings, key=lambda t: t["verse"]), _ms(len(pcm))
+
+
 def assemble_chapter(verses):
     """[{verse, spoken}] → (pcm, [{verse,start_ms,end_ms}], duration_ms)."""
+    if C.QURAN_GROUPED:
+        return _assemble_grouped(verses)
+
     buf = io.BytesIO()
     buf.write(_silence(C.LEAD_IN_MS))
     timings = []
@@ -238,11 +272,18 @@ def main():
         chapters = {}
         for v in data["verses"]:
             chapters.setdefault(v["chapter"], []).append(v)
-        only = {
-            no for no, verses in chapters.items()
-            if (chunks := [c for v in verses for c in item_chunks(v["spoken"])])
-            and all(cache_path(c).exists() for c in chunks)
-        }
+        if C.QURAN_GROUPED:
+            from grouped import chapter_groups, group_text, split_path
+            only = {
+                no for no, verses in chapters.items()
+                if all(split_path(group_text(g)).exists() for g in chapter_groups(verses))
+            }
+        else:
+            only = {
+                no for no, verses in chapters.items()
+                if (chunks := [c for v in verses for c in item_chunks(v["spoken"])])
+                and all(cache_path(c).exists() for c in chunks)
+            }
         print(f"tam hazır surə: {len(only)} → {sorted(only)}")
 
     if args.kind in ("quran", "both"):

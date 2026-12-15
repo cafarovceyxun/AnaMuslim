@@ -5,6 +5,7 @@ import com.cafarovceyxun.anamuslim.db.entities.atlas.AtlasBundleEntity
 import com.cafarovceyxun.anamuslim.db.entities.atlas.AtlasWordShapeEntity
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -46,6 +47,8 @@ object SharedAtlasImporter {
         lock.withLock {
             try {
                 importLocked(zipPath, bundleKey, db)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "SharedAtlasImporter.importFromZip($bundleKey)")
                 null

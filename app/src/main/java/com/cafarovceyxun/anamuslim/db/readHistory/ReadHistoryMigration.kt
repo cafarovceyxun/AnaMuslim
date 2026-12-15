@@ -8,6 +8,7 @@ import com.cafarovceyxun.anamuslim.db.entities.user.ReadHistoryEntity
 import com.cafarovceyxun.anamuslim.utils.Log
 import com.cafarovceyxun.anamuslim.utils.reader.ReadType
 import java.io.File
+import kotlinx.coroutines.CancellationException
 
 object ReadHistoryMigration {
 
@@ -25,6 +26,8 @@ object ReadHistoryMigration {
                     dao.insert(entity)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "ReadHistoryMigration")
         }

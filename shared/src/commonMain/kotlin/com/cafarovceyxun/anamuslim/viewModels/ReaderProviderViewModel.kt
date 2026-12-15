@@ -8,6 +8,7 @@ import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationPlayerProvider
 import com.cafarovceyxun.anamuslim.utils.reader.FontResolver
 import com.cafarovceyxun.anamuslim.utils.reader.factory.QuranTranslationFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,6 +61,8 @@ open class ReaderProviderViewModel : ViewModel() {
             factory.updateTranslation(translSlug, chapterNo, verseNo, newText, newNote)
             try {
                 factory.updateSupabaseTranslation(translSlug, chapterNo, verseNo, newText, newNote)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "saveTranslationSupabase")
             }

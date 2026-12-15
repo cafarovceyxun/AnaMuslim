@@ -15,6 +15,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.HadithEdit
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -151,6 +152,8 @@ class EditsViewModel : ViewModel() {
             _quranError.value = null
             try {
                 loadQuranEdits()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d("EditsVM", "Quran fetch error: ${e.message}")
                 _quranError.value = "Quran error: ${e.message}"
@@ -166,6 +169,8 @@ class EditsViewModel : ViewModel() {
             _hadithError.value = null
             try {
                 loadHadithEdits()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.d("EditsVM", "Hadith fetch error details: ${e.stackTraceToString()}")
                 _hadithError.value = "Hadith error: ${e.message}"
@@ -240,6 +245,8 @@ class EditsViewModel : ViewModel() {
                     if (base != null) put(editId, base)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Fərq köməkçi funksiyadır — alınmasa siyahı yenə açılmalıdır.
             AppLogger.d("EditsVM", "Quran base text fetch failed: ${e.message}")
@@ -286,6 +293,8 @@ class EditsViewModel : ViewModel() {
                     put(editId, base)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.d("EditsVM", "Hadith base text fetch failed: ${e.message}")
             _hadithBaseTexts.value = emptyMap()
@@ -306,6 +315,8 @@ class EditsViewModel : ViewModel() {
         try {
             if (action() == 0) notifyBlocked(label)
             loadQuranEdits()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.d("EditsVM", "$label failed: ${e.message}")
             _quranError.value = "$label failed: ${e.message}"
@@ -323,6 +334,8 @@ class EditsViewModel : ViewModel() {
         try {
             if (action() == 0) notifyBlocked(label)
             loadHadithEdits()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.d("EditsVM", "$label failed: ${e.message}")
             _hadithError.value = "$label failed: ${e.message}"

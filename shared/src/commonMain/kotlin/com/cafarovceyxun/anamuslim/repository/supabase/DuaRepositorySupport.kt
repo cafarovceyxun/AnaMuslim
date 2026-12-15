@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.repository.supabase
 
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -78,7 +79,7 @@ private const val MAX_ROWS = 50_000
 internal suspend fun <K> writeSortOrder(
     changes: List<Pair<K, Int>>,
     update: suspend (key: K, sortNo: Int) -> Boolean,
-): Result<Unit> = runCatching {
+): Result<Unit> = runCatchingCancellable {
     var blocked = 0
 
     changes.chunked(ORDER_BATCH).forEach { batch ->

@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import androidx.room.InvalidationTracker
 import androidx.room.RoomDatabase
 import com.cafarovceyxun.anamuslim.concurrent.ReentrantLock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -74,6 +75,8 @@ class OffsetPagingSource<T : Any>(
                 prevKey = if (offset <= 0) null else maxOf(0, offset - limit),
                 nextKey = if (data.size < limit) null else offset + limit,
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             LoadResult.Error(t)
         }

@@ -38,7 +38,23 @@ Cənnət kitabında Əbu Bəkr/Ömər/Osman ortaq hədisləri bir alt-babda saxl
 `text_ar`-ın əvvəlindən çıxarıldı, `c7ce5` bab nömrələri ardıcıl oldu (3997 sətir).
 Hesabat və açıq qalanlar: `docs/hadith/HADITH_AUDIT_2026-11-13.md`.
 
-**Son dəyişiklik: 2026-11-15 (APK yeniləmə kanalı, Oracle + ehtiyat)** — `app_releases.platform` CHECK-i
+**Son dəyişiklik: 2026-12-15 (buraxılış tarixçəsi, Oracle + ehtiyat)** — `app_builds` + `app_update_policy`
+(Lisany modeli). Hər build öz sətridir: `draft` → `published` (APK-da `rollout_percent`) → `halted`; məcburi
+yeniləmə ayrıca siyasətdir (`min_supported_version_code`, dil → `message`, `store_url`). Tətbiq (2026.12.15+)
+yalnız bu ikisini oxuyur (`AppUpdateChecker` → `decideUpdate`); admin onları tətbiqin içindən yazır
+(Ayarlar → Admin → «Buraxılışlar»). APK sətrində fayl yolu (`anamuslim-<versionCode>.apk`, CHECK ilə sabit),
+ölçü, SHA-256 və imza sertifikatının SHA-256-sı var — panel bunları **APK faylının özündən** oxuyur.
+- **`app_releases` artıq əl ilə yazılmır:** `app_builds_sync_legacy` trigger-i hər dəyişiklikdən sonra onu yenidən
+  hesablayır (`app_releases_sync(platform)`), çünki 2026.12.07 və əvvəlki build-lər onu oxuyur: `latest` = 100%-ə
+  dərc olunmuş ən yeni build, `min` = siyasət **yalnız** həmin build həddə çatanda (yoxsa 0), `action_url` =
+  `store_url`. `app_releases_admin_all` siyasəti silindi — köhnə build-lərdəki redaktor ora yaza bilmir.
+- ⚠️ **2026.11.15 APK-sı `android` (Play) kanalını oxuyur** — APK kanalından əvvəlkidir. Onu yeniləməyə məcbur
+  etmək üçün Play-də yeni buraxılışı dərc et, sonra `android` siyasətinin minimumunu qaldır.
+- Admin yoxlaması `is_release_admin()`-dədir (e-poçt migrasiya zamanı köhnə siyasətdən oxundu, repoda yoxdur).
+- Ehtiyata köçürmə `session_replication_role = replica` ilə gedir — trigger-lər orada işləmir, `app_releases`
+  Oracle-dan hazır gəlir. `apk` bucket-indən `.sha256` sidecar və `text/plain` mime-i götürüldü (SHA sətirdədir).
+
+**Ondan əvvəl: 2026-11-15 (APK yeniləmə kanalı, Oracle + ehtiyat)** — `app_releases.platform` CHECK-i
 (`android`, `android_apk`, `ios`) oldu və boş `android_apk` sətri (0/0) yaradıldı. Bu sətri yalnız Play-dən kənar
 paylanan **`direct` build** oxuyur (`BuildConfig.UPDATE_PLATFORM`), ona görə APK-nı məcbur yeniləmək Play-i məcbur
 etmir. `android` **Play sətri olaraq qalır**: `direct`-dən əvvəlki bütün Android build-ləri (Play-dəkilər və əl ilə
@@ -234,6 +250,10 @@ yeganə qeydidir.
 
 | Miqrasiya | Nə etdi |
 |---|---|
+| `apk_bucket_sha256` (2026-12-15) | `apk` bucket-inin `allowed_mime_types`-ına `text/plain` əlavə olundu: hər APK-nın yanında `anamuslim-<versionCode>.apk.sha256` (64 hex) durur — `ApkStorage.upload` yazır, `SelfUpdater` endirmədən sonra yoxlayır, `deleteAllExcept` cütlükdə saxlayır/silir. Yalnız Oracle. **Eyni gün geri alındı** — SHA `app_builds.apk_sha256`-ya köçdü, sidecar silindi, mime yenə yalnız APK |
+| `db_backup_paging` (2026-12-15) | `db-backup` Edge Function: `offset`/`limit` sonlu rəqəm deyilsə default-a düşür (`pageNumber`); əvvəl `"abc"`/`null` SQL-ə NaN/null kimi gedirdi, `limit null` isə bütün cədvəl deməkdir. Repo nüsxəsi `supabase/functions/db-backup/index.ts` serverdəki ilə eynidir. Yalnız Oracle |
+| `inventory_bucket` (2026-12-14) | public `inventory` Storage bucket-i (siyasətsiz, 50 MB). Üçüncü tərəf yükləmələrinin güzgüsü: `alfaazplus/atlas/<skript>/6x.zip` + `alfaazplus/wbw_timings/wbw_a1.json.gz` (`AlfaazPlus/QuranAppInventory` GitHub reposundan, ≈5.5 MB) və `wbw_a1/v1/<NNN>.webm` (sözbəsöz surə səsləri, `dabatase/wbw_a1` release-indən, 114 fayl, ≈504 MB). Tətbiq əvvəl buradan oxuyur, alınmasa orijinala keçir (`InventoryMirror`). Tək söz klipləri (`audio.qurancdn.com`) güzgülənmir. Doldurmaq: `tools/inventory/mirror.py bucket|publish|verify`. Yalnız Oracle |
+| `chapter_info_bucket` (2026-12-14) | public `chapter-info` Storage bucket-i (siyasətsiz, `wbw`/`tts` kimi; 1 MB, yalnız `application/json`). İçində `api.alfaazplus.com`-un surə məlumatının güzgüsü: `v1/<en|ar>/<1..114>.json` (228 fayl, upstream cavabı ilə eyni forma, `language_code` doldurulub). Səbəb: upstream Azərbaycandan TLS anında kəsilir. Tətbiq əvvəl buradan oxuyur, alınmasa upstream-ə düşür (`ChapterInfoApi`). Doldurmaq/yeniləmək: `tools/chapter-info/mirror.py bucket|publish|verify` (upstream serverdən çəkilir). Yalnız Oracle |
 | `tts_bucket` (2026-11-13) | public `tts` Storage bucket-i (siyasətsiz — oxu public URL ilə hamıya, yazma yalnız service_role, `wbw` kimi), `insert into storage.buckets (id, name, public) values ('tts','tts',true)`. İçində hədisləri cihazda səsləndirən Piper modeli: `az-v1/` (11 fayl, ≈64 MB). Serverin `FILE_SIZE_LIMIT`-i 50 MB-dır, ona görə `model.onnx` 32 MiB-lıq hissələrlə (`az-v1.onnx.000/.001`) saxlanır, tətbiq birləşdirir (`OfflineVoiceModel`). Yükləmə: `tools/tts/voice/export_sherpa.py upload`. Yalnız Oracle — Frankfurt ehtiyatında yoxdur |
 | `suggestion_images_story_second_admin` (2026-11-11) | `story_announcement` iki adminə açıqdır (şərt `lunar_announcement_write_admin`-dən kopyalanıb), mediasının getdiyi `suggestion-images` bucket-i isə yalnız birinə — ikinci admin hekayə sətrini yaza bilir, şəkil/videonu yox. `suggestion_images_insert/update/delete_admin` siyasətlərinə ikinci qol əlavə olundu: `name like 'story-%'` **və** `story_announcement_write_admin` şərti. Təklif şəkilləri (`feature-…`) əvvəlki kimi yalnız birinci adminindir. Şərtlər `pg_get_expr` ilə mövcud siyasətlərdən yığılır (e-poçt miqrasiyada yoxdur). Oracle-da psql ilə, Frankfurt ehtiyatında `apply_migration` ilə. Sınaq (`begin; … rollback;`): ikinci admin `story-…` yükləyir və silir, `feature-…` 42501 alır; birinci admin hər ikisini; yad hesab heç birini. ⚠️ Prefiks `StoryMediaStorage`-ın `namePrefix = "story"`-sinə bağlıdır — onu dəyişsən siyasəti də dəyiş |
 | `prune_lunar_allow_storage_delete` (2026-11-11) | `prune_lunar_announcements()` self-host-da **hər çağırışda 403** verirdi: Storage-ın `protect_objects_delete` trigger-i SQL ilə `storage.objects` silməsini bloklayır (42501) və **statement səviyyəlidir** — silinəsi sətir olmasa da işə düşür, ona görə 12 aydan köhnə elan olmadığı halda da funksiya yıxılırdı (admin elan yayımlayanda 3 dəfədən 3-ü). İndi funksiya silmədən əvvəl `set_config('storage.allow_delete_query', 'true', true)` qoyur, sonra bağlayır. Admin siyahısı köhnə gövdədən oxunur (e-poçt miqrasiyada yoxdur). Oracle-da psql ilə, Frankfurt ehtiyatında `apply_migration` ilə. Sınaq: `begin; … rollback;` içində elan «köhnəldilib» admin kimi çağırıldı → 1 elan + 1 fayl sətri silindi, yad hesab `forbidden` aldı. ⚠️ SQL silməsi yalnız **metadata sətrini** götürür — fayl diskdə (`/opt/supabase/volumes/storage`) yetim qalır; ildə ~12 şəkil olduğu üçün qəbul edilib |
@@ -266,6 +286,7 @@ yeganə qeydidir.
 | `dua_count_and_asma_visibility` (2026-09-15) | `dua.repeat_count` (1..100000 CHECK) və `asma_name.is_visible` + `(is_visible, no)` indeksi |
 | `dua_and_asma_tables` (2026-09-15) | Dualar və Əsmaül Hüsnə: `dua_category`, `dua`, `asma_name`, `asma_evidence`; `set_dua_updated_at()` trigger funksiyası; `anon` yalnız SELECT |
 | `asma_name_seed` (2026-09-15) | 99 adın ərəbcəsi, transliterasiyası və azərbaycanca mənası (`on conflict do update` — təkrar işlədilə bilər) |
+| `app_builds_release_history` (2026-12-15, Oracle + ehtiyat) | `app_builds` (identity PK, `unique(platform, version_code)`, status/rollout/apk CHECK-ləri `case` ilə, `published_at` trigger-i, RLS: public yalnız `published`, admin hamısı, silmə yalnız `draft`) + `app_update_policy` (platforma PK, public read, admin update) + `is_release_admin()` + `app_releases_sync()` / `app_builds_sync_legacy` trigger-ləri; köhnə `app_releases`-dən seed (android 202611151, ios 74 published; siyasət min/store_url köçdü, `android_apk` 0-dan başladı); `app_releases_admin_all` silindi |
 | `app_releases_apk_channel` (2026-11-15, Oracle + ehtiyat) | `app_releases.platform` CHECK (`android`, `android_apk`, `ios`) + boş `android_apk` sətri — `direct` build-in ayrıca yeniləmə kanalı; `android` Play-dir |
 | `translation_review_2026_10_14` (2026-10-14, Oracle + ehtiyat) | tərcümə yoxlanışı: `quran_edits.reason`, oxu siyasəti `quran_edits_select_review` (giriş etmiş hər kəs `editor_email = 'translation-audit'` sətirlərini görür), kataloq CHECK-inə `text_review`, `translations` view-una sonda `text_review`/`note_review`, `az-review` kitabı (`is_public = false`). Ardınca 1068 gözləyən təklif yazıldı (`tools/quran-audit/`, md5 yoxlanıb) — **əsas cədvələ toxunulmayıb** |
 | `hadith_turkish_columns` (2026-12-07, Oracle + ehtiyat) | Muheyminin **türkcə AI tərcüməsi**: `hadith.text_tr/source_tr/note_tr` və dörd struktur cədvəlinə `name_tr`. Doldurulub (`tools/muheymin-tr/publish_tr.py` → `out/publish_tr.sql`, id/slug üzrə update): hədis 3998, cild 7, kitab 41, bab 1293, alt-bab 530. «Müminlerin Yolu» (`my1`) əslən türkcədir — orada `*_tr` boşdur, tətbiq `text_az`-ı göstərir. Tətbiq türkcə sütunları **yalnız türkcə interfeys + türkcə rejimdə** endirir (`HadithSyncEngine` hədis sütunlarını adbaad seçir, `select *` yox); Room `HadithDatabase` v5 (`MIGRATION_4_5`). Təsdiq trigger-i `*_tr` sütunlarına toxunmur — AZ düzəlişi türkcə mətni yeniləmir |
@@ -303,7 +324,9 @@ yeganə qeydidir.
 | `asma_name` | 99 | **Əsmaül Hüsnə** — sabit siyahı, yalnız admin yazır. 2026-11-13: yalnız Quranda keçən **72 ad** görünür (Allah 1, ər-Rahmən 2, ər-Rahim 3, sonra admin sırası); 27-si (Qabid, Xafid, Muizz… — Quranda bu formada yoxdur) gizlidir. `sort_no` 1..99 kimi yenidən nömrələndi (görünənlər əvvəl). 2026-11-14: **`no = 64` artıq əl-Vacid deyil, əl-Vitr-dir** (الْوِتْرُ, «Tək olan, təki sevən») — Vacid nə Quranda, nə Muheymin hədislərində keçmirdi, `no` CHECK-i (1..99) dəyişməsin deyə sətir yenidən işlədildi. Dəlili: hədis № 2815 (`hadith_id = 3208`, Muheymin 7). Eyni gün hədisdə keçən adlar da açıldı: əl-Muqaddim (71) və əl-Muəxxir (72) — № 2865 (`hadith_id = 3258`); **`no = 65` artıq əl-Macid deyil, əş-Şafi-dir** (الشَّافِي, «Şəfa verən») — № 2389 (`hadith_id = 2913`). Kitab bu duaları tərcümə etmir, `text_az` kitabın öz transliterasiyasıdır. İndi **76 ad** görünür (Vitr 73, Muqaddim 74, Muəxxir 75, Şafi 76). Yedəklər: `~/asma-backup/asma_2026-11-14_pre_vitr.sql`, `…_pre_hadith_names.sql`. 2026-11-15: əl-Muhsi (57) və əl-Bais (49) **silindi**, eyni nömrələrlə yeni sətir: **ər-Rəbb (57)** — 844 ayə (tərcüməçi «Rəbb/Rəb…» böyük hərflə yazır; insana «ağa» deyilən 15 ayə kənarda) və **əl-İlah (49)** — 62 ayə (Allaha aid; buzov, «həvasını ilah edən», Fironun «Musanın ilahı» və ritorik «Allahdan başqa hansı ilah» ayələri kənarda). Görünən **78 ad**; sıra: Allah 1, ər-Rahmən 2, **ər-Rəbb 3**, ər-Rahim 4 … əl-İlah 78. Qalan 21 gizli sətir **boşdur**: `name_ar = ''`, `meaning = ''`, `transliteration` = sıra nömrəsi (79–99) — dəlil tapılanda admin doldurur (redaktə dialoqu üç sahəni dolu tələb edir). Bunun üçün `asma_name_meaning_len` CHECK-i `char_length(meaning) <= 300`-ə yumşaldıldı (Oracle **və** Frankfurt ehtiyatı). ⚠️ Boş sətri doldurmadan «görünən» etmə — adi istifadəçi adsız sətir görər. Yedək: `…_2026-11-15_pre_rabb_ilah.sql` |
 | `salah_evidence` | 453 | **Namaz bələdçisi** — mövzuya (`topic`, `SalahTopic`) bağlı hədis/ayə çıxarışı; `kind`: `evidence` / `dhikr` / `women`. Oxu hamıya, yazma sahib + admin |
 | `hajj_evidence` | 108 | **Həcc və Ümrə bələdçisi** — mövzuya (`topic`) bağlı hədis/ayə çıxarışı; `kind = dhikr` zikr kimi göstərilir. Oxu hamıya, yazma sahib + admin |
-| `app_releases` | 3 | ana ekrandakı yeniləmə banneri; platforma başına bir sətir (`android` = Play + köhnə build-lər, `android_apk` = `direct` APK, `ios`), yazma admin, oxu hamıya |
+| `app_builds` | 3 | **buraxılış tarixçəsi** — hər build bir sətir (`draft`/`published`/`halted`, APK-da rollout %, fayl/SHA/imza); 2026.12.15+ tətbiq yeniləmə qərarını buradan verir |
+| `app_update_policy` | 3 | kanal başına məcburi yeniləmə: `min_supported_version_code`, `message` (dil → mətn), `store_url` |
+| `app_releases` | 3 | **köhnə build-lər üçün** (≤ 2026.12.07): trigger `app_builds` + siyasətdən doldurur, əl ilə yazılmır |
 | `dua` | 0 | **dualar** — bir başlığa bağlanmış hədis/ayə çıxarışı |
 | `dua_category` | 0 | dua başlıqları («Səhər duaları» …) |
 | `dua_subcategory` | 0 | alt başlıqlar; **məcburi deyil** — dua birbaşa başlığın altında da dura bilər |
@@ -334,6 +357,17 @@ RLS bütün 21 cədvəldə **aktivdir** və hamısının ən azı bir siyasəti 
 ```
 app_logs                id bigint NN · type text NN · stack_trace text NN · device_info text NN
                         app_version text NN · place text · created_at timestamptz NN = now()
+
+app_builds              id bigint NN (identity) · platform text NN ∈ (android, android_apk, ios) · version_code bigint NN > 0
+                        version_name text NN (1..32) · apk_path text (^anamuslim-[0-9]+\.apk$, = versionCode)
+                        apk_size bigint · apk_sha256 text (64 hex) · signer_sha256 text (64 hex) · min_sdk int NN = 24
+                        release_notes jsonb NN = '{}' · status text NN = 'draft' ∈ (draft, published, halted)
+                        rollout_percent int NN = 100 (0..100; mağaza kanalında 100) · published_at timestamptz
+                        created_at/updated_at timestamptz NN · created_by uuid → auth.users · unique(platform, version_code)
+                        apk_* sahələri android_apk-da məcburi, mağaza kanallarında null (case CHECK)
+
+app_update_policy       platform text NN (PK) · min_supported_version_code bigint NN = 0 · message jsonb NN = '{}'
+                        store_url text (^https://) · updated_at timestamptz NN
 
 app_releases            platform text NN (PK) ∈ (android, android_apk, ios) · latest_version bigint NN = 0
                         latest_version_name text · min_version bigint NN = 0 · action_url text
@@ -931,7 +965,10 @@ quran_translations_data SELECT anon,authenticated: true
                         INSERT/UPDATE authenticated: email = admin   (DELETE siyasəti yoxdur)
 daily_content           SELECT public: true · ALL authenticated: email = admin
 app_logs                SELECT/DELETE authenticated: email = admin   (INSERT yoxdur — 2026-10-07)
-app_releases            SELECT public: true · ALL authenticated: email = admin
+app_releases            SELECT public: true   (yazma yalnız trigger — 2026-12-15)
+app_builds              SELECT anon,authenticated: status = 'published' · SELECT/INSERT/UPDATE authenticated: is_release_admin()
+                        DELETE authenticated: is_release_admin() and status = 'draft'
+app_update_policy       SELECT anon,authenticated: true · UPDATE authenticated: is_release_admin()
 verse_reports           INSERT anon,authenticated: status='pending' and admin_note is null
                         SELECT/UPDATE/DELETE authenticated: email = admin   (2026-10-07-yə qədər SELECT/UPDATE hamıya idi)
 resource_updates        SELECT public: true

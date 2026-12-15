@@ -1,8 +1,7 @@
 package com.cafarovceyxun.anamuslim.utils.mediaplayer
 
-import com.cafarovceyxun.anamuslim.utils.AppLogger
+import com.cafarovceyxun.anamuslim.api.InventoryMirror
 import com.cafarovceyxun.anamuslim.utils.app.AppUtils
-import com.cafarovceyxun.anamuslim.utils.reader.recitation.RecitationUtils
 import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
 import okio.Path
@@ -21,9 +20,6 @@ object WbwAudioFiles {
     const val TIMING_URL =
         "ghraw://AlfaazPlus/QuranAppInventory/master/wbw_timings/wbw_a1.json.gz"
 
-    private const val AUDIO_URL_TEMPLATE =
-        "https://github.com/dabatase/wbw_a1/releases/download/v1/{chapNo:%03d}.webm"
-
     private const val ONE_OFF_AUDIO_URL_BASE = "https://audio.qurancdn.com/wbw/"
 
     private fun rootDir(): Path = AppFileSystem.makeAndGetAppResourceDir(
@@ -40,14 +36,12 @@ object WbwAudioFiles {
         AppFileSystem.delete(chapterAudioPath(chapterNo))
     }
 
-    fun prepareChapterAudioUrl(chapterNo: Int): String? = try {
-        RecitationUtils.URL_CHAPTER_PATTERN.replace(AUDIO_URL_TEMPLATE) { match ->
-            StringUtils.formatInvariant(match.groupValues[1], chapterNo)
-        }
-    } catch (e: Exception) {
-        AppLogger.saveError(e, "WbwAudioFiles.prepareChapterAudioUrl")
-        null
-    }
+    /**
+     * Our copy of the chapter file (see [InventoryMirror]); a download retries the original release
+     * when our server does not answer. Null for a chapter outside 1..114.
+     */
+    fun prepareChapterAudioUrl(chapterNo: Int): String? =
+        if (chapterNo in 1..114) InventoryMirror.wbwChapterAudioUrl(chapterNo) else null
 
     /**
      * Single-word clip URL, used when the chapter file is not downloaded. The CDN numbers words

@@ -232,9 +232,9 @@ private fun AdminHubContent(onNavigate: (String) -> Unit) {
 
         item {
             SettingsItem(
-                titleStr = "Buraxılış Bildirişi",
+                titleStr = "Buraxılışlar",
                 icon = Res.drawable.dr_icon_update_app,
-                subtitleStr = "Play Store / App Store yeniləmə elanı",
+                subtitleStr = "APK, Play, App Store — qaralama, dərc, rollout, məcburi yeniləmə",
                 flat = true,
             ) { onNavigate(SettingRoutes.APP_RELEASE_MANAGEMENT) }
         }

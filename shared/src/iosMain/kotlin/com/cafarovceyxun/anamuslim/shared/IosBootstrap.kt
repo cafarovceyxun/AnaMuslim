@@ -4,6 +4,7 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
+import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.supabase.RESOURCE_CHECK_INTERVAL_MS
 import com.cafarovceyxun.anamuslim.api.NetworkConfig
@@ -143,9 +144,21 @@ private val iosHadithSync by lazy { SharedHadithSync() }
 /** Startup-time background work that has no UI owner — Android's stand-in for this is WorkManager. */
 private val iosBackgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+/**
+ * `AppLogger.d`'s default `println` reaches the device console in App Store builds too, and debug
+ * lines carry things like titles, ids and e-mails. Release binaries drop them; errors still print.
+ * (Android gates the same way through `BuildConfig.DEBUG` in `QuranApp`.)
+ */
+@OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+private fun silenceDebugLogsInRelease() {
+    if (!kotlin.native.Platform.isDebugBinary) AppLogger.debugSink = { _, _ -> }
+}
+
 suspend fun initSharedForIos() = bootstrapMutex.withLock {
     if (initialized) return@withLock
     initialized = true
+
+    silenceDebugLogsInRelease()
 
     // DataStore is `lateinit`; nothing may read preferences until this runs.
     DataStoreManager.init { getDataStorePath() }

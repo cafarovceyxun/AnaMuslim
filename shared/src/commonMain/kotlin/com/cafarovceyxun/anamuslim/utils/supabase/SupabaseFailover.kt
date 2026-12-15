@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.utils.supabase
 
+import com.cafarovceyxun.anamuslim.api.JsonHelper
 import com.cafarovceyxun.anamuslim.api.NetworkClient
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import io.ktor.client.plugins.api.Send
@@ -26,6 +27,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
@@ -159,13 +164,24 @@ object SupabaseFailover {
         withTimeoutOrNull(SWITCH_WAIT) { job.await() }
     }
 
+    /**
+     * `backend_switch` cavabı (`[{"mode":"backup"}]`) ehtiyata keçidi bildirirmi. Mətn axtarışı
+     * deyil: boşluqlu və ya başqa sahə sırası ilə gələn JSON da düz oxunsun, pozuq cavab isə «yox».
+     */
+    internal fun isBackupMode(body: String): Boolean = try {
+        JsonHelper.json.parseToJsonElement(body).jsonArray.firstOrNull()
+            ?.jsonObject?.get("mode")?.jsonPrimitive?.contentOrNull == "backup"
+    } catch (e: Exception) {
+        false
+    }
+
     private suspend fun fetchSwitch() {
         try {
             val response = NetworkClient.client.get("$BACKUP_URL/rest/v1/backend_switch?select=mode") {
                 header("apikey", BACKUP_KEY)
             }
             if (response.status.isSuccess()) {
-                switchForced = response.bodyAsText().contains("\"mode\":\"backup\"")
+                switchForced = isBackupMode(response.bodyAsText())
             }
         } catch (e: CancellationException) {
             throw e

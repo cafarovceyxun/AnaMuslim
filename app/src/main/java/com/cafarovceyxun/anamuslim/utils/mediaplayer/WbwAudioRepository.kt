@@ -6,6 +6,7 @@ import android.util.JsonReader
 import androidx.core.net.toUri
 import androidx.room.withTransaction
 import com.cafarovceyxun.anamuslim.api.streamInventory
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import com.cafarovceyxun.anamuslim.db.DatabaseProvider
 import com.cafarovceyxun.anamuslim.db.entities.wbw.WbwAudioTimingEntity
@@ -17,6 +18,7 @@ import com.cafarovceyxun.anamuslim.utils.reader.recitation.RecitationUtils
 import com.cafarovceyxun.anamuslim.utils.receivers.NetworkStateReceiver
 import com.cafarovceyxun.anamuslim.utils.univ.FileUtils
 import com.cafarovceyxun.anamuslim.utils.univ.StringUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -180,12 +182,14 @@ object WbwAudioRepository {
     }
 
     private suspend fun downloadAndImportTimings(appContext: Context) {
-        val tmp = runCatching { downloadTimingToTemp(appContext) }
+        val tmp = runCatchingCancellable { downloadTimingToTemp(appContext) }
             .onFailure { Log.saveError(it, "WbwAudioRepository.downloadTimingToTemp") }
             .getOrNull() ?: return
 
         try {
             importTimingFromFile(appContext, tmp)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.saveError(e, "WbwAudioRepository.importTimingFromFile")
         } finally {

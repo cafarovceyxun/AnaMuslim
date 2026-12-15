@@ -113,8 +113,8 @@ object PrayerNotificationContent {
         //     mənfidir, ona görə eyni düstur onu da geri qaytarır.
         val prayerAtMillis = atMillis + offsetMinutes * 60_000L
         val prayerDateIso = PrayerUiFormat.localDate(prayerAtMillis)
-        // Türkcədə «Öğle (Zuhr)» — əsl ad fərqlənəndə mötərizədə qoşulur.
-        val name = PrayerUiFormat.withOriginal(
+        // Türkcədə «Zuhr (Öğle)» — el arasındakı ad fərqlənəndə mötərizədə qoşulur.
+        val name = PrayerUiFormat.withCommon(
             getString(PrayerUiFormat.notificationLabelOf(prayer, prayerDateIso)),
             prayer,
             prayerDateIso,

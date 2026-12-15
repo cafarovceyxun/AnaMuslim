@@ -79,6 +79,14 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   `LaunchedEffect`/`pointerInput` bloku açarı dəyişməyibsə köhnə obyekti izləməyə və ona yazmağa davam
   edir. Qiblə xəritəsində «yerimi təyin et»dən sonra tayllar yüklənmirdi. Belə state-i oxuyan hər
   effekt/jest blokuna **eyni açarları** ver (`QiblaMapCanvas`).
+- **Sistem seçicisinin nəticəsi formanın HAZIRKI dəyərini oxumasın (2026-12-15):** fayl seçici ayrıca
+  Activity-dir; qayıdanda ekran yenidən qurula bilər və `remember` ilə saxlanan forma serverdəki köhnə
+  sətrə qayıdır. Admin APK yükləməsi buna görə yeni APK-nı **köhnə versionCode adı ilə** yüklədi (köhnə
+  buraxılışın faylının üstünə), istifadəçi isə ekranda yazdığı nömrəni görürdü. Qayda: nəticədən asılı
+  olan dəyəri **düyməyə basılan anda** ViewModel-də yadda saxla, yazılıb saxlanmamış forma sahələrini
+  `rememberSaveable` et və nəticə mesajında faktiki adı göstər. Daha yaxşısı — dəyəri faylın özündən oxu:
+  «Buraxılışlar» paneli indi versionCode/paket/imzanı APK-dan alır (`ApkInspector`), formdan yox.
+
 - **Tam ekran səth `Dialog` olmalıdır, inline yox:** `ReaderProvider`-in altındakı vərəqlərdən açılan
   tam-ekran ekranları (məs. `QuranImageEditorScreen`) birbaşa emit etmə — `Dialog(properties =
   DialogProperties(usePlatformDefaultWidth = false))` içinə sal. Səbəb: provider həm tam ekranlı
@@ -276,6 +284,54 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   grace period-dadır. Supabase-ə görə bundan sonra **ikinci güzəşt yoxdur** — kvota yenə aşılsa məhdudiyyət
   dərhal düşür və orqanizasiyanın **bütün** layihələri (köhnə Tokio da, yeni Frankfurt da) hər API sorğusuna
   `402` qaytarır, yəni tətbiqin onlayn hissəsi ay bitənə qədər ölür. Kvota layihə yox, orqanizasiya üzrədir.
+- **`fallbackToDestructiveMigration(false)` fallback-i SÖNDÜRMÜR (2026-12-14):** Room 2.7+-da
+  parametrin adı `dropAllTables`-dır — `false` «cədvəlləri silmə» yox, «fallback açıqdır, sadəcə
+  sxemdə olmayan cədvəllərə toxunma» deməkdir. Android-də `user_db` və `quranapp_external` məhz belə
+  qurulmuşdu: bir miqrasiya unudulsa və ya köhnə APK üstə qurulsa, istifadəçinin əlfəcinləri və
+  tarixçəsi **səssizcə** silinərdi (iOS-da fallback yox idi — platformalar fərqli davranırdı).
+  Kompilyator, testlər və adi yeniləmə susur. Qayda: istifadəçi məlumatı saxlayan bazada fallback
+  **ümumiyyətlə çağırılmır** — itkin miqrasiya çökmə versin ki, sınaqda tutulsun. `(true)` yalnız
+  serverdən/asset-dən yenidən qurulan keş bazalarda (Quran, Hədis, SearchIndex).
+- **Miqrasiya SQL-i keçir, Room isə bazanı rədd edir (2026-12-14):** miqrasiyanı boş bağlantıda işlətmək
+  (`portedMigrationsExecuteOnNative`) yalnız SQL-in xətasız olduğunu göstərir. Room isə yenilənmiş faylı
+  açanda cədvəlləri entity-lərlə **sütun-sütun** tutuşdurur və uyğunsuzluqda ilk sorğuda
+  `IllegalStateException: Migration didn't properly handle` atır. `UserDatabase.MIGRATION_1_2` fork-dan
+  bəri `mushaf_id` yaradırdı, entity isə `mushaf_code`/`mushaf_variant` gözləyirdi — yəni v1-dən yüksələn
+  hər cihaz çökərdi, aylarla heç nə xəbər vermədi. Qaydalar: (1) miqrasiyanı `ALL_MIGRATIONS` /
+  `ExternalQuranDatabaseMigrations.ALL`-a əlavə et — hər iki platforma və testlər həmin siyahını işlədir;
+  (2) `VERSION` sabitini artır (`DatabaseMigrationChainTest` boşluğu tutur); (3) build `shared/schemas/`-a
+  yeni JSON yazır — onu commit et, növbəti miqrasiyanın testi ona söykənəcək; (4) `DatabaseUpgradeTest`
+  köhnə faylı Room-un öz yolu ilə açır — yeni versiyada orada da sətrin qorunduğunu yoxla.
+- **`catch (e: Exception)` coroutine ləğvini udur (2026-12-15):** `CancellationException` `Exception`-dır,
+  ona görə suspend kodda geniş `catch` (və ya nəticəsi atılan `runCatching`) ləğvi «xəta» kimi tutur: ekran
+  bağlandıqdan sonra iş davam edir, xəta mesajı/log yazılır, `finally`-dən sonrakı vəziyyət «uğursuz» qalır.
+  Kompilyator və testlər susur. Suspend yolda ya `runCatchingCancellable { … }` işlət
+  (`utils/extensions/CancellationSafe.kt`), ya da geniş catch-dan **əvvəl**
+  `catch (e: CancellationException) { throw e }` yaz (2026-12-15-də 179 yer belə düzəldildi). Ləğvdən əvvəl
+  vəziyyəti geri qaytarmaq lazımdırsa (`IDLE`, `future.cancel`) onu həmin catch-da et, sonra at.
+- **Supabase sessiyası açıq faylda saxlanmır (2026-12-15):** `SupabaseProvider` `SecureSessionManager` işlədir
+  (Android Keystore AES-GCM, iOS Keychain). supabase-kt-nin default-u adi SharedPreferences/NSUserDefaults-dur
+  və admin refresh token-i yedəkdə, kök/jailbreak cihazda oxunurdu. ⚠️ `SessionManager.loadSession()`
+  sessiya yoxdursa **istisna atır** (null deyil) — kitabxana onu `loadSessionOrNull()` ilə çağırır. Yeni
+  klient yaradanda (`backupClient` kimi) sessiya saxlamırsa `autoLoad/autoSave = false` qoy, saxlayırsa
+  eyni manager-i ver.
+- **Lint baseline-ı «hamısını gizlət» düyməsi deyil (2026-12-15):** `app/lint-baseline.xml` köhnə tapıntıları
+  saxlayır, `abortOnError = true` isə **yenisini** CI-də qırmızı edir. Yeni xəbərdarlığı susdurmaq üçün
+  `updateLintBaseline` işlətmə — düzəlt və ya yerində `tools:ignore` ilə səbəbini yaz. Android `res/values*`
+  yalnız manifest/vidcet/bildiriş sətirləri üçündür (~100); ekran sətirləri `composeResources`-dadır.
+
+- **Xaricdən gələn parametr fayl yoluna düşməsin (2026-12-14):** export olunmuş Activity-nin extra-sı
+  və deep link-in query-si istənilən tətbiqdən/linkdən gəlir. `ActivityChapInfo`-nun `language`-i
+  yoxlanmadan keş faylının adına düşürdü — `../../x` ilə tətbiqin öz qovluğunda fayl yazmaq/silmək
+  olurdu. Yolun bir hissəsinə çevrilən hər xarici dəyəri **ağ siyahı formasına** sal
+  (`ChapterInfoUtils.sanitizeLanguage`), uyğun gəlməyəndə default-a düş. Eyni səbəbdən FileProvider
+  yalnız paylaşılan alt qovluqları açır (`res/xml/provider_paths.xml`), bütün sandbox-u yox.
+- **Kənar HTML göstərən WebView (2026-12-14):** surə məlumatı `api.alfaazplus.com`-dan xam HTML-dir,
+  səhifədə isə JS və native körpü var. İki qat: şablonda CSP + **nonce** (yalnız öz skriptimiz işləyir,
+  `{{CONTENT}}` ən sonda qoyulur ki, nonce-u görməsin) və naviqasiya qoruyucusu (Android
+  `shouldOverrideUrlLoading = true`, iOS `NavigationGuard` — yalnız `about:`). iOS-da körpü
+  `WKUserScript`-dir: səhifəyə əvvəldən yapışdırılan `<script>` CSP-yə düşür və `<!DOCTYPE>`-dan əvvəl
+  durduğu üçün quirks rejimi açır.
 - **AppBar-lar:** geri ikonu həmişə `dr_icon_chevron_left`; mətn başlıqları sola; landscape-də bar
   48dp-ə daralır amma **həmişə görünür**. Yeni bar yazanda
   `compose/components/common/AppBarDefaults.kt` və `CollapsingAppBar.kt`-dən istifadə et, yeni magic

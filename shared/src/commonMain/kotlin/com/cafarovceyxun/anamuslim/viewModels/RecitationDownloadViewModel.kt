@@ -20,6 +20,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationModelProvider
 import com.cafarovceyxun.anamuslim.utils.network.canProceedOnline
 import com.cafarovceyxun.anamuslim.utils.network.isNetworkConnected
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
@@ -232,6 +233,8 @@ class RecitationDownloadViewModel : ViewModel() {
             }
 
             triggerRecompute()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLogger.saveError(e, "RecitationDownloadViewModel.loadReciters")
             _uiState.update {
@@ -409,6 +412,8 @@ class RecitationDownloadViewModel : ViewModel() {
                     title = model.getReciterName(),
                     subtitle = getString(Res.string.strTitleChapInfoChapterNo) + " $chapterNo",
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.downloadChapter")
 
@@ -427,6 +432,8 @@ class RecitationDownloadViewModel : ViewModel() {
             try {
                 downloads.cancelChapter(reciterId, chapterNo)
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.cancelChapterDownload")
             }
@@ -440,6 +447,8 @@ class RecitationDownloadViewModel : ViewModel() {
                 cacheMutex.withLock { downloadedCache.remove(reciterId) }
 
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.deleteChapter")
             }
@@ -459,6 +468,8 @@ class RecitationDownloadViewModel : ViewModel() {
                 cacheMutex.withLock { downloadedCache.remove(reciterId) }
 
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.deleteReciterDownloads")
             }
@@ -493,6 +504,8 @@ class RecitationDownloadViewModel : ViewModel() {
                     urlTemplate = model.urlTemplate,
                     displayTitle = model.getReciterName(),
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.startBatchDownload")
 
@@ -511,6 +524,8 @@ class RecitationDownloadViewModel : ViewModel() {
             try {
                 downloads.cancelBulk(reciterId, kind)
                 triggerRecompute()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(e, "RecitationDownloadViewModel.cancelBatchDownload")
             }

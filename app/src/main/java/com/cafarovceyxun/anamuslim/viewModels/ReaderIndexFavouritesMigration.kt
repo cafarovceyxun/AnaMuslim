@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.DataStoreManager
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.sharedPrefs.SPFavouriteChapters
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +33,8 @@ object ReaderIndexFavouritesMigration {
                     KEY,
                     Json.encodeToString(old)
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.saveError(
                     e,

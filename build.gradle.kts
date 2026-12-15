@@ -8,8 +8,6 @@ plugins {
 }
 
 buildscript {
-    extra["kotlin_version"] = "2.2.21"
-
     repositories {
         google()
         mavenCentral()

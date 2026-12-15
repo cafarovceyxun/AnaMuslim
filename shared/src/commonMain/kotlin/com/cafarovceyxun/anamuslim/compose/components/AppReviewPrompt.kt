@@ -24,6 +24,7 @@ import com.cafarovceyxun.anamuslim.resources.strMsgRatePrompt
 import com.cafarovceyxun.anamuslim.resources.strTitleRatePrompt
 import com.cafarovceyxun.anamuslim.utils.app.AppStoreReviewProvider
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -60,14 +61,14 @@ fun AppReviewPromptHost() {
         // Wrapped because this runs in the composition root's effect scope: a throw here (a store
         // that is somehow not ready yet) would take down the whole app for a feature nobody asked
         // for. A rating prompt is never worth a crash — silence is the correct failure.
-        val state = runCatching { ReviewPromptPreferences.registerLaunch() }.getOrNull()
+        val state = runCatchingCancellable { ReviewPromptPreferences.registerLaunch() }.getOrNull()
             ?: return@LaunchedEffect
 
         if (!ReviewPromptPolicy.isDue(state, currentEpochMillis())) return@LaunchedEffect
 
         delay(SETTLE_DELAY_MS)
 
-        runCatching { ReviewPromptPreferences.recordShown() }
+        runCatchingCancellable { ReviewPromptPreferences.recordShown() }
         isOpen = true
     }
 
@@ -77,7 +78,7 @@ fun AppReviewPromptHost() {
     // dialog closes first and the writes are single-step; the store hand-off is called directly.)
     val close: (ReviewPromptOutcome) -> Unit = { outcome ->
         isOpen = false
-        scope.launch { runCatching { ReviewPromptPreferences.recordOutcome(outcome) } }
+        scope.launch { runCatchingCancellable { ReviewPromptPreferences.recordOutcome(outcome) } }
     }
 
     AlertDialog(

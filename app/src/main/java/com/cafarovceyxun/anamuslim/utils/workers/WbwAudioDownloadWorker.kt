@@ -22,6 +22,7 @@ import com.cafarovceyxun.anamuslim.utils.mediaplayer.RecitationAudioFileDownload
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioDownloadProgressBus
 import com.cafarovceyxun.anamuslim.utils.mediaplayer.WbwAudioRepository
 import java.io.File
+import kotlinx.coroutines.CancellationException
 
 class WbwAudioDownloadWorker(
     private val context: Context,
@@ -129,6 +130,8 @@ class WbwAudioDownloadWorker(
             }
 
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             outputFile.delete()
             Log.saveError(e, "WbwAudioSingleDownload: $chapterNo")

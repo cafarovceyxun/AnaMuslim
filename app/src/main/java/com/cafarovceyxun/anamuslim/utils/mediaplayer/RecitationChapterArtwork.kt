@@ -29,13 +29,23 @@ import kotlin.math.roundToInt
 object RecitationChapterArtwork {
     const val ARTWORK_VERSION = 2
 
+    /**
+     * In its own cache sub-folder: the FileProvider shares only `cache/artwork/` and
+     * `cache/shared_images/` (res/xml/provider_paths.xml), never the whole sandbox.
+     */
+    private fun artworkFile(appContext: Context, chapterNo: Int): File {
+        val dir = File(appContext.cacheDir, ARTWORK_DIR).apply { mkdirs() }
+        return File(dir, "artwork_surah_v${ARTWORK_VERSION}_$chapterNo.png")
+    }
+
+    private const val ARTWORK_DIR = "artwork"
+
     suspend fun getChapterArtworkUri(context: Context, chapterNo: Int): Uri {
         val appContext = context.applicationContext
 
         return withContext(Dispatchers.IO) {
             try {
-                val file =
-                    File(appContext.cacheDir, "artwork_surah_v${ARTWORK_VERSION}_$chapterNo.png")
+                val file = artworkFile(appContext, chapterNo)
 
                 val uri = FileProvider.getUriForFile(
                     appContext,
@@ -135,7 +145,7 @@ object RecitationChapterArtwork {
         getChapterArtworkUri(app, chapterNo)
 
         return withContext(Dispatchers.IO) {
-            val file = File(app.cacheDir, "artwork_surah_v${ARTWORK_VERSION}_$chapterNo.png")
+            val file = artworkFile(app, chapterNo)
 
             val raw = try {
                 if (file.exists() && file.length() > 0L) {

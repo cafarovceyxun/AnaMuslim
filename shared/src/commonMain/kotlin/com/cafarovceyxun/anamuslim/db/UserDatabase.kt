@@ -38,8 +38,8 @@ import com.cafarovceyxun.anamuslim.db.entities.user.ReadHistoryEntity
         DuaReadProgressEntity::class,
         DuaReadHistoryEntity::class
     ],
-    version = 10,
-    exportSchema = false,
+    version = UserDatabase.VERSION,
+    exportSchema = true,
 )
 @ConstructedBy(UserDatabaseConstructor::class)
 abstract class UserDatabase : RoomDatabase() {
@@ -54,6 +54,18 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun duaReadHistoryDao(): DuaReadHistoryDao
 
     companion object {
+        /**
+         * Bump together with a new `MIGRATION_<n>_<n+1>` appended to [ALL_MIGRATIONS]. The schema
+         * of every version is written to `shared/schemas/` on build — commit it with the change.
+         */
+        const val VERSION = 10
+
+        /**
+         * Creates `read_history` as v2 shipped it (`mushaf_code` + `mushaf_variant`, see the
+         * exported v2 schema). Until 2026-12-14 this wrote a `mushaf_id` column inherited from the
+         * upstream fork, which the entity never had: Room's schema check rejected the result, so a
+         * v1 install crashed at its first query after updating. `DatabaseUpgradeTest` found it.
+         */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
@@ -66,7 +78,8 @@ abstract class UserDatabase : RoomDatabase() {
                         `chapter_no` INTEGER NOT NULL DEFAULT 0,
                         `from_verse_no` INTEGER NOT NULL DEFAULT 0,
                         `to_verse_no` INTEGER NOT NULL DEFAULT 0,
-                        `mushaf_id` INTEGER NOT NULL DEFAULT 0,
+                        `mushaf_code` TEXT,
+                        `mushaf_variant` TEXT,
                         `page_no` INTEGER,
                         `datetime` INTEGER NOT NULL DEFAULT 0
                     )
@@ -254,6 +267,25 @@ abstract class UserDatabase : RoomDatabase() {
                 )
             }
         }
+
+        /**
+         * The one list both platforms open the database with (Android `DatabaseProvider`, iOS
+         * `IosDatabaseProvider`) and the migration tests run. There is deliberately no destructive
+         * fallback: this database is the user's own bookmarks and history, so a gap in this chain
+         * must crash in testing, not wipe them (`DatabaseMigrationChainTest` checks the chain).
+         * Declared last: companion properties initialise in order.
+         */
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(
+            MIGRATION_1_2,
+            MIGRATION_2_3,
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8,
+            MIGRATION_8_9,
+            MIGRATION_9_10,
+        )
     }
 }
 

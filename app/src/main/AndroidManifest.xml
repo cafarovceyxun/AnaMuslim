@@ -303,7 +303,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <!-- autoVerify yoxdur — səbəb MainActivity-dəki quran.com filtrində izah olunub. -->
-            <intent-filter android:label="Surə haqqında (Ənə Muslim)">
+            <intent-filter android:label="@string/strIntentLabelChapterInfo">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
@@ -371,7 +371,8 @@
 
         <receiver
             android:name="com.cafarovceyxun.anamuslim.utils.receivers.CrashReceiver"
-            android:enabled="true" />
+            android:enabled="true"
+            android:exported="false" />
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

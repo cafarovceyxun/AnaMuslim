@@ -437,12 +437,17 @@ class QuranApp : Application() {
         // Store rating DI seam: the shared rate prompt and the overflow menu's "Rate App" row hand
         // off here. Registering it is also what makes them appear at all — both check
         // `AppStoreReviewProvider.isAvailable` first.
+        // Admin → Buraxılışlar reads a picked APK's package, version and signer with it (Android only).
+        com.cafarovceyxun.anamuslim.utils.app.ApkInspectorProvider.setProvider(
+            com.cafarovceyxun.anamuslim.utils.app.AndroidApkInspector(applicationContext)
+        )
         com.cafarovceyxun.anamuslim.utils.app.AppStoreReviewProvider.setProvider {
             com.cafarovceyxun.anamuslim.utils.app.AndroidAppStoreReview(applicationContext)
         }
-        // Update channel: which `app_releases` row this build reads. Set before anything checks for
-        // updates (`MainActivity` does, right after this) — the `direct` APK has its own row.
+        // Update channel: which `app_builds` channel this build reads. Set before anything checks for
+        // updates (`MainActivity` does, right after this) — the `direct` APK has its own channel.
         com.cafarovceyxun.anamuslim.utils.app.AppUpdateChecker.updatePlatformId = BuildConfig.UPDATE_PLATFORM
+        com.cafarovceyxun.anamuslim.utils.app.AppUpdateChecker.deviceSdkInt = android.os.Build.VERSION.SDK_INT
         // In-app APK update seam: only the `direct` build (APKs installed outside Play) registers it.
         // Registering it is what turns the update buttons from "open the store" into "download and
         // install" — they check `AppSelfUpdateProvider.isAvailable` first.

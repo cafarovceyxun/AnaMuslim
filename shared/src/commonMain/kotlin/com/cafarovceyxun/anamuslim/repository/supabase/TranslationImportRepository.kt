@@ -6,6 +6,7 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Count
 import io.github.jan.supabase.postgrest.query.filter.FilterOperator
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,8 +42,8 @@ object TranslationImportRepository {
         chapterNo: Int,
         rows: List<ImportRow>,
     ): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
-            if (rows.isEmpty()) return@runCatching 0
+        runCatchingCancellable {
+            if (rows.isEmpty()) return@runCatchingCancellable 0
             SupabaseProvider.client.postgrest.rpc(
                 function = "import_translation_text",
                 parameters = buildJsonObject {
@@ -67,7 +68,7 @@ object TranslationImportRepository {
         chapterNo: Int,
         notes: Map<Int, String>,
     ): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatchingCancellable {
             notes.entries.chunked(NOTE_BATCH).sumOf { batch ->
                 coroutineScope {
                     batch.map { (verseNo, note) ->
@@ -93,7 +94,7 @@ object TranslationImportRepository {
     /** Surədə bu kitab üçün neçə ayənin mətni doludur — idxal ekranındakı tərəqqi göstəricisi. */
     suspend fun filledVerseCount(book: TranslationCatalogBook, chapterNo: Int): Int =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE)
                     .select(Columns.list("verse_no")) {
                         head = true
@@ -116,7 +117,7 @@ object TranslationImportRepository {
      */
     suspend fun chapterTexts(book: TranslationCatalogBook, chapterNo: Int): Map<Int, ChapterVerseText> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 SupabaseProvider.client.from(TABLE)
                     .select(Columns.list("verse_no", "text:${book.source_column}", "note:${book.noteColumn}")) {
                         filter {

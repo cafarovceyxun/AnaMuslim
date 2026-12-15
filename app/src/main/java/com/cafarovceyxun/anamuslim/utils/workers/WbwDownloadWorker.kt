@@ -20,6 +20,7 @@ import com.cafarovceyxun.anamuslim.utils.app.NotificationUtils.createForegroundI
 import com.cafarovceyxun.anamuslim.utils.reader.wbw.WbwManager
 import com.cafarovceyxun.anamuslim.utils.reader.wbw.WbwPackInstaller
 import com.cafarovceyxun.anamuslim.utils.univ.Keys
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
 class WbwDownloadWorker(
@@ -44,6 +45,8 @@ class WbwDownloadWorker(
         return try {
             downloadAndStore(info)
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(workDataOf("error" to (e.message ?: "WBW download failed")))
         }

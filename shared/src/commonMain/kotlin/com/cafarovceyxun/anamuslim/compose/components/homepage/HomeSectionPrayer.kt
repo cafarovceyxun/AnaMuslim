@@ -159,10 +159,11 @@ fun HomeSectionPrayer() {
                             style = typography.labelSmall,
                             color = colorScheme.onSurfaceVariant.alpha(0.9f),
                         )
-                        // Əsl ad (türkcədə «Öğle» → «Zuhr»), mötərizə ilə yox: altı sütun sıxılmasın.
-                        PrayerUiFormat.original(prayer, today.dateIso)?.let { original ->
+                        // El arasındakı ad (türkcədə «Zuhr» altında «Öğle»), mötərizə ilə yox:
+                        // altı sütun sıxılmasın.
+                        PrayerUiFormat.commonName(prayer, today.dateIso)?.let { common ->
                             Text(
-                                text = original,
+                                text = common,
                                 style = typography.labelSmall,
                                 color = colorScheme.onSurfaceVariant.alpha(0.6f),
                                 maxLines = 1,
