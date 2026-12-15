@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.repository.supabase.SuggestionRepository
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeListStyle
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_feature
 import com.cafarovceyxun.anamuslim.resources.ic_arrow_up
@@ -43,6 +44,22 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_LIMIT = 3
 
+/** «Təkliflər» — tək keçid sətri, yoxsa ən çox səs toplayanların önizləməsi ([HomeListStyle]). */
+@Composable
+fun HomeSectionSuggestions(style: HomeListStyle, joinsAbove: Boolean, joinsBelow: Boolean) {
+    when (style) {
+        HomeListStyle.LINK -> HomeLinkCard(
+            icon = Res.drawable.dr_icon_feature,
+            title = stringResource(Res.string.suggestionsTitle),
+            onClick = LocalHomeActions.current.onOpenSuggestions,
+            joinsAbove = joinsAbove,
+            joinsBelow = joinsBelow,
+        )
+
+        HomeListStyle.PREVIEW -> SuggestionsPreview()
+    }
+}
+
 /**
  * Ana səhifədəki «Təkliflər» zolağı — ən çox səs toplayan üç təklif. Bütün sətirlər (və boş
  * haldakı dəvət) təkliflər ekranını açır; səsvermə orada olur, burada yalnız görüntüdür.
@@ -50,7 +67,7 @@ private const val PREVIEW_LIMIT = 3
  * Şəbəkə çatmasa bölmə sadəcə görünmür: ana səhifə onsuz da tam işləkdir.
  */
 @Composable
-fun HomeSectionSuggestions() {
+private fun SuggestionsPreview() {
     val actions = LocalHomeActions.current
     val repository = remember { SuggestionRepository() }
 

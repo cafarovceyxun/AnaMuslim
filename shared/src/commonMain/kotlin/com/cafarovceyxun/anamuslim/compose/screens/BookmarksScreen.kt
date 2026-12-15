@@ -218,7 +218,7 @@ fun BookmarksScreen(
 
     // Əlfəcindən dua **elə burada** açılır: Dua ekranının `AppDestination`-da route-u yoxdur, ona
     // görə naviqasiya əvəzinə ekranın özü tam-ekran səthdə göstərilir (ana ekrandakı ilə eyni yol,
-    // bax `HomeSectionDua`).
+    // bax `HomeSectionGuides`).
     openedDuaId?.let { duaId ->
         FullScreenSurface(onDismiss = { openedDuaId = null }) {
             DuaScreen(onBack = { openedDuaId = null }, initialDuaId = duaId)

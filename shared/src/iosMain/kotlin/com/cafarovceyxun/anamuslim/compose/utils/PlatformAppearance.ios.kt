@@ -8,3 +8,7 @@ actual fun SystemAppearance(isDark: Boolean) {
     // `.preferredColorScheme`, which pins that trait and would feed back into "system" theme mode
     // (see IosSystemChrome). The default style already follows the app's appearance, so this is fine.
 }
+
+// Eyni səbəbdən burada da yazı rəngi dəyişmir: tonlar fərqlidirsə çağıran özü fon çəkməlidir.
+@Composable
+actual fun SystemBarsOverride(isDark: Boolean, appIsDark: Boolean): Boolean = isDark == appIsDark

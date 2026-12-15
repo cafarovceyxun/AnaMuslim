@@ -112,9 +112,9 @@ fun DailyContentStoryCircle(itemCount: Int, unseen: Boolean, onClick: () -> Unit
         Box(
             modifier = Modifier
                 .size(66.dp)
-                .border(width = 2.5.dp, brush = ringBrush, shape = CircleShape)
+                .border(width = 2.5.dp, brush = ringBrush, shape = LocalStoryShape.current)
                 .padding(4.dp)
-                .clip(CircleShape)
+                .clip(LocalStoryShape.current)
                 .background(colorScheme.primaryContainer)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,

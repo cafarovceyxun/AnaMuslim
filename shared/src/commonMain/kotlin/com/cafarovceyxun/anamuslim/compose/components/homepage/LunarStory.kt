@@ -102,9 +102,9 @@ fun LunarStoryCircle(latest: LunarAnnouncement, itemCount: Int, unseen: Boolean,
         Box(
             modifier = Modifier
                 .size(66.dp)
-                .border(width = if (unseen) 2.5.dp else 1.dp, brush = ringBrush, shape = CircleShape)
+                .border(width = if (unseen) 2.5.dp else 1.dp, brush = ringBrush, shape = LocalStoryShape.current)
                 .padding(if (unseen) 4.dp else 3.dp)
-                .clip(CircleShape)
+                .clip(LocalStoryShape.current)
                 .background(colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -113,7 +113,7 @@ fun LunarStoryCircle(latest: LunarAnnouncement, itemCount: Int, unseen: Boolean,
                 Image(
                     bitmap = image,
                     contentDescription = label,
-                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                    modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
             } else {

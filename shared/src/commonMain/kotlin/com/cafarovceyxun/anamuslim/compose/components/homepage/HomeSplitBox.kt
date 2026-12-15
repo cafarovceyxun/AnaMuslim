@@ -43,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
  * yarısı boş sıra qalmır. İkisi də boşdursa sıra ümumiyyətlə emit olunmur.
  *
  * ⚠️ `IntrinsicSize.Min` şərtdir: onsuz hər qutu öz məzmununa görə ölçülür və qısa siyahısı olan
- * tərəf alçaq qalır. `HomeSectionDua`-dakı ilə eyni səbəb.
+ * tərəf alçaq qalır. `HomeSectionGuides`-dakı ilə eyni səbəb.
  */
 @Composable
 fun HomeSplitRow(

@@ -1,6 +1,7 @@
 package com.cafarovceyxun.anamuslim.compose.utils.preferences
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
@@ -33,10 +34,19 @@ enum class HomeSection(val key: String) {
      * [HomePreferences.migrateDuaAfterPrayer] ilə bir dəfə düzəlir.
      */
     DUA("dua"),
+
+    /**
+     * Günün ayəsi/hədisi səhifənin özündə. Defolt **gizlidir**: eyni məzmun onsuz da hekayə
+     * zolağının birinci dairəsindədir, burada isə onu görünüşü üçün istəyənlər açır.
+     */
+    VERSE("verse"),
     READ_HISTORY("read_history"),
     HADITH_READ_HISTORY("hadith_read_history"),
     BOOKMARKS("bookmarks"),
     SUGGESTIONS("suggestions");
+
+    /** Saxlanılan düzəndə olmayan bölmə hansı vəziyyətdə əlavə olunur. */
+    val defaultVisible: Boolean get() = this != VERSE
 
     companion object {
         fun fromKey(key: String): HomeSection? = entries.firstOrNull { it.key == key }
@@ -54,10 +64,13 @@ object HomePreferences {
      * Düzən **bir sətirdə** saxlanılır: vergüllə ayrılmış açarlar, gizlədilənin qarşısında `!`.
      *
      * Hər bölmə üçün ayrıca açar saxlamırıq, çünki sıra onsuz da ayrıca yazılmalı olardı və iki
-     * mənbə bir-birindən sürüşür. Sətirdə olmayan bölmə **sona, görünən** halda əlavə olunur —
-     * yəni tətbiqə yeni bölmə gələndə köhnə düzən qorunur və yenilik gözdən qaçmır.
+     * mənbə bir-birindən sürüşür. Sətirdə olmayan bölmə **sona** əlavə olunur, görünməsi isə
+     * [HomeSection.defaultVisible]-dandır — tətbiqə yeni bölmə gələndə köhnə düzən qorunur.
      */
     private val KEY_LAYOUT = stringPreferencesKey("home.layout")
+
+    /** Rənglər və hər bölmənin görünüşü — bax [HomeAppearance.serialize]. */
+    private val KEY_APPEARANCE = stringPreferencesKey("home.appearance")
 
     /**
      * Hekayə zolağı bir dəfə başa qaldırılıbmı — bax [migrateStoriesToTop].
@@ -84,9 +97,33 @@ object HomePreferences {
         DataStoreManager.write(KEY_LAYOUT, serialize(states))
     }
 
-    /** Ayarlardakı «bərpa et» — saxlanılan sətri silmək default düzənə qaytarır. */
-    suspend fun resetLayout() {
-        DataStoreManager.remove(KEY_LAYOUT)
+    @Composable
+    fun observeAppearance(): HomeAppearance {
+        val raw = DataStoreManager.observe(KEY_APPEARANCE, "")
+        return remember(raw) { HomeAppearance.parse(raw) }
+    }
+
+    suspend fun setAppearance(appearance: HomeAppearance) {
+        DataStoreManager.write(KEY_APPEARANCE, appearance.serialize())
+    }
+
+    /** Hazır görünüşü bütövlükdə tətbiq edir: rənglər, bölmələrin görünüşü və sırası bir yazıda. */
+    suspend fun applyPreset(preset: HomePreset) {
+        val layout = serialize(preset.layoutFrom(getLayout()))
+        val size = HomeAppearance.parse(DataStoreManager.readFirst(KEY_APPEARANCE, "")).prayerSize
+
+        DataStoreManager.edit {
+            this[KEY_LAYOUT] = layout
+            this[KEY_APPEARANCE] = preset.appearance.copy(prayerSize = size).serialize()
+        }
+    }
+
+    /** Ayarlardakı «bərpa et» — saxlanılan sətirləri silmək standart görünüşə qaytarır. */
+    suspend fun reset() {
+        DataStoreManager.edit {
+            remove(KEY_LAYOUT)
+            remove(KEY_APPEARANCE)
+        }
     }
 
     /**
@@ -153,8 +190,7 @@ object HomePreferences {
         states.joinToString(",") { (if (it.visible) "" else "!") + it.section.key }
 
     /**
-     * Saxlanılan sətri oxuyur; tanınmayan açarları atır, çatışmayanları sona görünən halda əlavə
-     * edir. Boş sətir (heç vaxt düzənlənməyib) default sıranı verir.
+     * Saxlanılan sətri oxuyur; tanınmayan açarları atır, çatışmayanları sona əlavə edir. Boş sətir (heç vaxt düzənlənməyib) default sıranı verir.
      */
     internal fun parse(raw: String): List<HomeSectionState> {
         val stored = raw.split(",")
@@ -169,7 +205,7 @@ object HomePreferences {
 
         val missing = DEFAULT_ORDER
             .filter { section -> stored.none { it.section == section } }
-            .map { HomeSectionState(it, visible = true) }
+            .map { HomeSectionState(it, visible = it.defaultVisible) }
 
         return stored + missing
     }

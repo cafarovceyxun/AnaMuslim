@@ -52,6 +52,9 @@ class CityCatalog private constructor(private val entries: List<Entry>) {
 
     val size: Int get() = entries.size
 
+    /** Bütün şəhərlərin yerləri — ana ekrandakı yer kürəsinin gecə işıqları üçün. */
+    fun points(): List<GeoPoint> = entries.map { it.city.point }
+
     /**
      * Sorğuya uyğun şəhərlər — dörd pillə: tam uyğunluq → prefiks → söz başlanğıcı → daxilində.
      * Hər pillədə fayl sırası (əhali) qorunur.

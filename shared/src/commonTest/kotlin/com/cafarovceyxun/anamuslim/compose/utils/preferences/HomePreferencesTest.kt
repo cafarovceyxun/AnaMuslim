@@ -8,11 +8,11 @@ import kotlin.test.assertTrue
 class HomePreferencesTest {
 
     @Test
-    fun `empty layout falls back to the default order with everything visible`() {
+    fun `empty layout falls back to the default order`() {
         val parsed = HomePreferences.parse("")
 
         assertEquals(HomePreferences.DEFAULT_ORDER, parsed.map { it.section })
-        assertTrue(parsed.all { it.visible })
+        assertTrue(parsed.all { it.visible == it.section.defaultVisible })
     }
 
     @Test
@@ -35,12 +35,12 @@ class HomePreferencesTest {
      * sətirdə olmayan bölmə **sona, görünən** halda düşür.
      */
     @Test
-    fun `sections missing from the stored string are appended visible`() {
+    fun `sections missing from the stored string are appended`() {
         val parsed = HomePreferences.parse("bookmarks")
 
         assertEquals(HomeSection.BOOKMARKS, parsed.first().section)
         assertEquals(HomePreferences.DEFAULT_ORDER.size, parsed.size)
-        assertTrue(parsed.all { it.visible })
+        assertTrue(parsed.all { it.visible == it.section.defaultVisible })
     }
 
     /** Açar silinəndə və ya sətir zədələnəndə ekran boş qalmamalıdır. */
@@ -79,5 +79,14 @@ class HomePreferencesTest {
         assertEquals(HomeSection.BOOKMARKS, parsed[0].section)
         assertEquals(HomeSection.STORIES, parsed[1].section)
         assertTrue(!parsed[1].visible)
+    }
+
+    /** Günün ayəsi hekayədə onsuz da var — yeniləmədən sonra heç kimin səhifəsinə özü düşməsin. */
+    @Test
+    fun `the verse section stays hidden until asked for`() {
+        listOf("", "stories,prayer,dua").forEach { raw ->
+            val verse = HomePreferences.parse(raw).single { it.section == HomeSection.VERSE }
+            assertTrue(!verse.visible, raw)
+        }
     }
 }

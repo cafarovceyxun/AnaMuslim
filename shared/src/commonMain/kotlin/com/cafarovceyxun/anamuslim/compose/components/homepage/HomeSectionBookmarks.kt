@@ -2,16 +2,12 @@ package com.cafarovceyxun.anamuslim.compose.components.homepage
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
@@ -33,6 +29,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.formatDateTime
 import com.cafarovceyxun.anamuslim.db.entities.user.BookmarkEntity
 import com.cafarovceyxun.anamuslim.db.entities.user.HadithBookmarkEntity
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeListStyle
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.ic_bookmark_added
 import com.cafarovceyxun.anamuslim.resources.strTitleBookmarks
@@ -44,12 +41,28 @@ import com.cafarovceyxun.anamuslim.compose.theme.LocalAppTextScale
 
 private const val PREVIEW_LIMIT = 10
 
+/** «Yadda saxlananlar» — tək keçid sətri, yoxsa son yazıların önizləməsi ([HomeListStyle]). */
+@Composable
+fun HomeSectionBookmarks(style: HomeListStyle, joinsAbove: Boolean, joinsBelow: Boolean) {
+    when (style) {
+        HomeListStyle.LINK -> HomeLinkCard(
+            icon = Res.drawable.ic_bookmark_added,
+            title = stringResource(Res.string.strTitleBookmarks),
+            onClick = LocalHomeActions.current.onOpenBookmarks,
+            joinsAbove = joinsAbove,
+            joinsBelow = joinsBelow,
+        )
+
+        HomeListStyle.PREVIEW -> BookmarksPreview()
+    }
+}
+
 /**
  * Ana səhifədə "Yadda saxlananlar" zolağı — oxuma keçmişi ilə eyni formatda. Ayə kartı birbaşa
  * oxuma ekranını, hədis kartı isə hədisin olduğu bölməni açır; "hamısı" siyahı ekranına aparır.
  */
 @Composable
-fun HomeSectionBookmarks() {
+private fun BookmarksPreview() {
     val actions = LocalHomeActions.current
     val userRepo = remember { RepositoryProvider.userRepository }
     val quranRepo = remember { RepositoryProvider.quranRepository }

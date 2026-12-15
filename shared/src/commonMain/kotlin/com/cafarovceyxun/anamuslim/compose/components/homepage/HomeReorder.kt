@@ -1,9 +1,26 @@
 package com.cafarovceyxun.anamuslim.compose.components.homepage
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -13,19 +30,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeSection
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeSectionState
+import com.cafarovceyxun.anamuslim.resources.Res
+import com.cafarovceyxun.anamuslim.resources.dr_icon_edit
+import com.cafarovceyxun.anamuslim.resources.homePrayerSize
+import com.cafarovceyxun.anamuslim.resources.homeSectionChange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
 /**
@@ -37,6 +73,12 @@ import kotlin.math.abs
  * kliki udan hər üsul (üst təbəqə, `detectTapGestures`) isə **eyni jest ötürücüsündən** keçir və
  * uzun basmanı da udur. Jest-yönlü variantda belə bir toqquşma ümumiyyətlə yaranmır.
  * Bölmələri gizlətmək/göstərmək Ayarlar → «Ana ekranı düzənlə»-də qalır.
+ *
+ * ### «Dəyişdir» düyməsi
+ * Eyni uzun basma bölmənin üstündə «Dəyişdir» düyməsini çıxarır ([HomeReorderState.selected]).
+ * Barmaq tərpənsə düymə yox olur və sürükləmə davam edir; tərpənmədən qaldırılsa düymə qalır.
+ * ⚠️ İkinci halda barmağın qaldırılması **Initial** keçidində udulmalıdır: bölmənin öz `clickable`-ı
+ * uzun basmadan xəbərsizdir və buraxılışı adi toxunuş sayıb başqa ekran açardı.
  *
  * ### Niyə `LazyColumn` deyil
  * Ana ekran adi `Column` + `verticalScroll`-dur, ona görə hazır `animateItem`/`reorderable`
@@ -65,6 +107,32 @@ class HomeReorderState internal constructor(
      */
     var order by mutableStateOf<List<HomeSectionState>>(emptyList())
         private set
+
+    /** Üstündə «Dəyişdir» düyməsi görünən bölmə. */
+    var selected by mutableStateOf<HomeSection?>(null)
+        private set
+
+    /** Uzun basmadan sonra barmaq toxunuş həddindən çox tərpənibmi. */
+    private var moved = false
+    private var travelled = 0f
+
+    internal fun isHolding(section: HomeSection): Boolean = dragging == section && !moved
+
+    internal fun deselect() {
+        selected = null
+    }
+
+    /** [rootY] seçilmiş bölmədən kənardadırsa düyməni gizlədir. */
+    internal fun deselectOutside(rootY: Float) {
+        val section = selected ?: return
+        val top = tops[section] ?: return
+        if (rootY < top || rootY > top + heightOf(section)) selected = null
+    }
+
+    /** Bölmənin görünüş sahəsinin yuxarısından məsafəsi (px). */
+    internal fun offsetInViewport(section: HomeSection): Float = (tops[section] ?: viewportTop) - viewportTop
+
+    internal fun rootY(yInViewport: Float): Float = viewportTop + yInViewport
 
     private val heights = mutableStateMapOf<HomeSection, Int>()
     private val tops = mutableStateMapOf<HomeSection, Float>()
@@ -105,12 +173,21 @@ class HomeReorderState internal constructor(
 
         order = layout
         dragging = section
+        selected = section
+        moved = false
+        travelled = 0f
         dragOffsetY = 0f
         pointerY = (tops[section] ?: 0f) + pointerYInElement
     }
 
-    internal fun drag(deltaY: Float, pointerYInElement: Float) {
+    internal fun drag(deltaY: Float, pointerYInElement: Float, slop: Float) {
         val section = dragging ?: return
+
+        travelled += deltaY
+        if (!moved && abs(travelled) > slop) {
+            moved = true
+            selected = null
+        }
 
         pointerY = (tops[section] ?: 0f) + pointerYInElement
         dragOffsetY += deltaY
@@ -204,10 +281,13 @@ fun rememberHomeReorderState(
  * `graphicsLayer` ilə sürüşür. Bir qatda birləşsəydi sürüşmə `positionInRoot()`-a da düşərdi.
  */
 @Composable
-fun ReorderableHomeSection(
+internal fun ReorderableHomeSection(
     state: HomeReorderState,
     section: HomeSection,
     layout: List<HomeSectionState>,
+    onChange: () -> Unit,
+    /** Ölçüsü dəyişə bilən bölmədə «Dəyişdir» ilə birlikdə alt kənarda tutacaq da çıxır. */
+    resize: PrayerResizeState?,
     content: @Composable () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -230,17 +310,28 @@ fun ReorderableHomeSection(
             }
             // Qaldırılmış kart qonşularının üstündə çəkilməlidir, yoxsa kölgəsi altda qalır.
             .zIndex(if (dragging) 1f else 0f)
+            // Tərpənmədən buraxılan uzun basma bölmənin öz düymələrinə çatmasın (bax fayl başlığı).
             .pointerInput(section) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (state.isHolding(section)) {
+                            event.changes.forEach { if (it.changedToUp()) it.consume() }
+                        }
+                    }
+                }
+            }
+            .pointerInput(section, resize) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = { offset ->
-                        if (!state.canDrag(section)) return@detectDragGesturesAfterLongPress
+                        if (!state.canDrag(section) || resize?.dragging == true) return@detectDragGesturesAfterLongPress
 
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         state.startDrag(section, currentLayout, offset.y)
                     },
                     onDrag = { change, dragAmount ->
                         change.consume()
-                        state.drag(dragAmount.y, change.position.y)
+                        state.drag(dragAmount.y, change.position.y, viewConfiguration.touchSlop)
                     },
                     onDragEnd = { state.endDrag() },
                     onDragCancel = { state.cancelDrag() },
@@ -258,6 +349,128 @@ fun ReorderableHomeSection(
             },
         ) {
             content()
+        }
+
+        if (state.selected == section) {
+            SectionChangeOverlay(
+                onChange = {
+                    state.deselect()
+                    onChange()
+                },
+                onDismiss = state::deselect,
+                resize = resize,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
+}
+
+private val HANDLE_ZONE = 44.dp
+
+/**
+ * Seçilmiş bölmənin üstündə qaralma və «Dəyişdir» düyməsi; düymədən kənara toxunanda yox olur.
+ * Alt kənardakı tutacaq aşağı-yuxarı çəkiləndə bölmə böyüyüb-kiçilir, bu vaxt qaralma götürülür ki,
+ * nəticə görünsün.
+ */
+@Composable
+private fun SectionChangeOverlay(
+    onChange: () -> Unit,
+    onDismiss: () -> Unit,
+    resize: PrayerResizeState?,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalHomePalette.current
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(160)) }
+    val resizing = resize?.dragging == true
+    val sizeLabel = stringResource(Res.string.homePrayerSize)
+
+    Box(
+        modifier = modifier
+            .graphicsLayer { alpha = shown.value }
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(homeShape(22.dp))
+            .background(Color.Black.copy(alpha = if (resizing) 0f else 0.42f))
+            .border(2.dp, palette.accent, homeShape(22.dp))
+            .clickable(interactionSource = null, indication = null, onClick = onDismiss)
+            // Jest bütün örtüyün üstündədir, tutacağın yox: tutacaq barmaqla birlikdə hərəkət edir və
+            // öz koordinatlarında barmaq yerindən tərpənmir. Örtüyün yuxarı kənarı isə sabitdir.
+            .then(if (resize == null) Modifier else Modifier.resizeFromBottom(resize)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!resizing) Row(
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = 0.86f + 0.14f * shown.value
+                    scaleY = scaleX
+                }
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable(role = Role.Button, onClick = onChange)
+                .heightIn(min = 48.dp)
+                .padding(start = 18.dp, end = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.dr_icon_edit),
+                contentDescription = null,
+                tint = Color(0xFF14201B),
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(Res.string.homeSectionChange),
+                style = homeText(16, 22, FontWeight.SemiBold),
+                color = Color(0xFF14201B),
+                maxLines = 1,
+            )
+        }
+
+        if (resize != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 7.dp)
+                    .size(width = 56.dp, height = 22.dp)
+                    .clip(CircleShape)
+                    .background(palette.accent)
+                    .border(2.dp, Color.White, CircleShape)
+                    .semantics { contentDescription = sizeLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(width = 18.dp, height = 12.dp)) { drawUpDown() }
+            }
+        }
+    }
+}
+
+/** İki ox — yuxarı və aşağı: tutacağın hansı istiqamətdə çəkildiyini göstərir. */
+private fun DrawScope.drawUpDown() {
+    val stroke = 2.dp.toPx()
+    val reach = size.width * 0.28f
+    listOf(0f to 1f, size.height to -1f).forEach { (tip, way) ->
+        val foot = tip + way * size.height * 0.34f
+        drawLine(Color.White, Offset(center.x - reach, foot), Offset(center.x, tip), stroke, StrokeCap.Round)
+        drawLine(Color.White, Offset(center.x + reach, foot), Offset(center.x, tip), stroke, StrokeCap.Round)
+    }
+}
+
+private fun Modifier.resizeFromBottom(resize: PrayerResizeState): Modifier = pointerInput(resize) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        if (down.position.y < size.height - HANDLE_ZONE.toPx()) return@awaitEachGesture
+
+        down.consume()
+        resize.start()
+        try {
+            do {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                resize.drag(change.positionChange().y / PRAYER_RESIZE_RANGE.toPx())
+                // Səhifə sürüşməsin, bölmə də sürüklənməsin.
+                change.consume()
+            } while (change.pressed)
+        } finally {
+            resize.end()
         }
     }
 }

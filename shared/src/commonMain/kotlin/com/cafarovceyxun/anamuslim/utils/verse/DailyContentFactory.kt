@@ -121,4 +121,4 @@ data class DailyContentDisplay(
 )
 
 /** «-12: » kimi ayə nömrəsi prefiksi — `VerseShareSheet`-dəki ilə eyni qayda. */
-private val versePrefixPattern = Regex("""^\s*-?\d+\s*[:.]\s*""")
+internal val versePrefixPattern = Regex("""^\s*-?\d+\s*[:.]\s*""")

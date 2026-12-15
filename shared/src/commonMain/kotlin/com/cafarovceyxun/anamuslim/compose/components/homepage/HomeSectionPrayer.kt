@@ -1,17 +1,14 @@
 package com.cafarovceyxun.anamuslim.compose.components.homepage
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -20,17 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat
-import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat.ltrDigits
-import com.cafarovceyxun.anamuslim.compose.theme.alpha
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePrayerStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_prayer_times
-import com.cafarovceyxun.anamuslim.resources.dr_icon_qibla
 import com.cafarovceyxun.anamuslim.resources.prayerHomeCardEmpty
-import com.cafarovceyxun.anamuslim.resources.prayerNextLabel
-import com.cafarovceyxun.anamuslim.resources.prayerTimesTitle
-import com.cafarovceyxun.anamuslim.resources.qiblaTitle
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
 import com.cafarovceyxun.anamuslim.utils.prayer.NextPrayer
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerDay
@@ -39,20 +32,56 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Günün altı vaxtından biri — görünüşlərin hamısı eyni hazır mətnləri göstərir. */
+@Immutable
+internal data class HomePrayerCell(
+    val prayer: Prayer,
+    val label: String,
+    /** El arasındakı ad (türkcədə «Zuhr» altında «Öğle»), fərqlənmirsə null. */
+    val common: String?,
+    val clock: String,
+    val atMillis: Long,
+    val isNext: Boolean,
+    val isPast: Boolean,
+)
+
+@Immutable
+internal data class HomePrayerState(
+    val place: String,
+    val point: GeoPoint,
+    val now: Long,
+    val cells: List<HomePrayerCell>,
+    /** Növbəti vaxtın adı — «Zuhr (Öğle)». */
+    val nextLabel: String,
+    val nextClock: String,
+    val remaining: String,
+    /** Ekrana sığan qısa geri sayım, «1:34». */
+    val remainingShort: String,
+    /** Əvvəlki vaxtdan növbətiyə keçilmiş hissə, 0f..1f. */
+    val progress: Float,
+) {
+    /** Keçmiş sonuncu vaxt, yəni hazırda içində olduğumuz; fəcrdən əvvəl -1. */
+    val currentIndex: Int get() = cells.indexOfLast { it.atMillis <= now }
+
+    /** Hazırkı dildə vaxtların el arasındakı adı da yazılırmı. */
+    val hasCommonNames: Boolean get() = cells.any { it.common != null }
+}
+
+/** Seçimlər ekranındakı nümunələr üçün yer: istifadəçi hələ şəhər seçməyibsə. */
+private val PREVIEW_POINT = GeoPoint(latitude = 40.4093, longitude = 49.8671)
+
 /**
- * Ana ekranda namaz vaxtları — növbəti vaxt, geri sayım və günün altı vaxtı.
+ * Namaz vaxtlarının hazır vəziyyəti; yer təyin edilməyibsə null.
  *
- * Yer təyin edilməyibsə bölmə **gizlənmir**, dəvət göstərir: gizlənsə istifadəçi funksiyanın
- * mövcudluğunu heç vaxt bilməzdi (bölmə düzəndə sona görünən halda düşür).
+ * [preview] seçimlər ekranı üçündür — orada şəhər seçilməsə də görünüşlər müqayisə olunmalıdır.
  */
 @Composable
-fun HomeSectionPrayer() {
-    val actions = LocalHomeActions.current
+internal fun rememberHomePrayerState(preview: Boolean = false): HomePrayerState? {
     val settings = PrayerPreferences.observeSettings()
-    val point = settings.point
+    val point = settings.point ?: if (preview) PREVIEW_POINT else return null
 
-    // Ana ekranda saniyəlik geri sayım lazım deyil — dəqiqədə bir yenilənmə kifayətdir və
-    // siyahı sürüşdürülərkən rekompozisiya yığılmır.
+    // Ana ekranda saniyəlik geri sayım lazım deyil: dəqiqə dəqiqliyi göstərilir, yarım dəqiqədə bir
+    // yenilənmə isə siyahı sürüşdürülərkən rekompozisiya yığmır.
     val now by produceState(initialValue = currentEpochMillis()) {
         while (true) {
             value = currentEpochMillis()
@@ -61,151 +90,91 @@ fun HomeSectionPrayer() {
     }
 
     val todayIso = remember(now / 60_000L) { PrayerUiFormat.localDate(now) }
-
     val days = remember(todayIso, point, settings.params) {
-        point?.let { PrayerDay.forLocalDates(todayIso, count = 2, at = it, params = settings.params) }
-            .orEmpty()
+        PrayerDay.forLocalDates(todayIso, count = 2, at = point, params = settings.params)
     }
-    val upcoming = remember(now / 30_000L, days, settings.notify) {
+    val upcoming = remember(now, days, settings.notify) {
         NextPrayer.after(now, days, settings.notify.ifEmpty { Prayer.entries.toSet() })
-    }
+    } ?: return null
+    val today = days.firstOrNull() ?: return null
 
-    HomeSectionContainer {
-        HomeSectionHeader(
-            icon = Res.drawable.dr_icon_prayer_times,
-            title = Res.string.prayerTimesTitle,
-            horizontalPadding = SECTION_CONTENT_PADDING,
-            onViewAllClick = actions.onOpenPrayerTimes,
-        )
+    val left = (upcoming.atMillis - now).coerceAtLeast(0L)
+    val leftMinutes = (left / 60_000L).toInt()
 
-        if (point == null) {
-            Text(
-                text = stringResource(Res.string.prayerHomeCardEmpty),
-                style = typography.bodyMedium,
-                color = colorScheme.primary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = actions.onOpenPrayerTimes)
-                    .padding(horizontal = SECTION_CONTENT_PADDING, vertical = 12.dp),
+    return HomePrayerState(
+        place = settings.placeName,
+        point = point,
+        now = now,
+        cells = today.times.map { time ->
+            HomePrayerCell(
+                prayer = time.prayer,
+                label = PrayerUiFormat.label(time.prayer, today.dateIso),
+                common = PrayerUiFormat.commonName(time.prayer, today.dateIso),
+                clock = (if (time.source == TimeSource.ASTRONOMICAL) "" else "≈") +
+                    // İşadan sonra növbəti fəcr sabahkıdır və bir dəqiqə fərqlənə bilər — vurğulu
+                    // xana yuxarıdakı böyük saatla eyni vaxtı göstərsin.
+                    PrayerUiFormat.clock(
+                        if (time.prayer == upcoming.prayer) upcoming.atMillis else time.atMillis,
+                    ),
+                atMillis = time.atMillis,
+                isNext = time.prayer == upcoming.prayer,
+                isPast = time.atMillis <= now && time.prayer != upcoming.prayer,
             )
-            return@HomeSectionContainer
-        }
+        },
+        nextLabel = PrayerUiFormat.fullLabel(
+            upcoming.prayer,
+            PrayerUiFormat.localDate(upcoming.atMillis),
+        ),
+        nextClock = PrayerUiFormat.clock(upcoming.atMillis),
+        remaining = PrayerUiFormat.remaining(left),
+        remainingShort = "${leftMinutes / 60}:${(leftMinutes % 60).toString().padStart(2, '0')}",
+        progress = NextPrayer.progressFraction(now, upcoming),
+    )
+}
 
-        if (upcoming != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = actions.onOpenPrayerTimes)
-                    .padding(horizontal = SECTION_CONTENT_PADDING),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(
-                            Res.string.prayerNextLabel,
-                            PrayerUiFormat.fullLabel(
-                                upcoming.prayer,
-                                PrayerUiFormat.localDate(upcoming.atMillis),
-                            ),
-                        ),
-                        style = typography.titleSmall,
-                        color = colorScheme.primary,
-                    )
-                    Text(
-                        text = PrayerUiFormat.clock(upcoming.atMillis),
-                        style = typography.titleMedium.ltrDigits(),
-                        color = colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                Text(
-                    text = PrayerUiFormat.remaining((upcoming.atMillis - now).coerceAtLeast(0L)),
-                    style = typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+/**
+ * Ana ekranda namaz vaxtları — seçilmiş görünüşlə ([HomePrayerStyle]).
+ *
+ * Yer təyin edilməyibsə bölmə **gizlənmir**, dəvət göstərir: gizlənsə istifadəçi funksiyanın
+ * mövcudluğunu heç vaxt bilməzdi.
+ */
+@Composable
+fun HomeSectionPrayer(style: HomePrayerStyle) {
+    val openTimes = LocalHomeActions.current.onOpenPrayerTimes
+    val state = rememberHomePrayerState()
 
-        days.firstOrNull()?.let { today ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = actions.onOpenPrayerTimes)
-                    .padding(horizontal = SECTION_CONTENT_PADDING, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Prayer.entries.forEach { prayer ->
-                    val time = today[prayer] ?: return@forEach
-                    val isNext = prayer == upcoming?.prayer
+    if (state == null) {
+        PrayerPlaceInvite(openTimes)
+    } else {
+        HomePrayerContent(style, state, openTimes)
+    }
+}
 
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // Vidcetdəki sətrin eynisi: nişan → ad → vaxt. Növbəti vaxt burada da
-                        // vurğulanır, ona görə nişan mətnlə eyni rəngi izləyir.
-                        Icon(
-                            painter = painterResource(PrayerUiFormat.iconOf(prayer)),
-                            contentDescription = null,
-                            tint = if (isNext) {
-                                colorScheme.primary
-                            } else {
-                                colorScheme.onSurfaceVariant.alpha(0.75f)
-                            },
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = PrayerUiFormat.label(prayer, today.dateIso),
-                            style = typography.labelSmall,
-                            color = colorScheme.onSurfaceVariant.alpha(0.9f),
-                        )
-                        // El arasındakı ad (türkcədə «Zuhr» altında «Öğle»), mötərizə ilə yox:
-                        // altı sütun sıxılmasın.
-                        PrayerUiFormat.commonName(prayer, today.dateIso)?.let { common ->
-                            Text(
-                                text = common,
-                                style = typography.labelSmall,
-                                color = colorScheme.onSurfaceVariant.alpha(0.6f),
-                                maxLines = 1,
-                            )
-                        }
-                        Text(
-                            text = if (time.source == TimeSource.ASTRONOMICAL) {
-                                PrayerUiFormat.clock(time.atMillis)
-                            } else {
-                                "≈" + PrayerUiFormat.clock(time.atMillis)
-                            },
-                            style = typography.bodyMedium.ltrDigits(),
-                            color = if (isNext) colorScheme.primary else colorScheme.onSurface,
-                            fontWeight = if (isNext) FontWeight.SemiBold else FontWeight.Normal,
-                        )
-                    }
-                }
-            }
-        }
+@Composable
+private fun PrayerPlaceInvite(onClick: () -> Unit) {
+    val palette = LocalHomePalette.current
 
-        // Qiblə girişi namaz kartının altındadır, çünki hər ikisi eyni koordinatdan yaşayır —
-        // yer təyin olunmayıbsa yuxarıdakı `return@HomeSectionContainer` onsuz da bura çatmır.
+    HomeSurfaceBox {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = actions.onOpenQibla)
-                .padding(horizontal = SECTION_CONTENT_PADDING, vertical = 10.dp),
+                .clickable(onClick = onClick)
+                .padding(horizontal = homeInnerPadding(), vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(Res.drawable.dr_icon_qibla),
+                painter = painterResource(Res.drawable.dr_icon_prayer_times),
                 contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(18.dp),
+                tint = palette.accent,
+                modifier = Modifier.size(24.dp),
             )
             Text(
-                text = stringResource(Res.string.qiblaTitle),
-                style = typography.bodyMedium,
-                color = colorScheme.primary,
-                modifier = Modifier.padding(start = 8.dp),
+                text = stringResource(Res.string.prayerHomeCardEmpty),
+                style = homeText(16, 22, FontWeight.Medium),
+                color = palette.ink,
+                modifier = Modifier.weight(1f).padding(horizontal = 14.dp),
             )
+            HomeChevron()
         }
-
     }
 }

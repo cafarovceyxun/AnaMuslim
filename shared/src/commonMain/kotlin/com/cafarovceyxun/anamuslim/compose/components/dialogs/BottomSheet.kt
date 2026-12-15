@@ -19,6 +19,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import org.jetbrains.compose.resources.DrawableResource
@@ -33,6 +34,7 @@ fun BottomSheetBare(
     skipPartiallyExpanded: Boolean = true,
     header: (@Composable () -> Unit)? = null,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    scrimColor: Color = colorScheme.scrim.alpha(0.5f),
     content: @Composable () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
@@ -41,7 +43,7 @@ fun BottomSheetBare(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        scrimColor = colorScheme.scrim.alpha(0.5f),
+        scrimColor = scrimColor,
         containerColor = colorScheme.surface,
         contentColor = colorScheme.onSurface,
         dragHandle = dragHandle,
@@ -66,6 +68,7 @@ fun BottomSheet(
     skipPartiallyExpanded: Boolean = true,
     headerArrangement: Arrangement.Horizontal = Arrangement.Center,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    scrimColor: Color = colorScheme.scrim.alpha(0.5f),
     content: @Composable () -> Unit,
 ) {
     BottomSheetBare(
@@ -73,6 +76,7 @@ fun BottomSheet(
         onDismiss = onDismiss,
         dragHandle = dragHandle,
         skipPartiallyExpanded = skipPartiallyExpanded,
+        scrimColor = scrimColor,
         header = {
             BottomSheetHeader(icon, title, headerArrangement, dragHandle != null)
         },

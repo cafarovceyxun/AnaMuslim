@@ -332,6 +332,20 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   `shouldOverrideUrlLoading = true`, iOS `NavigationGuard` — yalnız `about:`). iOS-da körpü
   `WKUserScript`-dir: səhifəyə əvvəldən yapışdırılan `<script>` CSP-yə düşür və `<!DOCTYPE>`-dan əvvəl
   durduğu üçün quirks rejimi açır.
+- **Ana ekran öz rəng sxemindədir (2026-12-15):** `HomeTheme` ana ekranın bölmələri üçün MaterialTheme
+  rənglərini seçilmiş palitra (`HomePalette`) ilə əvəz edir. Bölmədən açılan dialoq, vərəq və ya hekayə
+  pəncərəsi həmin sxemi **miras alır** — işıqlı tətbiqdə gecə səmasının rəngləri ilə açılır. Belə
+  pəncərəni `AppColors { … }` içinə sal. Yeni görünüş əlavə edəndə yeri enum-dur (`HomeAppearance.kt`):
+  `HomeStyleLabels.kt`-dəki tam `when` adı tələb edir, ayarlardakı nümunə isə eyni kodu çəkir —
+  ayrıca nümunə şəkli yazma.
+- **Güzgülənən nişanı əl ilə döndərmə (2026-12-15):** `dr_icon_chevron_right` `autoMirrored="true"`-dur
+  və Compose Resources buna hər iki platformada əməl edir. Üstünə `rotate(if (rtl) 180f …)` yazanda ox
+  ərəbcədə ikinci dəfə çevrilir və yanlış tərəfi göstərir — yalnız ərəb interfeysini açanda görünür.
+- **Valideyndəki uzun basma uşağın klikini dayandırmır (2026-12-15):** `detectDragGesturesAfterLongPress`
+  yalnız barmaq **tərpənəndə** toxunuşu udur. Tərpənmədən qaldırılan uzun basmada uşaqdakı `clickable`
+  buraxılışı adi toxunuş sayır — ana ekranda bölməni basılı saxlayanda həm «Dəyişdir» düyməsi çıxar,
+  həm də namaz vaxtları ekranı açılardı. Valideyn buraxılışı `PointerEventPass.Initial`-da udmalıdır
+  (`ReorderableHomeSection`); Main keçidində artıq gecdir, uşaq hadisəni valideyndən əvvəl alır.
 - **AppBar-lar:** geri ikonu həmişə `dr_icon_chevron_left`; mətn başlıqları sola; landscape-də bar
   48dp-ə daralır amma **həmişə görünür**. Yeni bar yazanda
   `compose/components/common/AppBarDefaults.kt` və `CollapsingAppBar.kt`-dən istifadə et, yeni magic

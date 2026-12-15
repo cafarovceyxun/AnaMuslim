@@ -30,12 +30,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,6 +72,7 @@ import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
 import com.cafarovceyxun.anamuslim.compose.components.common.StoryVideo
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeStoriesStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.VersePreferences
 import com.cafarovceyxun.anamuslim.repository.supabase.SuggestionRepository
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -94,7 +97,6 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionStatus
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.resources.lunarCalendarTitle
-import com.cafarovceyxun.anamuslim.utils.supabase.LunarAnnouncement
 import com.cafarovceyxun.anamuslim.viewModels.DailyContentViewModel
 import com.cafarovceyxun.anamuslim.viewModels.LunarAnnouncementViewModel
 import kotlinx.coroutines.launch
@@ -121,7 +123,7 @@ private const val STORY_DURATION_MILLIS = 6000
  * Şəbəkə çatmasa zolaq sadəcə görünmür.
  */
 @Composable
-fun FeatureStoriesRow() {
+fun FeatureStoriesRow(style: HomeStoriesStyle) {
     val repository = remember { SuggestionRepository() }
     val scope = rememberCoroutineScope()
 
@@ -216,144 +218,148 @@ fun FeatureStoriesRow() {
         if (leadingGroupCount > 0) rowState.scrollToItem(0)
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            state = rowState,
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (dailyItems.isNotEmpty()) {
-                item(key = "daily-content") {
-                    StoryGroupColumn(label = dailyGroupLabel, isGroupStart = true) {
-                        DailyContentStoryCircle(
-                            itemCount = dailyItems.size,
-                            // Günün elementlərindən **hər hansı biri** baxılmayıbsa halqa yanır.
-                            unseen = dailyItems.any { it.id !in seenDailyIds },
-                            onClick = { showDailyStory = true },
+    val showTitles = style == HomeStoriesStyle.TITLED
+    val shape = if (style == HomeStoriesStyle.SQUARE) homeShape(18.dp) else CircleShape
+
+    Column(Modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalStoryShape provides shape) {
+            LazyRow(
+                state = rowState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (dailyItems.isNotEmpty()) {
+                    item(key = "daily-content") {
+                        StoryGroupColumn(label = dailyGroupLabel, isGroupStart = true, showTitle = showTitles) {
+                            DailyContentStoryCircle(
+                                itemCount = dailyItems.size,
+                                // Günün elementlərindən **hər hansı biri** baxılmayıbsa halqa yanır.
+                                unseen = dailyItems.any { it.id !in seenDailyIds },
+                                onClick = { showDailyStory = true },
+                            )
+                        }
+                    }
+                }
+
+                // «Günün ayəsinin yanında» — zolaqda ikinci qrup. Bütün aylar **bir** dairədədir:
+                // 12 ayrı dairə zolağı doldurub günün ayəsini kənara itələyərdi, hekayə isə onsuz da
+                // içəridə aydan-aya sürüşür.
+                if (lunarStories.isNotEmpty()) {
+                    item(key = "lunar-calendar") {
+                        StoryGroupColumn(label = lunarGroupLabel, isGroupStart = true, showTitle = showTitles) {
+                            LunarStoryCircle(
+                                latest = lunarStories.first(),
+                                itemCount = lunarStories.size,
+                                unseen = lunarStories.any { it.id !in seenLunarIds },
+                                onClick = { showLunarStory = true },
+                            )
+                        }
+                    }
+                }
+
+                // «Elanlar» — qəməri qrupdan sonra, «Yeniliklər»-dən əvvəl. Hər elan öz dairəsidir
+                // (bir elanda bir neçə slayd ola bilər), başlıq yalnız birincinin üstündədir.
+                itemsIndexed(announcements, key = { _, item -> "announcement-${item.id}" }) { index, story ->
+                    StoryGroupColumn(label = announcementGroupLabel, isGroupStart = index == 0, showTitle = showTitles) {
+                        AnnouncementStoryCircle(
+                            story = story,
+                            unseen = story.id !in seenAnnouncementIds,
+                            onClick = { openAnnouncementIndex = index },
+                        )
+                    }
+                }
+
+                itemsIndexed(features, key = { _, item -> item.id }) { index, feature ->
+                    StoryGroupColumn(label = featureGroupLabel, isGroupStart = index == 0, showTitle = showTitles) {
+                        StoryCircle(
+                            feature = feature,
+                            unseen = feature.id !in seenIds,
+                            onClick = { openIndex = index },
                         )
                     }
                 }
             }
 
-            // «Günün ayəsinin yanında» — zolaqda ikinci qrup. Bütün aylar **bir** dairədədir:
-            // 12 ayrı dairə zolağı doldurub günün ayəsini kənara itələyərdi, hekayə isə onsuz da
-            // içəridə aydan-aya sürüşür.
-            if (lunarStories.isNotEmpty()) {
-                item(key = "lunar-calendar") {
-                    StoryGroupColumn(label = lunarGroupLabel, isGroupStart = true) {
-                        LunarStoryCircle(
-                            latest = lunarStories.first(),
-                            itemCount = lunarStories.size,
-                            unseen = lunarStories.any { it.id !in seenLunarIds },
-                            onClick = { showLunarStory = true },
-                        )
-                    }
-                }
-            }
-
-            // «Elanlar» — qəməri qrupdan sonra, «Yeniliklər»-dən əvvəl. Hər elan öz dairəsidir
-            // (bir elanda bir neçə slayd ola bilər), başlıq yalnız birincinin üstündədir.
-            itemsIndexed(announcements, key = { _, item -> "announcement-${item.id}" }) { index, story ->
-                StoryGroupColumn(label = announcementGroupLabel, isGroupStart = index == 0) {
-                    AnnouncementStoryCircle(
-                        story = story,
-                        unseen = story.id !in seenAnnouncementIds,
-                        onClick = { openAnnouncementIndex = index },
-                    )
-                }
-            }
-
-            itemsIndexed(features, key = { _, item -> item.id }) { index, feature ->
-                StoryGroupColumn(label = featureGroupLabel, isGroupStart = index == 0) {
-                    StoryCircle(
-                        feature = feature,
-                        unseen = feature.id !in seenIds,
-                        onClick = { openIndex = index },
-                    )
-                }
-            }
         }
 
-        // Zolağı ana ekranın qalanından ayıran zolaq — hekayələr ən üstdə durduğu üçün altındakı
-        // bölmə (adətən namaz vaxtları) onsuz zolağın davamı kimi oxunurdu.
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = colorScheme.outlineVariant.alpha(0.5f),
-        )
+        // Düz görünüşdə altdakı bölmə kartda deyil və onsuz zolağın davamı kimi oxunardı.
+        if (isFlatHome()) HomeLine()
     }
 
-    if (showLunarStory) {
-        LunarStoryViewer(
-            announcements = lunarStories,
-            startIndex = 0,
-            onSeen = { id ->
-                if (id !in seenLunarIds) {
-                    seenLunarIds = seenLunarIds + id
-                    scope.launch { PrayerPreferences.markLunarStorySeen(id) }
-                    // Sayğac yalnız ilk baxışda artır — hər açılışda yox (funksiya hekayəsi ilə
-                    // eyni qayda). Sayı ViewModel siyahıya geri yazır, ona görə rəqəm elə həmin
-                    // baxışda yenilənir.
-                    lunarViewModel.markViewed(id)
-                }
-            },
-            onClose = { showLunarStory = false },
-        )
-    }
+    AppColors {
+        if (showLunarStory) {
+            LunarStoryViewer(
+                announcements = lunarStories,
+                startIndex = 0,
+                onSeen = { id ->
+                    if (id !in seenLunarIds) {
+                        seenLunarIds = seenLunarIds + id
+                        scope.launch { PrayerPreferences.markLunarStorySeen(id) }
+                        // Sayğac yalnız ilk baxışda artır — hər açılışda yox (funksiya hekayəsi ilə
+                        // eyni qayda). Sayı ViewModel siyahıya geri yazır, ona görə rəqəm elə həmin
+                        // baxışda yenilənir.
+                        lunarViewModel.markViewed(id)
+                    }
+                },
+                onClose = { showLunarStory = false },
+            )
+        }
 
-    if (showDailyStory) {
-        DailyContentStoryViewer(
-            items = dailyItems,
-            onSeen = { id -> seenDailyIds = seenDailyIds + id },
-            onClose = { showDailyStory = false },
-        )
-    }
+        if (showDailyStory) {
+            DailyContentStoryViewer(
+                items = dailyItems,
+                onSeen = { id -> seenDailyIds = seenDailyIds + id },
+                onClose = { showDailyStory = false },
+            )
+        }
 
-    openAnnouncementIndex?.let { index ->
-        val entries = remember(announcements) { announcements.map { it.toStoryEntry() } }
-        StoryEntryViewer(
-            entries = entries,
-            title = announcementGroupLabel,
-            kind = StoryKind.ANNOUNCEMENT,
-            startIndex = index,
-            onSeen = { id ->
-                if (id !in seenAnnouncementIds) {
-                    seenAnnouncementIds = seenAnnouncementIds + id
-                    scope.launch {
-                        SuggestionLocalStore.markStorySeen(id)
-                        // Sayğac yalnız ilk baxışda artır — hər açılışda yox.
-                        storyRepository.markViewed(id).onSuccess { count ->
-                            announcements = announcements.map {
-                                if (it.id == id) it.copy(view_count = count) else it
+        openAnnouncementIndex?.let { index ->
+            val entries = remember(announcements) { announcements.map { it.toStoryEntry() } }
+            StoryEntryViewer(
+                entries = entries,
+                title = announcementGroupLabel,
+                kind = StoryKind.ANNOUNCEMENT,
+                startIndex = index,
+                onSeen = { id ->
+                    if (id !in seenAnnouncementIds) {
+                        seenAnnouncementIds = seenAnnouncementIds + id
+                        scope.launch {
+                            SuggestionLocalStore.markStorySeen(id)
+                            // Sayğac yalnız ilk baxışda artır — hər açılışda yox.
+                            storyRepository.markViewed(id).onSuccess { count ->
+                                announcements = announcements.map {
+                                    if (it.id == id) it.copy(view_count = count) else it
+                                }
                             }
                         }
                     }
-                }
-            },
-            onClose = { openAnnouncementIndex = null },
-        )
-    }
+                },
+                onClose = { openAnnouncementIndex = null },
+            )
+        }
 
-    openIndex?.let { index ->
-        FeatureStoryViewer(
-            features = features,
-            startIndex = index,
-            onSeen = { id ->
-                if (id !in seenIds) {
-                    seenIds = seenIds + id
-                    scope.launch {
-                        SuggestionLocalStore.markFeatureSeen(id)
-                        // Sayğac yalnız ilk baxışda artır — hər açılışda yox.
-                        repository.markViewed(id).onSuccess { count ->
-                            features = features.map {
-                                if (it.id == id) it.copy(view_count = count) else it
+        openIndex?.let { index ->
+            FeatureStoryViewer(
+                features = features,
+                startIndex = index,
+                onSeen = { id ->
+                    if (id !in seenIds) {
+                        seenIds = seenIds + id
+                        scope.launch {
+                            SuggestionLocalStore.markFeatureSeen(id)
+                            // Sayğac yalnız ilk baxışda artır — hər açılışda yox.
+                            repository.markViewed(id).onSuccess { count ->
+                                features = features.map {
+                                    if (it.id == id) it.copy(view_count = count) else it
+                                }
                             }
                         }
                     }
-                }
-            },
-            onClose = { openIndex = null },
-        )
+                },
+                onClose = { openIndex = null },
+            )
+        }
     }
 }
 
@@ -364,6 +370,9 @@ fun FeatureStoriesRow() {
  * bağlıdır: üç yerdə ayrı-ayrı `72.dp` yazılsaydı biri dəyişəndə sıra səssizcə əyilərdi.
  */
 internal val StoryCircleWidth = 72.dp
+
+/** Hekayə şəklinin forması — dairə, yoxsa künclü kvadrat ([HomeStoriesStyle]). */
+internal val LocalStoryShape = compositionLocalOf<Shape> { CircleShape }
 
 /**
  * Qrup başlığının dairədən nə qədər enli ola biləcəyi.
@@ -393,8 +402,14 @@ private val StoryGroupLabelOverflow = 20.dp
 private fun StoryGroupColumn(
     label: String,
     isGroupStart: Boolean,
+    showTitle: Boolean,
     content: @Composable () -> Unit,
 ) {
+    if (!showTitle) {
+        content()
+        return
+    }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = label,
@@ -476,9 +491,9 @@ private fun StoryCircle(
         Box(
             modifier = Modifier
                 .size(66.dp)
-                .border(width = if (unseen) 2.5.dp else 1.dp, brush = ringBrush, shape = CircleShape)
+                .border(width = if (unseen) 2.5.dp else 1.dp, brush = ringBrush, shape = LocalStoryShape.current)
                 .padding(if (unseen) 4.dp else 3.dp)
-                .clip(CircleShape)
+                .clip(LocalStoryShape.current)
                 .background(colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
