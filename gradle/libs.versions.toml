@@ -19,7 +19,7 @@ jetbrainsLifecycle = "2.8.4"
 # JetBrains multiplatform navigation (native/iOS publications). `androidx.navigation:navigation-compose`
 # (Google group, see `compose-navigation` below) does NOT publish iOS artifacts — same trap as
 # lifecycle-viewmodel-compose above. The app module keeps its androidx dependency untouched.
-jetbrainsNavigation = "2.9.2"
+jetbrainsNavigation = "2.10.0"
 desugaring = "2.1.4"
 annotation = "1.9.1"
 legacySupport = "1.0.0"
