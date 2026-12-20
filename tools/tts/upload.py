@@ -148,7 +148,7 @@ def ensure_release(tag: str, title: str, dry: bool) -> dict:
     return _api("POST", f"{API}/repos/{C.GH_REPO}/releases", {
         "tag_name": tag,
         "name": title,
-        "body": "Avtomatik yaradılmış səsləndirmə faylları (Google Gemini TTS, Iapetus).",
+        "body": "Avtomatik yaradılmış səsləndirmə faylları (Google Gemini TTS: Iapetus; 002 və 003 — Gemini 3.8 Flash, Schedar).",
     })
 
 
@@ -192,9 +192,9 @@ def write_manifest(dry: bool = False):
         "lang_name": "Azərbaycan",
         "book": "AnaMuslim tərcüməsi",
         "is_default": True,
-        "url_template": C.QURAN_URL_TEMPLATE,
+        "url_template": C.MANIFEST_URL_TEMPLATE,
         "timing_url": C.TIMING_URL,
-        "timing_version": C.TIMING_VERSION,
+        "timing_version": C.MANIFEST_TIMING_VERSION,
         "translations": {
             "az": "Süni səs (TTS)",
             "tr": "Yapay ses (TTS)",

@@ -448,6 +448,10 @@ class QuranApp : Application() {
         // updates (`MainActivity` does, right after this) — the `direct` APK has its own channel.
         com.cafarovceyxun.anamuslim.utils.app.AppUpdateChecker.updatePlatformId = BuildConfig.UPDATE_PLATFORM
         com.cafarovceyxun.anamuslim.utils.app.AppUpdateChecker.deviceSdkInt = android.os.Build.VERSION.SDK_INT
+        // The last APK handed out outside Play only sends its users there.
+        if (BuildConfig.APK_RETIRED) {
+            com.cafarovceyxun.anamuslim.utils.app.RetiredApk.install(this)
+        }
         // In-app APK update seam: only the `direct` build (APKs installed outside Play) registers it.
         // Registering it is what turns the update buttons from "open the store" into "download and
         // install" — they check `AppSelfUpdateProvider.isAvailable` first.

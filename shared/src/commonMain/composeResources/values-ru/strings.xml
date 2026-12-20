@@ -1658,4 +1658,14 @@
     <string name="homePrayerColumns">Столбцы 3D</string>
     <string name="homeSectionChange">Изменить</string>
     <string name="homePrayerSize">Высота карточки</string>
+
+    <!-- Last APK outside Play (Android `direct` build only) -->
+    <string name="apkRetiredTitle">Этот APK больше не работает</string>
+    <string name="apkRetiredMessage">Ənə Muslim теперь обновляется только через Google Play. Чтобы продолжить, установите приложение оттуда.</string>
+    <string name="apkRetiredStepBackup">1. Сохраните на телефон резервную копию закладок, истории и настроек: при удалении этого приложения они стираются.</string>
+    <string name="apkRetiredStepInstall">2. Откройте Google Play. Сначала нажмите там «Удалить», затем «Установить». Если кнопки «Удалить» нет, удалите приложение с телефона и найдите «Ənə Muslim» в Google Play.</string>
+    <string name="apkRetiredStepRestore">3. В новом приложении откройте «Настройки» → «Экспорт &amp; Импорт», нажмите «Импорт» и выберите сохранённый файл.</string>
+    <string name="apkRetiredBackup">Сохранить копию</string>
+    <string name="apkRetiredOpenPlay">Открыть Google Play</string>
+    <string name="apkRetiredBackupDone">Копия сохранена</string>
 </resources>

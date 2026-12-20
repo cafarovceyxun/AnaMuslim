@@ -74,6 +74,34 @@ object RecitationModelManager : RecitationModelSource {
             AppFileSystem.deleteRecursively(AppFileSystem.appFilesDir() / DIR_NAME_LEGACY)
             // Səs mənbəyi dəyişmiş qarilərin köhnə endirmələri — yeni vaxt cədvəli onlarla tutmur.
             STALE_AUDIO_DIRS.forEach { AppFileSystem.deleteRecursively(getRecitationsDir() / it) }
+            migrateReplacedChapters()
+        }
+    }
+
+    /**
+     * Səs dəstinin yalnız **bəzi surələri** yenidən yazılanda (2026-12-21: tərcümə səsində Bəqərə və
+     * Ali-İmran) qalan endirmələri itirməmək üçün köhnə qovluq yeni qovluğa köçürülür, dəyişən
+     * surələr isə silinir — yoxsa köhnə fayl yeni vaxt cədvəli ilə çalınar və işıqlanma sürüşərdi.
+     * Köhnə qovluq köçəndən sonra yoxa çıxır, ona görə bu, cihazda bir dəfə işləyir.
+     */
+    private fun migrateReplacedChapters() {
+        REPLACED_CHAPTERS.forEach { (oldDir, chapters) ->
+            val source = getRecitationsDir() / oldDir
+            if (!AppFileSystem.exists(source)) return@forEach
+
+            val target = getRecitationsDir() / (AUDIO_DIR_OVERRIDES[oldDir] ?: return@forEach)
+            val replaced = chapters
+                .map { StringUtils.formatInvariant(RECITATION_AUDIO_FILENAME_FORMAT_LOCAL, it) }
+                .toSet()
+
+            // Fayl-fayl: yeni qovluqda artıq olan (yeni dəstdən endirilmiş) fayl üstələnmir.
+            AppFileSystem.list(source).forEach { file ->
+                val moved = target / file.name
+                if (file.name !in replaced && !AppFileSystem.exists(moved)) {
+                    AppFileSystem.atomicMove(file, moved)
+                }
+            }
+            AppFileSystem.deleteRecursively(source)
         }
     }
 
@@ -83,8 +111,14 @@ object RecitationModelManager : RecitationModelSource {
      * eynidir — `NNN.mp3`) və işıqlanma səssizcə sürüşərdi. Id isə dəyişmir, çünki seçilmiş qari
      * və ehtiyat nüsxə onu saxlayır.
      */
-    private val AUDIO_DIR_OVERRIDES = mapOf("basfar" to "basfar_archive")
+    private val AUDIO_DIR_OVERRIDES = mapOf(
+        "basfar" to "basfar_archive",
+        TTS_AZ_ID to "${TTS_AZ_ID}_r2",
+    )
     private val STALE_AUDIO_DIRS = listOf("basfar")
+
+    /** Köhnə qovluq → yenidən yazılmış surələr; qalan endirmələr [migrateReplacedChapters] ilə köçür. */
+    private val REPLACED_CHAPTERS = mapOf(TTS_AZ_ID to listOf(2, 3))
 
     private fun audioDirName(reciterId: String) = AUDIO_DIR_OVERRIDES[reciterId] ?: reciterId
 
@@ -509,7 +543,10 @@ object RecitationModelManager : RecitationModelSource {
             fromManifest.none { it.id == bundled.id }
         }
 
-        val all = (fromManifest + missing).onEach { it.applyKnownVoiceNames() }
+        val all = (fromManifest + missing).onEach {
+            it.applyKnownVoiceNames()
+            it.applyBundledSource()
+        }
 
         return AvailableRecitationTranslationsModel(reciters = all)
     }
@@ -529,6 +566,18 @@ object RecitationModelManager : RecitationModelSource {
         reciter = "Mürşüd Yusifoğlu"
     }
 
+    /**
+     * Səs ünvanı və vaxt cədvəli də **koddan** gəlir: cədvəl tətbiqin içindədir, ona görə onunla
+     * tutan səs dəstini yalnız eyni build bilir. Manifest isə köhnə build-lər üçün `v1`-i göstərməkdə
+     * davam edir — onu `v2`-yə çevirmək köhnə tətbiqlərdə yeni Bəqərəni köhnə cədvəllə çalardı.
+     */
+    private fun RecitationTranslationModel.applyBundledSource() {
+        val bundled = bundledTranslationReciters().firstOrNull { it.id == id } ?: return
+        urlTemplate = bundled.urlTemplate
+        timingUrl = bundled.timingUrl
+        timingVersion = bundled.timingVersion
+    }
+
     private fun bundledTranslationReciters(): List<RecitationTranslationModel> = listOf(
         RecitationTranslationModel(
             langCode = "az",
@@ -538,8 +587,10 @@ object RecitationModelManager : RecitationModelSource {
             id = TTS_AZ_ID
             reciter = "Mürşüd Yusifoğlu"
             isDefault = true
+            // v2 (2026-12-21): Bəqərə və Ali-İmran Gemini 3.8 + Schedar ilə yenidən yazıldı, qalan
+            // 112 surə v1-dən olduğu kimi köçürüldü. v1 köhnə build-lər üçün yerində qalır.
             urlTemplate =
-                "https://github.com/cafarovceyxun/AnaMuslim/releases/download/tts-az-quran-v1/{chapNo:%03d}.mp3"
+                "https://github.com/cafarovceyxun/AnaMuslim/releases/download/tts-az-quran-v2/{chapNo:%03d}.mp3"
             // Vaxt cədvəli **paketlə gəlir**: şəbəkədən çəkilsəydi, fayl repoya push olunana
             // qədər ayə sinxronu işləməzdi — telefonda məhz bu baş verdi.
             // ⚠️ **Sıxılmamış saxlanılır.** `.gz` qoyanda resurs qablaşdırması onu açır və
@@ -547,7 +598,8 @@ object RecitationModelManager : RecitationModelSource {
             // axtarıb tapmırdı → cədvəl null → ayə sinxronu yox. `basfar.json` da bu səbəbdən
             // sıxılmamışdır.
             timingUrl = "asset://recitation_timings/tts_az_v1.json"
-            timingVersion = 1
+            // 2 → diskdə keşlənmiş v1 cədvəli rədd edilir (`version < upstream`) və paketdəki oxunur.
+            timingVersion = 2
         },
     )
 

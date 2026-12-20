@@ -132,6 +132,9 @@ class MainActivity : ComponentActivity() {
         
         super.onCreate(savedInstanceState)
 
+        // Closed APK build: `RetiredApk` has already sent the user to its own screen.
+        if (isFinishing) return
+
         // Critical Update Check
         if (UpdateManager.getInstance(this).check4CriticalUpdate()) {
             return

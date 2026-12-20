@@ -354,6 +354,11 @@
             android:name="com.cafarovceyxun.anamuslim.activities.ActivityExportImport"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Opened only by the `direct` build (`RetiredApk`); unreachable in the Play build. -->
+        <activity
+            android:name="com.cafarovceyxun.anamuslim.activities.ActivityApkRetired"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
         <activity
             android:name="com.cafarovceyxun.anamuslim.activities.ActivityAppLogs"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

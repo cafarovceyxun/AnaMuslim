@@ -1642,4 +1642,14 @@
     <string name="homePrayerColumns">3D sütunlar</string>
     <string name="homeSectionChange">Dəyişdir</string>
     <string name="homePrayerSize">Kartın hündürlüyü</string>
+
+    <!-- Last APK outside Play (Android `direct` build only) -->
+    <string name="apkRetiredTitle">Bu APK artıq işləmir</string>
+    <string name="apkRetiredMessage">Ənə Muslim indi yalnız Google Play-dən yenilənir. İstifadəyə davam etmək üçün tətbiqi oradan quraşdırın.</string>
+    <string name="apkRetiredStepBackup">1. Əlfəcinlərin, tarixçənin və ayarların yedəyini alıb faylı telefonda saxlayın: bu tətbiq silinəndə onlar da silinir.</string>
+    <string name="apkRetiredStepInstall">2. Google Play-i açın. Orada əvvəlcə «Sil», sonra «Quraşdır» düyməsinə basın. «Sil» düyməsi yoxdursa, tətbiqi telefondan silin və Google Play-də «Ənə Muslim» axtarın.</string>
+    <string name="apkRetiredStepRestore">3. Yeni tətbiqdə Ayarlar → «Eksport və İmport» bölməsini açın, «İmport» düyməsinə basıb saxladığınız faylı seçin.</string>
+    <string name="apkRetiredBackup">Yedək al</string>
+    <string name="apkRetiredOpenPlay">Google Play-i aç</string>
+    <string name="apkRetiredBackupDone">Yedək saxlanıldı</string>
 </resources>

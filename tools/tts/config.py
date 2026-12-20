@@ -114,7 +114,8 @@ HADITH_BITRATE = "32k"
 # ==================== Yayım ====================
 
 GH_REPO = "cafarovceyxun/AnaMuslim"
-QURAN_TAG = "tts-az-quran-v1"
+# v2 (2026-12-21): 2 və 3 Schedar ilə yenidən yazıldı, qalan 112 surə v1-dən köçürüldü.
+QURAN_TAG = "tts-az-quran-v2"
 HADITH_TAG = "tts-az-hadith-v1"
 RECITER_ID = "tts_az_v1"
 QURAN_URL_TEMPLATE = (
@@ -125,10 +126,18 @@ QURAN_URL_TEMPLATE = (
 # heç vaxt «fayl hələ push olunmayıb» səbəbindən sınmır.
 TIMING_URL = "asset://recitation_timings/tts_az_v1.json"
 
+# ⚠️ Manifest **köhnə build-lər** üçündür və v1-də qalmalıdır: o, tətbiqdəki yazını üstələyir, köhnə
+# build-in paketindəki cədvəl isə v1 səsinə uyğundur. Yeni build ünvanı və cədvəli koddan götürür
+# (`RecitationModelManager.applyBundledSource`).
+MANIFEST_URL_TEMPLATE = (
+    f"https://github.com/{GH_REPO}/releases/download/tts-az-quran-v1/{{chapNo:%03d}}.mp3"
+)
+MANIFEST_TIMING_VERSION = 1
+
 # `assemble.py` cədvəli avtomatik olaraq bura da kopyalayır ki, ikisi sürüşməsin.
 # ⚠️ Sıxılmamış: `.gz` resurs qablaşdırmasında açılır və uzantı itir (tətbiq tapa bilmir).
 BUNDLED_TIMING_PATH = ROOT / "shared/src/commonMain/composeResources/files/recitation_timings/tts_az_v1.json"
-TIMING_VERSION = 1
+TIMING_VERSION = 2
 
 
 def ensure_dirs():

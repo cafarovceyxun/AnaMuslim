@@ -71,6 +71,23 @@ python3 tools/tts/assemble.py --kind quran
 - v1-i təkrarlamaq üçün: `TTS_GROUPED=0 TTS_STYLE_MODE=inline TTS_SEED=` — keş açarları dəyişməyib.
 - Qrup səsi kəsilmir; fasilə yalnız qruplar arasına qoyulur, ayə vaxtları `<hash>.split.json`-dandır.
 
+## Gemini 3.8 — böyük paketlər (2026-12-21)
+
+`grouped.py`-nin yolu 3.8-də işləmir: `systemInstruction` → 400 «Developer instruction is not enabled».
+3.8 Interactions API ilə çağırılır (`/v1beta/interactions`), üslub mətndən ayrı, qısa və sabit
+`speech_metadata.style`-dır. Google-un sənədinə görə uzun üslub təlimatı tembr sürüşməsinin əsas səbəbidir.
+Bir sorğunun həddi 16 384 audio tokendir (≈655 s), ona görə paket ≤7000 simvoldur və rüku sərhədində kəsilir:
+
+```bash
+export GEMINI_API_KEY=...
+python3 tools/tts/packets.py --chapters 2,3 --dry-run
+uv run --with mlx-whisper --with scipy --with lameenc python3 tools/tts/packets.py --chapters 2,3 --voice schedar
+```
+
+Çıxış `build/tts/packets/<səs>/`: `002.mp3` + `002.timings.json`. Mətn ilk işə salınmada `<surə>.source.json`-a
+dondurulur. Yenidən işə salanda hazır paketlər atlanır. ⚠️ Seed nəticəni təkrarlamır. 2:30–61 paketinin üç cəhdində
+bir ayə buraxılmışdı və ya söz təkrarlanmışdı; dördüncü cəhd təmiz çıxdı.
+
 ## Bilinməsi vacib olanlar
 
 - **Keş mətnə bağlıdır.** `build/tts/cache/<hash>.wav` — hash mətn + model + səs +

@@ -1673,4 +1673,14 @@
     <string name="homePrayerColumns">أعمدة ثلاثية الأبعاد</string>
     <string name="homeSectionChange">تغيير</string>
     <string name="homePrayerSize">ارتفاع البطاقة</string>
+
+    <!-- Last APK outside Play (Android `direct` build only) -->
+    <string name="apkRetiredTitle">لم يعد ملف APK هذا يعمل</string>
+    <string name="apkRetiredMessage">أصبح تحديث Ənə Muslim يتم عبر Google Play فقط. لمتابعة الاستخدام ثبّت التطبيق من هناك.</string>
+    <string name="apkRetiredStepBackup">1. احفظ على هاتفك نسخة احتياطية من الإشارات المرجعية والسجل والإعدادات، فهي تُحذف عند إزالة هذا التطبيق.</string>
+    <string name="apkRetiredStepInstall">2. افتح Google Play واضغط هناك «إلغاء التثبيت» أولاً ثم «تثبيت». إذا لم يظهر زر «إلغاء التثبيت» فأزل التطبيق من هاتفك وابحث عن «Ənə Muslim» في Google Play.</string>
+    <string name="apkRetiredStepRestore">3. في التطبيق الجديد افتح الإعدادات ← «التصدير والاستيراد» واضغط «استيراد» واختر الملف الذي حفظته.</string>
+    <string name="apkRetiredBackup">حفظ نسخة احتياطية</string>
+    <string name="apkRetiredOpenPlay">فتح Google Play</string>
+    <string name="apkRetiredBackupDone">تم حفظ النسخة الاحتياطية</string>
 </resources>

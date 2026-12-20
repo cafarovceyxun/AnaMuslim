@@ -21,7 +21,7 @@ object PlayStore {
      * the fallback for devices where the Play app is absent.
      */
     fun link(context: Context, toMarket: Boolean): String {
-        val pkg = context.packageName.removeSuffix(".test")
+        val pkg = context.packageName.removeSuffix(".test").removeSuffix(".apktest")
 
         return if (toMarket) {
             "market://details?id=$pkg"

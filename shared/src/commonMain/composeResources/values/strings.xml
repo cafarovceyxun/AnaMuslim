@@ -1673,4 +1673,14 @@
     <string name="homePrayerColumns">3D columns</string>
     <string name="homeSectionChange">Change</string>
     <string name="homePrayerSize">Card height</string>
+
+    <!-- Last APK outside Play (Android `direct` build only) -->
+    <string name="apkRetiredTitle">This APK no longer works</string>
+    <string name="apkRetiredMessage">Ənə Muslim is now updated only through Google Play. Install it from there to keep using it.</string>
+    <string name="apkRetiredStepBackup">1. Back up your bookmarks, history and settings and save the file on your phone: they are erased when this app is uninstalled.</string>
+    <string name="apkRetiredStepInstall">2. Open Google Play. Press “Uninstall” there first, then “Install”. If there is no “Uninstall” button, remove the app from your phone and find “Ənə Muslim” in Google Play.</string>
+    <string name="apkRetiredStepRestore">3. In the new app open Settings → Export &amp; Import, press “Import” and choose the file you saved.</string>
+    <string name="apkRetiredBackup">Save a backup</string>
+    <string name="apkRetiredOpenPlay">Open Google Play</string>
+    <string name="apkRetiredBackupDone">Backup saved</string>
 </resources>

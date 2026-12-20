@@ -51,6 +51,11 @@ yalnız bu ikisini oxuyur (`AppUpdateChecker` → `decideUpdate`); admin onları
 - ⚠️ **2026.11.15 APK-sı `android` (Play) kanalını oxuyur** — APK kanalından əvvəlkidir. Onu yeniləməyə məcbur
   etmək üçün Play-də yeni buraxılışı dərc et, sonra `android` siyasətinin minimumunu qaldır.
 - Admin yoxlaması `is_release_admin()`-dədir (e-poçt migrasiya zamanı köhnə siyasətdən oxundu, repoda yoxdur).
+- **2026-12-17: APK paylanması bağlandı.** `android` və `android_apk`-da 202612154 dərc olundu, hər iki minimum
+  202612154-dür. APK kanalındakı fayl son «keçid» APK-sıdır (`APK_RETIRED`, `RetiredApk.kt`): tətbiqin yerinə «yedək
+  al → Google Play-dən qur» ekranını göstərir, çünki quraşdırılmış APK-ların düyməsi Play-i aça bilmir. Play imzası
+  fərqlidir, ona görə istifadəçi APK-nı silməlidir. `apk` bucket-indəki `anamuslim-202612154.apk`-nı silmə.
+  Eyni gün iOS-da 2026.12.15 (build 99) dərc olundu, minimum 99.
 - Ehtiyata köçürmə `session_replication_role = replica` ilə gedir — trigger-lər orada işləmir, `app_releases`
   Oracle-dan hazır gəlir. `apk` bucket-indən `.sha256` sidecar və `text/plain` mime-i götürüldü (SHA sətirdədir).
 

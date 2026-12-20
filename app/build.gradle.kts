@@ -71,6 +71,9 @@ android {
         // `android` is the row every installed build before the `direct` type has always read —
         // the Play installs among them — so it stays the Play channel; only `direct` reads its own.
         buildConfigField("String", "UPDATE_PLATFORM", "\"android\"")
+        // Whether this build only tells the user to move to Google Play (`RetiredApk.kt`). On for the
+        // `direct` build type: handing out APKs ended with 2026.12.15.4.
+        buildConfigField("boolean", "APK_RETIRED", "false")
 
         // Yalnız ARM: sherpa-onnx hər ABI üçün 17–33 MB-lıq `.so` gətirir və x86/x86_64 nüsxələri
         // universal APK-nı 131 MB-a qaldırmışdı (62 MB-ı yalnız emulyator/x86 Chromebook üçün).
@@ -145,6 +148,10 @@ android {
             buildConfigField("boolean", "SELF_UPDATE", "true")
             // Its own row, so forcing an APK update never forces Play installs (and back).
             buildConfigField("String", "UPDATE_PLATFORM", "\"android_apk\"")
+            // The last APK: every screen is replaced by "back up, then install from Google Play".
+            // Installed APKs can only fetch another APK (their update button never opens a store),
+            // so this build is how they reach Play. Set to false to hand out working APKs again.
+            buildConfigField("boolean", "APK_RETIRED", "true")
 
             // Self-update test copy: `-PapkTestVersionCode=<n>` turns this into a separate app
             // (`.apktest`, own name) that installs beside the Play app and the debug build, so the
