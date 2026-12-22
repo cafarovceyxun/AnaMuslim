@@ -11,7 +11,7 @@ kotlin = "2.3.20"
 # version: while this said 3.0.1, Gradle upgraded `ktor-client-core` to supabase's 3.0.3 (highest
 # wins) but left `ktor-client-darwin` at 3.0.1, so iOS ran a mismatched engine. The single ref below
 # keeps both engines (Darwin + OkHttp) locked to whatever core version supabase-kt requires.
-ktor = "3.4.3"
+ktor = "3.6.3"
 lifecycle = "2.8.7"
 # JetBrains multiplatform lifecycle (native/iOS publications). Matches the version CMP 1.8.2 already
 # resolves androidx.lifecycle to on iOS; used for the shared `viewModel()` compose helper.
