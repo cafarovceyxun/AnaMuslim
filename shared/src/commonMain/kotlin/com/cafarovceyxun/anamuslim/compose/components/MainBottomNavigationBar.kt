@@ -53,6 +53,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -95,11 +99,16 @@ fun rememberMainNavItems(): List<MainNavItem> = remember {
  *
  * A horizontal drag across the bar walks the tabs the same way a tap does — it only calls [onSelect]
  * with the neighbouring index, so both hosts get it without knowing the gesture exists.
+ *
+ * [hazeState] ekran qrafına `Modifier.hazeSource` ilə verilən həmin obyektdir: panel onun çəkdiyini
+ * bulanıqlaşdırıb öz arxasında göstərir. Default-u yoxdur, çünki mənbəsiz panel sadəcə yarımşəffaf
+ * qalardı və bunu heç nə xəbər verməzdi. Panel mənbənin **içində** yox, yanında durmalıdır.
  */
 @Composable
 fun MainBottomNavigationBar(
     items: List<MainNavItem>,
     selectedIndex: Int,
+    hazeState: HazeState,
     onSelect: (index: Int) -> Unit,
 ) {
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -125,8 +134,13 @@ fun MainBottomNavigationBar(
         contentAlignment = Alignment.BottomCenter
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = colorScheme.surfaceContainer,
+            // `clip` bulanıqlıqdan əvvəl gəlir: Surface-in öz kəsməsi bu modifikatora çatmır və
+            // şüşə panelin yumru künclərindən kənara çıxardı.
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .hazeEffect(state = hazeState, style = navBarGlassStyle()),
+            color = Color.Transparent,
             shadowElevation = 0.dp,
             shape = CircleShape,
             border = BorderStroke(1.dp, colorScheme.outlineVariant.alpha(0.3f))
@@ -301,6 +315,24 @@ fun MainBottomNavigationBar(
         }
     }
 }
+
+/**
+ * Panelin şüşəsi. Rəng qatı ikonların altındakı məzmundan asılı olmadan oxunması üçün qalındır.
+ * Bulanıqlıq olmayan yerdə (Android 11 və köhnə) panel əvvəlki kimi tam qeyri-şəffafdır.
+ */
+@Composable
+private fun navBarGlassStyle(): HazeStyle {
+    val surface = colorScheme.surfaceContainer
+    return HazeStyle(
+        backgroundColor = colorScheme.background,
+        tint = HazeTint(surface.alpha(NAV_BAR_GLASS_TINT)),
+        blurRadius = 24.dp,
+        noiseFactor = 0f,
+        fallbackTint = HazeTint(surface),
+    )
+}
+
+private const val NAV_BAR_GLASS_TINT = 0.5f
 
 /** Shared by the tab row's own padding and the pill's offset arithmetic — they must not drift apart. */
 private val NAV_BAR_HORIZONTAL_PADDING = 8.dp

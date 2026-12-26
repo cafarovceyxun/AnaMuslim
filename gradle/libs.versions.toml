@@ -66,6 +66,13 @@ supabase = "3.6.0"
 # Back-navigation events. Resolved transitively through compose-ui-backhandler; pinned here because
 # the Mac back seam (MacBack.kt) compiles against it directly.
 navigationevent = "1.0.1"
+# Bulanıq şüşə fon (alt panel). 1.7.x-də qalır: 2.x Compose 1.12+ və Kotlin 2.4 ilə qurulub, yəni
+# Gradle-ın «ən yüksək qalib» qaydası ilə bütün Compose-u `composeMultiplatform`-dan yuxarı çəkərdi —
+# iOS-da bu, runtime-da partlayır. Yalnız Compose Multiplatform ilə birlikdə qaldır.
+haze = "1.7.2"
+# Lottie animasiyaları. 2.2.4 məhz Compose 1.11.1 + Kotlin 2.3.20 ilə qurulub; 2.3+ Compose 1.12 və
+# Kotlin 2.4 istəyir — haze ilə eyni səbəbdən yalnız Compose Multiplatform ilə birlikdə qaldır.
+compottie = "2.2.4"
 
 
 [libraries]
@@ -156,6 +163,8 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 roomPaging = { module = "androidx.room:room-paging", version.ref = "room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 paging = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }

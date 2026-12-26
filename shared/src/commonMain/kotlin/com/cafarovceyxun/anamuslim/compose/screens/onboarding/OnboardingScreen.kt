@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.cafarovceyxun.anamuslim.compose.components.common.LottieIcon
 import com.cafarovceyxun.anamuslim.compose.components.common.ReadableWidthColumn
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -94,6 +95,9 @@ import kotlinx.coroutines.launch
 
 /** Tərcümə addımının pager-dəki yeri — «İrəli» burada tərcüməsiz keçidi soruşur. */
 private const val TRANSLATION_PAGE = 2
+
+/** Bildiriş icazəsi səhifəsi — üst nişanı canlı zəngdir. */
+private const val NOTIFICATIONS_PAGE = 4
 
 private val onboardingIcons = listOf(
     Res.drawable.dr_icon_language,
@@ -197,19 +201,42 @@ fun OnboardingScreen(
                 // pages. The status-bar inset it used to carry still has to be reserved.
                 Spacer(modifier = Modifier.statusBarsPadding())
 
+                // Bildiriş səhifəsində nişan böyüyür və zəng çalır: səhifə istifadəçidən icazə istəyir,
+                // zəng isə nəyə icazə istədiyini göstərir. İcazə veriləndə bir dəfə çalıb susur.
+                val isBellPage = page == NOTIFICATIONS_PAGE
+                val tileSize by animateDpAsState(
+                    targetValue = if (isBellPage) 96.dp else 60.dp,
+                    animationSpec = tween(220),
+                    label = "onboardingTile",
+                )
+
                 Box(
                     modifier = Modifier
-                        .size(60.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .size(tileSize)
+                        .clip(RoundedCornerShape(tileSize * 0.3f))
                         .background(colorScheme.primary.copy(alpha = 0.10f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        painter = painterResource(onboardingIcons[page]),
-                        contentDescription = null,
-                        modifier = Modifier.size(30.dp),
-                        tint = colorScheme.primary,
-                    )
+                    val staticIcon = @Composable {
+                        Icon(
+                            painter = painterResource(onboardingIcons[page]),
+                            contentDescription = null,
+                            modifier = Modifier.size(30.dp),
+                            tint = colorScheme.primary,
+                        )
+                    }
+
+                    if (isBellPage) {
+                        LottieIcon(
+                            name = "bell",
+                            tint = colorScheme.primary,
+                            loop = !notificationsSettled,
+                            modifier = Modifier.size(80.dp),
+                            placeholder = staticIcon,
+                        )
+                    } else {
+                        staticIcon()
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -269,7 +296,7 @@ fun OnboardingScreen(
                             1 -> OnboardingThemePage()
                             TRANSLATION_PAGE -> OnboardingTranslationStepPage()
                             3 -> OnboardingTranslationsPage()
-                            4 -> OnboardingNotificationsPage(permission = notificationPermission)
+                            NOTIFICATIONS_PAGE -> OnboardingNotificationsPage(permission = notificationPermission)
                         }
                     }
                 }

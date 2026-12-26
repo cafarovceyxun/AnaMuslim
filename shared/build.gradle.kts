@@ -54,6 +54,11 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             // Multiplatform file I/O (shared AppFileSystem)
             implementation(libs.okio)
+            // Alt panelin bulanıq fonu. `api`: hər iki host `HazeState`-i özü yaradıb ekran qrafına
+            // (`hazeSource`) və panelə verir.
+            api(libs.haze)
+            // Lottie (yalnız `LottieIcon` arxasında).
+            implementation(libs.compottie)
             // DataStore KMP
             implementation(libs.dataStore)
             // KMP core ViewModel (androidx.lifecycle.ViewModel + viewModelScope) for shared view models.

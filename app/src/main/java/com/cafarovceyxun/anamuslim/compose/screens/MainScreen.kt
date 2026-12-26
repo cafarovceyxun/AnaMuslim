@@ -68,6 +68,8 @@ import com.cafarovceyxun.anamuslim.utils.reader.ReaderIntentData
 import com.cafarovceyxun.anamuslim.utils.univ.EditEvent
 import com.cafarovceyxun.anamuslim.utils.univ.EventBus
 import com.cafarovceyxun.anamuslim.utils.univ.SortEvent
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -138,6 +140,9 @@ fun MainScreen(
 
     val playerVisible = playerVisibilityState.isVisible
 
+    // Alt panelin şüşəsi ekran qrafının çəkdiyini bulanıqlaşdırır.
+    val hazeState = rememberHazeState()
+
     CompositionLocalProvider(
         // `activity` (not the nav back-stack entry) so the hadith index and items screens keep
         // sharing one HadithViewModel, as `viewModel<HadithViewModel>(activity)` did before.
@@ -160,7 +165,10 @@ fun MainScreen(
                 startDestination = MainRoutes.HOME,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    // Yalnız panel görünəndə: oxucuda bulanıqlaşdırılacaq heç nə yoxdur, qrafı isə hər
+                    // kadrda ayrıca qata yazmaq pulsuz deyil.
+                    .then(if (showBottomBar) Modifier.hazeSource(hazeState) else Modifier),
                 // Tab -> tab slides in the direction the bar moved (tap or swipe); pushes keep the
                 // zoom-fade, which is what tells a drill-down apart from a sideways move.
                 enterTransition = {
@@ -324,6 +332,7 @@ fun MainScreen(
                 MainBottomNavigationBar(
                     items = rememberMainNavItems(),
                     selectedIndex = selectedIndex,
+                    hazeState = hazeState,
                     onSelect = { index ->
                         val route = tabRoutes[index]
                         if (currentRoute != route) {

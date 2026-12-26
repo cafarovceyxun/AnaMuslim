@@ -213,20 +213,19 @@ enum class Side(val label: String) { RIGHT("sağ"), LEFT("sol") }
 enum class TaharahPicture { FACE, MOUTH, HANDS, ARM, HEAD, FOOT, POUR, SIDES, BODY, STRIKE, BLOW, FACE_WIPE, WIPE_HANDS, KHUFF, QIBLA }
 
 /**
- * İstifadəçinin ağ-qara kadrları (2026-10-04), vektora çevrilmiş — `composeResources/drawable/dr_salah_*.xml`.
+ * Təharət kadrları — namaz pozalarındakı uşağın 3D maketindən çəkilib (2026-12-22, `tools/salah-art/maket3d`),
+ * `composeResources/drawable/dr_salah_*.xml`.
  *
- * - `WUDU_*` — 15 kadrlıq dəstəmaz vərəqi, `tools/salah-content/wudu/split_panels.py`. Yalnız hədisdəki
- *   addımlara uyğun gələnlər götürülüb: qolu ovuşdurmaq, boyun və qulaqlar addım deyil. Sağ/sol vərəqin
- *   sırasındandır (əvvəl sağ).
- * - `TAYAMMUM_*`, `GHUSL_*` — təyəmmüm və qüsl boyama vərəqləri (uşaq fiquru), `tools/salah-art/vector/sheets.py`.
- *   Kitaba uyğunlaşdırılıb: təyəmmümdə fırlanma oxları silinib, üfürmə kadrına hava xətləri çəkilib; qüsldə üz
- *   işarələri silinib. «Sağ, sol, orta» vərəqdə yox idi — «üç ovuc» kadrından qurulub (əllər sağa, sola, ortaya).
+ * - Yalnız hədisdəki addımlar çəkilib: boyun və qulaqlar addım deyil. Sol qol və sol ayaq sağın güzgüsüdür.
+ * - `WUDU_HEAD` / `WUDU_HEAD_BACK` — məshin gedişi və qayıdışı (№ 112), istiqaməti nöqtəli ox göstərir.
+ * - `GHUSL_SIDES` — üç baş yan-yana: 1 sağ, 2 sol, 3 orta.
  */
 enum class TaharahDrawing {
     WUDU_HANDS, WUDU_MOUTH, WUDU_NOSE, WUDU_FACE, WUDU_ARM_RIGHT, WUDU_ARM_LEFT, WUDU_HEAD, WUDU_HEAD_BACK,
     WUDU_FOOT_RIGHT, WUDU_FOOT_LEFT,
     TAYAMMUM_STRIKE, TAYAMMUM_BLOW, TAYAMMUM_FACE, TAYAMMUM_HANDS,
     GHUSL_HANDS, GHUSL_WUDU, GHUSL_HAIR, GHUSL_THREE, GHUSL_SIDES, GHUSL_BODY,
+    KHUFF,
 }
 
 /**

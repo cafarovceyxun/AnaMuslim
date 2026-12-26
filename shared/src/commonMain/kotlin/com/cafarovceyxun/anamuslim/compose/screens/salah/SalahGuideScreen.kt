@@ -89,6 +89,7 @@ import com.cafarovceyxun.anamuslim.resources.dr_salah_ghusl_hands
 import com.cafarovceyxun.anamuslim.resources.dr_salah_ghusl_sides
 import com.cafarovceyxun.anamuslim.resources.dr_salah_ghusl_three
 import com.cafarovceyxun.anamuslim.resources.dr_salah_ghusl_wudu
+import com.cafarovceyxun.anamuslim.resources.dr_salah_khuff
 import com.cafarovceyxun.anamuslim.resources.dr_salah_tayammum_blow
 import com.cafarovceyxun.anamuslim.resources.dr_salah_tayammum_face
 import com.cafarovceyxun.anamuslim.resources.dr_salah_tayammum_hands
@@ -517,9 +518,10 @@ private val TaharahDrawing.drawable: DrawableResource
         TaharahDrawing.GHUSL_THREE -> Res.drawable.dr_salah_ghusl_three
         TaharahDrawing.GHUSL_SIDES -> Res.drawable.dr_salah_ghusl_sides
         TaharahDrawing.GHUSL_BODY -> Res.drawable.dr_salah_ghusl_body
+        TaharahDrawing.KHUFF -> Res.drawable.dr_salah_khuff
     }
 
-/** İstifadəçinin kadrı (dəstəmaz, təyəmmüm, qüsl) — vektor, xəttin rəngi mövzudan gəlir (tünd rejimdə açıq olur). */
+/** Maket kadrı (dəstəmaz, təyəmmüm, qüsl, xuff) — vektor, xəttin rəngi mövzudan gəlir (tünd rejimdə açıq olur). */
 @Composable
 private fun TaharahDrawingImage(drawing: TaharahDrawing, contentDescription: String?, modifier: Modifier = Modifier) {
     Image(
@@ -847,7 +849,10 @@ private fun TayammumPage(byTopic: Map<String, List<GuideEvidence>>, actions: Evi
 @Composable
 private fun KhuffPage(byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions, onBack: () -> Unit) {
     GuidePage(title = "Xufflara məsh", onBack = onBack) {
-        ArtImage(TaharahPicture.KHUFF.art, contentDescription = "Xufflara məsh", corner = 20)
+        TaharahDrawingImage(
+            TaharahDrawing.KHUFF, "Xufflara məsh",
+            Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(20.dp)).background(colorScheme.surface).padding(16.dp),
+        )
         TopicQuotes(byTopic.of(SalahTopic.KHUFF_WIPE), actions)
         GuideSectionTitle("Müddət")
         GuideCard {

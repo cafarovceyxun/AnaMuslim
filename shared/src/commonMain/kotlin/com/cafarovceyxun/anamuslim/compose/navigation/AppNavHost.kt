@@ -62,6 +62,7 @@ fun AppNavHost(
     startDestination: AppDestination = AppDestination.About,
     navController: NavHostController = rememberNavController(),
     onOpenInReader: (chapterNo: Int, fromVerse: Int, toVerse: Int) -> Unit = { _, _, _ -> },
+    modifier: Modifier = Modifier,
 ) {
     // iOS reads this for its back-button action (Android uses the OnBackPressedDispatcher and
     // ignores it). Remembered so its identity is stable and the static local does not invalidate
@@ -80,6 +81,7 @@ fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        modifier = modifier,
         // Only tab -> tab moves are animated by direction; everything else keeps the library's fade,
         // so a push still reads as a push.
         enterTransition = {

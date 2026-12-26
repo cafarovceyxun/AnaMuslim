@@ -1,0 +1,28 @@
+// Mürəkkəb sahəsi → hamar Bezye yolları. Kontur piksel altı dəqiqliklə götürülür, qövs boyu hamarlanır, sonra kubik əyrilərə oturdulur.
+#pragma once
+#include "engine.h"
+#include <unordered_map>
+struct P2{D x,y;}; inline P2 operator+(P2 a,P2 b){return{a.x+b.x,a.y+b.y};} inline P2 operator-(P2 a,P2 b){return{a.x-b.x,a.y-b.y};} inline P2 operator*(P2 a,D s){return{a.x*s,a.y*s};} inline D dt(P2 a,P2 b){return a.x*b.x+a.y*b.y;} inline D ln(P2 a){return hypot(a.x,a.y);} inline P2 nm(P2 a){D l=ln(a);return l>1e-12?a*(1/l):P2{1,0};}
+// Səviyyə xətti (marching squares); kadrın kənarında bağlanır.
+inline vector<vector<P2>> contours(const vector<float>&A,int W,int H,float iso){ int w=W+2,h=H+2; auto f=[&](int x,int y)->float{ return (x<1||y<1||x>W||y>H)?0.f:A[(size_t)(y-1)*W+x-1]; };
+  std::unordered_map<int64_t,std::pair<int64_t,P2>> nx; auto key=[&](int x,int y,int d){return ((int64_t)y*w+x)*2+d;}; // d=0 üfüqi kənar, 1 şaquli
+  auto pt=[&](int x,int y,int d){ float a=f(x,y),b=d?f(x,y+1):f(x+1,y); D t=(iso-a)/(b-a); return d?P2{x-.5,y-.5+t}:P2{x-.5+t,y-.5}; };
+  for(int y=0;y+1<h;y++)for(int x=0;x+1<w;x++){ bool a=f(x,y)>iso,b=f(x+1,y)>iso,c=f(x+1,y+1)>iso,d=f(x,y+1)>iso; int m=a|b<<1|c<<2|d<<3; if(m==0||m==15)continue; int64_t T=key(x,y,0),R=key(x+1,y,1),B=key(x,y+1,0),L=key(x,y,1); auto pp=[&](int64_t k){int d2=k&1;int64_t q=k>>1;return pt((int)(q%w),(int)(q/w),d2);}; auto e=[&](int64_t u,int64_t v){nx[u]={v,pp(u)};};
+    switch(m){case 1:e(L,T);break;case 2:e(T,R);break;case 3:e(L,R);break;case 4:e(R,B);break;case 5:e(L,T);e(R,B);break;case 6:e(T,B);break;case 7:e(L,B);break;case 8:e(B,L);break;case 9:e(B,T);break;case 10:e(T,R);e(B,L);break;case 11:e(B,R);break;case 12:e(R,L);break;case 13:e(R,T);break;case 14:e(T,L);break;} }
+  vector<vector<P2>> o; while(!nx.empty()){ auto it=nx.begin(); int64_t s=it->first,k=s; vector<P2> c; while(true){auto j=nx.find(k); if(j==nx.end())break; c.push_back(j->second.second); int64_t n=j->second.first; nx.erase(j); k=n; if(k==s)break;} if(c.size()>8)o.push_back(c);} return o; }
+inline D area(const vector<P2>&c){D a=0;for(size_t i=0;i<c.size();i++){P2 p=c[i],q=c[(i+1)%c.size()];a+=p.x*q.y-q.x*p.y;}return a/2;}
+inline vector<P2> resample(const vector<P2>&c,D step){ D L=0;int n=c.size();for(int i=0;i<n;i++)L+=ln(c[(i+1)%n]-c[i]); int m=std::max(12,(int)lround(L/step)); vector<P2> o; D s=L/m,acc=0,next=0; for(int i=0;i<n&&(int)o.size()<m;i++){P2 a=c[i],b=c[(i+1)%n];D l=ln(b-a);while(next<=acc+l&&(int)o.size()<m){D t=l>0?(next-acc)/l:0;o.push_back(a+(b-a)*t);next+=s;}acc+=l;} return o; }
+// Taubin: hamarlayır, amma büzüşdürmür. Kadrın kəsik kənarındakı nöqtələr yerində qalır.
+inline void taubin(vector<P2>&c,int it,int W,int H){ int n=c.size(); vector<char> fx(n); for(int i=0;i<n;i++)fx[i]=c[i].x<2||c[i].y<2||c[i].x>W-2||c[i].y>H-2; for(int k=0;k<it*2;k++){D l=k&1?-.53:.5;vector<P2> o=c;for(int i=0;i<n;i++)if(!fx[i])o[i]=c[i]+((c[(i+1)%n]+c[(i+n-1)%n])*.5-c[i])*l;c=o;} }
+struct Bez{P2 a,b,c,d;};
+inline P2 bz(const Bez&q,D t){D u=1-t;return q.a*(u*u*u)+q.b*(3*u*u*t)+q.c*(3*u*t*t)+q.d*(t*t*t);}
+inline void fit(const vector<P2>&p,int i0,int i1,P2 t1,P2 t2,D tol,vector<Bez>&out){ int n=i1-i0+1; int N=p.size(); auto g=[&](int i){return p[((i%N)+N)%N];}; P2 a=g(i0),d=g(i1); if(n<=2){D l=ln(d-a)/3;out.push_back({a,a+t1*l,d+t2*l,d});return;}
+  vector<D> u(n);u[0]=0;for(int i=1;i<n;i++)u[i]=u[i-1]+ln(g(i0+i)-g(i0+i-1));D L=u[n-1];for(auto&v:u)v/=L; Bez q; int wi=0; for(int it=0;it<5;it++){ D c00=0,c01=0,c11=0,x0=0,x1=0; for(int i=0;i<n;i++){D t=u[i],s=1-t,b0=s*s*s,b1=3*s*s*t,b2=3*s*t*t,b3=t*t*t;P2 A1=t1*b1,A2=t2*b2;c00+=dt(A1,A1);c01+=dt(A1,A2);c11+=dt(A2,A2);P2 r=g(i0+i)-(a*(b0+b1)+d*(b2+b3));x0+=dt(A1,r);x1+=dt(A2,r);} D de=c00*c11-c01*c01,al=0,be=0;if(fabs(de)>1e-9){al=(x0*c11-x1*c01)/de;be=(c00*x1-c01*x0)/de;} if(al<L*.02||be<L*.02||al>L*1.5||be>L*1.5)al=be=L/3; q={a,a+t1*al,d+t2*be,d}; D w=0;wi=n/2;for(int i=1;i<n-1;i++){D e=ln(bz(q,u[i])-g(i0+i));if(e>w){w=e;wi=i;}} if(w<tol){out.push_back(q);return;} if(w>tol*6)break;
+    for(int i=1;i<n-1;i++){D t=u[i],s=1-t;P2 r=bz(q,t)-g(i0+i),d1=((q.b-q.a)*(s*s)+(q.c-q.b)*(2*s*t)+(q.d-q.c)*(t*t))*3,d2=((q.c-q.b*2+q.a)*s+(q.d-q.c*2+q.b)*t)*6;D de2=dt(d1,d1)+dt(r,d2);if(fabs(de2)>1e-9)u[i]=clamp(t-dt(r,d1)/de2,0,1);} }
+  wi=clamp(wi,1,n-2); P2 tc=nm(g(i0+wi-2)-g(i0+wi+2)); fit(p,i0,i0+wi,t1,tc,tol,out); fit(p,i0+wi,i1,tc*-1,t2,tol,out); }
+struct Vec{ D w,h; string d; int n=0; };
+// crop=true → boş kənarlar atılır (bədənin kadrla kəsildiyi tərəf olduğu kimi qalır). outH — vektorun hündürlüyü.
+inline Vec trace(const vector<float>&A,int W,int H,D R,D outH){ auto cs=contours(A,W,H,.42f); vector<vector<P2>> k; D x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(auto&c:cs){ if(fabs(area(c))<R*R*1.6)continue; auto r=resample(c,std::max(1.0,R*.28)); taubin(r,14,W,H); for(auto&p:r){x0=std::min(x0,p.x);y0=std::min(y0,p.y);x1=std::max(x1,p.x);y1=std::max(y1,p.y);} k.push_back(r);} 
+  D m=R*.6; x0=std::max(0.0,x0-m);y0=std::max(0.0,y0-m);x1=std::min((D)W,x1+m);y1=std::min((D)H,y1+m); D s=outH/H; Vec v; v.w=(x1-x0)*s;v.h=(y1-y0)*s; char b[160]; auto F=[&](D z){ char t[32]; snprintf(t,32,"%.2f",z); string q=t; while(q.back()=='0')q.pop_back(); if(q.back()=='.')q.pop_back(); if(q=="-0")q="0"; return q; }; (void)b;
+  for(auto&c:k){ int n=c.size(); vector<Bez> o; int half=n/2; auto g=[&](int i){return c[((i%n)+n)%n];}; P2 ta=nm(g(2)-g(-2)),tb=nm(g(half+2)-g(half-2)); fit(c,0,half,ta,tb*-1,R*.055,o); fit(c,half,n,tb,ta*-1,R*.055,o); auto X=[&](P2 p){return F(clamp((p.x-x0)*s,0,v.w))+" "+F(clamp((p.y-y0)*s,0,v.h));}; auto Y=[&](P2 p){return F((p.x-x0)*s)+" "+F((p.y-y0)*s);}; /* qol sıxılmır, yoxsa əyri yastılanır */ v.d+="M"+X(o[0].a); for(auto&q:o){v.d+="C"+Y(q.b)+" "+Y(q.c)+" "+X(q.d);v.n++;} v.d+="Z"; }
+  return v; }

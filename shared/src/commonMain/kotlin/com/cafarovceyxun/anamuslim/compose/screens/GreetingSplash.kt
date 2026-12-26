@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cafarovceyxun.anamuslim.compose.components.common.LottieIcon
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.theme.arabicFontFamily
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -121,19 +122,30 @@ fun GreetingSplash(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 32.dp),
         ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_launcher_foreground),
-                contentDescription = stringResource(Res.string.app_name),
-                modifier = Modifier
-                    .size(112.dp)
-                    .graphicsLayer {
-                        alpha = logoAlpha.value
-                        scaleX = logoScale.value
-                        scaleY = logoScale.value
-                    },
-            )
+            Box(Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+                // Loqonun ətrafında özünü çəkən nazik halqa. Salamlama onu gözləmir: fayl gec
+                // oxunsa halqa yarımçıq qalıb səhnə ilə birlikdə sönür, açılış uzanmır.
+                LottieIcon(
+                    name = "greeting",
+                    tint = colorScheme.primary.alpha(0.7f),
+                    loop = false,
+                    modifier = Modifier.fillMaxSize(),
+                )
 
-            Spacer(Modifier.height(28.dp))
+                Image(
+                    painter = painterResource(Res.drawable.ic_launcher_foreground),
+                    contentDescription = stringResource(Res.string.app_name),
+                    modifier = Modifier
+                        .size(112.dp)
+                        .graphicsLayer {
+                            alpha = logoAlpha.value
+                            scaleX = logoScale.value
+                            scaleY = logoScale.value
+                        },
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
 
             Text(
                 text = SALAM_ARABIC,

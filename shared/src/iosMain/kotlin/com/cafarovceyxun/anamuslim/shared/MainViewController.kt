@@ -56,6 +56,9 @@ import com.cafarovceyxun.anamuslim.compose.utils.LocalAppViewModelStoreOwner
 import com.cafarovceyxun.anamuslim.compose.utils.appLocaleFlow
 import com.cafarovceyxun.anamuslim.compose.utils.wrapForMacBack
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.AppPreferences
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 import platform.UIKit.UIViewController
 
@@ -167,8 +170,17 @@ private fun composeRoot(): UIViewController = ComposeUIViewController {
                         return@ForceUpdateGate
                     }
 
+                    // Alt panelin şüşəsi ekran qrafının çəkdiyini bulanıqlaşdırır — yalnız panel
+                    // görünən ekranlarda, çünki qrafı ayrıca qata yazmaq pulsuz deyil.
+                    val hazeState = rememberHazeState()
+                    val backStackEntry by navController.currentBackStackEntryAsState()
+                    val showsTabBar = backStackEntry?.destination
+                        ?.let { current -> tabDestinations.any { (matches, _) -> matches(current) } }
+                        ?: false
+
                     Box(Modifier.fillMaxSize()) {
                         AppNavHost(
+                            modifier = if (showsTabBar) Modifier.hazeSource(hazeState) else Modifier,
                             startDestination = AppDestination.Home,
                             navController = navController,
                             onOpenInReader = { chapterNo, fromVerse, _ ->
@@ -182,7 +194,7 @@ private fun composeRoot(): UIViewController = ComposeUIViewController {
                             },
                         )
 
-                        BottomTabBar(navController, Modifier.align(Alignment.BottomCenter))
+                        BottomTabBar(navController, hazeState, Modifier.align(Alignment.BottomCenter))
                         RecitationMiniPlayerHost(navController)
 
                         // Hosted here rather than on a screen so the launch is counted once per app
@@ -275,7 +287,11 @@ private val tabDestinations: List<Pair<(NavDestination) -> Boolean, () -> AppDes
  * sub-page) take the full height, matching Android, where `showBottomBar` is computed the same way.
  */
 @Composable
-private fun BottomTabBar(navController: NavHostController, modifier: Modifier) {
+private fun BottomTabBar(
+    navController: NavHostController,
+    hazeState: HazeState,
+    modifier: Modifier,
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination: NavDestination? = backStackEntry?.destination
 
@@ -288,6 +304,7 @@ private fun BottomTabBar(navController: NavHostController, modifier: Modifier) {
         MainBottomNavigationBar(
             items = rememberMainNavItems(),
             selectedIndex = selectedIndex,
+            hazeState = hazeState,
             onSelect = { index ->
                 if (index != selectedIndex) {
                     navController.navigate(tabDestinations[index].second()) {

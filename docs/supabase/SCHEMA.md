@@ -1,5 +1,18 @@
 # Supabase sxemi — 2026-10-03 (son miqrasiyadan sonra; məlumat 2026-10-06)
 
+> **2026-12-21 — «Səbilur-Rəşad» cildi (`sr1`), sxem dəyişmədi.** «سبيل الرشاد»ın (əs-Seyyid Əbul-Məati ən-Nuri və Mahmud
+> Muhəmməd Xəlil) azərbaycanca tərcüməsinin ilk dalğası: № 1–810 (İman, Təharət, Namaz, Cənazələr, Zəkat, Oruc) — 7 kitab,
+> 117 bab, 132 alt-bab, `hadith` id 5828–6637. Kitabdakı «əbvab» bölməsi = bab, onun içindəki bab = alt-bab; bölmənin ilk
+> babından əvvəlki hədislər bölmə adlı alt-babdadır (tətbiq babda ya alt-bab, ya birbaşa hədis göstərir). `hadith_no` =
+> kitabdakı ümumi nömrə, `name_ar` hər səviyyədə dolu, `source` = mətndəki mənbə sətirləri («Buxari-142; Muslim-…»).
+> Tərcümə süni intellektlədir (cildin `description`-ında yazılıb). Skriptlər `tools/hadith-compare/out/tercume/`
+> (gitignore): `bablar_qur.py` → `cild_qur.py` → `sr1_import.sql`.
+> **Dalğa 2 (2026-12-21):** 8-ci kitab `sr1b08` «Həcc kitabı» — № 811–967, 37 bab, 10 alt-bab, id 6638–6794 (`cild_qur2.py` →
+> `sr1_dalga2.sql`); № 646/647/741-in `text_az`-ı düzəldildi, təsvir «№ 1–967».
+> **Dalğa 3 (2026-12-22):** `sr1b09` Nikah, `sr1b10` Talaq, `sr1b11` Qul azad etmə, `sr1b12` Müamilələr — № 968–1203, 57 bab,
+> 23 alt-bab, id 6795–7030 (`cild_qur3.py` → `sr1_dalga3.sql`); mövcud hədislər dəyişmədi, təsvir «№ 1–1203». Növbəti dalğalar
+> eyni cildə əlavə olunacaq.
+
 > **2026-11-23 — «Müminlerin Yolu (Türkçe)» cildi (`my1`), sxem dəyişmədi.** `t.me/muminlerinyolu` kanalından (sahibinin
 > icazəsi ilə) 633 türkcə hədis + 19 «zəif rəvayət» bəyanı: 35 kitab, 361 bab, `hadith` id 5175–5827 (5722–5824 kanalın
 > Muheymin PDF-lərindən: oruc, əmirlik, hədlər, qurban, zühd; `extract_files → finalize_files → build_append`). Kitab/bab adları

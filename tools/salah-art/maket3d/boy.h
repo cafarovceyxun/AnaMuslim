@@ -1,0 +1,63 @@
+// Rəngli 3D uşaq (qawmah_boy dizaynı): üzsüz, yana daranmış saç, dik yaxalı köynək, şalvar, ayaqyalın.
+// Əl, ayaq, qol İK-sı və əşyalar ../maket/body.h-dən gəlir; burada yalnız rəngli variantın geyimi və başıdır.
+#pragma once
+#include "../maket/body.h"
+struct Fold { V o,u; D w,amp,freq; D R=.19; };                       // dirsək/qurşaq qırışı: o ətrafında, u boyunca dalğa
+inline void bound(Part&P,V c,D r){ P.bc=c; P.br=r; }
+struct Kid { Scene S; Boy B; int shirt=-1,pants=-1; vector<Fold> folds; };
+const D HP1=13; inline D hairPhase(V q){ return atan2(q.x+.10,q.z+.10)*HP1+q.y*4+1.2*sin(q.y*5); }
+inline Part mk(const char*n,D k=0,D k0=-1){ Part p; p.name=n; p.k=k; p.k0=k0; return p; }
+inline void init(Kid&K){ K.S.parts.reserve(300); K.shirt=K.S.add(mk("shirt",.05,.22)); K.pants=K.S.add(mk("pants",.05,.12)); K.B.cloth=K.shirt; }
+#define SH K.S.parts[K.shirt]
+#define PT K.S.parts[K.pants]
+inline void torso(Kid&K,Frame hip,D lean){ Part&C=SH; Boy&B=K.B; B.hip=hip; B.lean=lean; Frame T{mul(hip.R,rotX(lean)),hip.o}; B.chest=T;
+  C.rc(0,T.at(0,.05,0),T.at(0,.74,0),.265,.215); C.rc(0,T.at(-.11,.08,0),T.at(-.12,.80,0),.200,.160); C.rc(0,T.at(.11,.08,0),T.at(.12,.80,0),.200,.160);
+  C.rc(0,T.at(-.20,.905,-.01),T.at(.20,.905,-.01),.120,.120); C.p.push_back({}); C.p.pop_back();
+  B.shoulder[0]=T.at(-.265,.905,0); B.shoulder[1]=T.at(.265,.905,0); C.ks={-1,.045,.045,.10,.10,.05,.05}; }
+// Dik yaxalıq, düymə zolağı və iki düymə — sinənin öz səthinə oturdulur.
+inline void collar(Kid&K,Frame hd){ Boy&B=K.B; Frame T=B.chest; Part C=mk("collar"); C.line=.9; V a=T.at(0,.985,.012),b=T.at(0,1.115,.030); V ax=norm(b-a); C.fn(0,[=](V p){ D o=sdCappedCone(p,a,b,.200,.178)-.012,i=sdCappedCone(p,a-ax*.1,b+ax*.1,.196,.160); V q=T.loc(p); D notch=sdBox(V{q.x,q.y-1.13,q.z-.2},V{.014+.16*std::max(0.0,q.y-1.04),.10,.12},.004); return std::max(std::max(o,-i),-notch); }); bound(C,T.at(0,1.05,.02),.36); K.S.add(C);
+  Part sh=SH; sh.nsub=1; for(auto&q:sh.p) sh.nsub=std::max(sh.nsub,q.sub+1); auto surf=[sh,T](D x,D y){ D z=.6; for(int i=0;i<60;i++){int s; D d=sh.eval(T.at(x,y,z),s); if(d<.0008)break; z-=d*.9;} return z; };
+  Part P=mk("placket"); P.line=.72; P.fn(0,[=](V p){ int s; V q=T.loc(p); D d=fabs(sh.eval(p,s)-.004)-.014; D bx=sdBox(V{q.x,q.y-.80,q.z-.25},V{.030,.215,.3},.022); return std::max(d,bx); }); bound(P,T.at(0,.80,.22),.38); K.S.add(P);
+  for(int i=0;i<2;i++){ D y=.90-i*.17,z=surf(0,y); D z2=surf(0,y-.03); V n=norm(T.dir(0,(z2-z)/.03,1)); V o=T.at(0,y,z)+n*.020; Part b=mk("button",.0); b.line=.62; b.fn(0,[=](V p){ D d=sdCappedCone(p,o-n*.006,o+n*.010,.022,.022)-.006; D r=dot(p-o,n); V t=p-o-n*r; D dip=len(V{len(t)-.0,r-.026,0})-.016; return std::max(d,-dip); }); b.crease=false; bound(b,o,.05); K.S.add(b); } (void)hd; }
+// Baş: yumru kəllə, yanaqdan çənəyə daralan üz (üzsüz), ortada yüngül göz çökəyi ki, yandan siluet canlı görünsün.
+inline D skull(V q){ D c=sdRoundCone(q,V{0,.615,-.055},V{0,.620,.005},.408,.398); D jaw=sdEll(q-V{0,.375,.060},V{.300,.335,.292}); D d=smin(c,jaw,.10); for(int s=-1;s<=1;s+=2) d=smin(d,len(q-V{s*.150,.330,.170})-.165,.09); d=smin(d,len(q-V{0,.125,.190})-.100,.10); return d; }
+inline void head(Kid&K,Frame hd,bool kufi=false){ (void)kufi; Boy&B=K.B; Scene&S=K.S; B.head=hd; Part P=mk("skin",.0,.0); V nb=B.chest.at(0,.97,.005);
+  P.fn(0,[=](V p){return skull(hd.loc(p));}); P.ks={-1,.012,.012};
+  Frame ef[2]; for(int s=-1;s<=1;s+=2){ Frame e{mul(hd.R,mul(rotY(-s*24),rotZ(-s*10))),hd.at(s*.412,.400,-.045)}; ef[s>0]=e; P.fn(s<0?1:2,[e,s](V p){ V q=e.loc(p); D o=sdEll(q-V{0,.012,0},V{.052,.100,.078}); o=smin(o,len(q-V{-s*.006,-.068,.016})-.040,.04); D bowl=sdEll(V{q.x-s*.046,q.y-.010,q.z-.010},V{.034,.066,.046}); return -smin(-o,bowl,.025); }); }
+  bound(P,hd.at(0,.5,0),.72); B.headP=S.add(P);
+  Part N=mk("skin",0,.05); N.rc(0,nb,hd.at(0,.24,-.075),.138,.122); S.add(N);
+  // Saç: kəlləyə yaxın qat + dəstələr
+  Part H=mk("hair",.0); auto hl=[](D th){ D a=fabs(th); return a<34?.735:a<64?.735-(a-34)*.0040:a<78?.615-(a-64)*.0090:a<108?.455:a<122?.455-(a-108)*.0140:.235+.052*fabs(2*(a/19-floor(a/19))-1)+.012*sin(a*.21); };
+  H.fn(0,[=](V p){ V q=hd.loc(p); D c=sdRoundCone(q,V{0,.622,-.060},V{0,.628,-.005},.436,.424); c=smin(c,sdEll(q-V{0,.400,-.130},V{.325,.260,.262}),.10); D th=atan2(q.x,q.z+.03)*180/PI; D cut=(hl(th)-q.y)*.80; D rr=smooth(.05,.24,hypot(q.x+.03,q.z+.10)); D cs=.5+.5*cos(hairPhase(q)); D g=.010*rr*cs*cs*cs; D th2=fabs(th); return -smin(-(c+g),-cut,th2>118?.012:.030); });
+  H.creases.push_back([=](V p,D&w){ V q=hd.loc(p); D f=hairPhase(q)/(2*PI); int i=(int)floor(f); int n=(int)lround(f); D rr=smooth(.12,.28,hypot(q.x+.03,q.z+.10)); D lo=.56+.10*sin(n*2.3),hi=.95+.05*sin(n*1.3); w=n%2?0:rr*smooth(lo,lo+.16,q.y)*(1-smooth(hi-.16,hi,q.y))*.7; return i; });
+  auto on=[&](D th,D y,D k){ D t=th*PI/180; D yy=clamp((y-.622)/.418,-.98,.98); D c=sqrt(1-yy*yy)*.418; if(y<.5) c=std::max(c,.345+.10*(y-.3)); return hd.at(sin(t)*c*k,y,cos(t)*c*k-.03); };
+  auto lock=[&](int id,vector<V> v,D r0,D r1,D r2){ auto c=spline(v,7); int n=c.size(); for(int i=0;i+1<n;i++){ auto R=[&](int j){D u=(D)j/(n-1);return u<.42?r0+(r1-r0)*(u/.42):r1+(r2-r1)*pow((u-.42)/.58,1.25);}; H.rc(id,c[i],c[i+1],R(i),R(i+1)); } };
+  // çolka: beş iri dəstə, bir istiqamətə daranıb, ucları iti
+  lock(1,{on(36,.94,.99),on(20,.89,1.03),on(2,.78,1.07),on(-12,.600,1.06)},.045,.075,.005);
+  lock(2,{on(46,.92,.99),on(38,.85,1.03),on(26,.74,1.07),on(14,.610,1.06)},.045,.070,.005);
+  lock(3,{on(20,.98,.99),on(-6,.92,1.02),on(-26,.79,1.06),on(-37,.590,1.05)},.045,.078,.005);
+  lock(4,{on(4,.99,.99),on(-32,.91,1.01),on(-52,.75,1.04),on(-60,.545,1.05)},.045,.076,.005);
+  lock(5,{on(-24,.98,.99),on(-60,.86,1.00),on(-74,.69,1.01),on(-75,.500,1.03)},.040,.058,.006);
+  lock(6,{on(54,.91,.99),on(56,.82,1.02),on(48,.71,1.06),on(38,.590,1.05)},.045,.066,.005);
+  lock(7,{on(60,.90,.99),on(70,.78,1.01),on(70,.67,1.04),on(61,.545,1.05)},.045,.062,.005);
+  lock(8,{on(70,.88,.99),on(82,.74,1.00),on(80,.64,1.01),on(76,.500,1.03)},.040,.052,.006);
+  H.ks={-1}; for(int k=0;k<8;k++) H.ks.push_back(k==4||k==7?.040:.014); bound(H,hd.at(0,.6,-.02),.72); S.add(H);
+  for(int s=-1;s<=1;s+=2){ Frame e=ef[s>0]; S.strokes.push_back({{e.at(s*.045,.018,.050),e.at(s*.050,.066,.026),e.at(s*.052,.064,-.016),e.at(s*.052,.016,-.036),e.at(s*.050,-.038,-.014)},.62,-1,false,false,.09}); S.strokes.push_back({{e.at(s*.040,.014,.010),e.at(s*.040,-.010,-.006),e.at(s*.040,-.036,.010)},.5,-1,false,false,.09}); } }
+// Qol: uzun qol (mancetli) və ya dirsəkdən yuxarı çırmalı.
+inline void arm(Kid&K,int side,Arm A){ Boy&B=K.B; Scene&S=K.S; Part&C=SH; V s=B.shoulder[side],w; if(A.touch){ auto&HP_=S.parts[B.headP]; int n=1; for(auto&q:HP_.p)n=std::max(n,q.sub+1); HP_.nsub=n; Part*Hr=nullptr; for(auto&q:S.parts) if(q.name=="hair") Hr=&q; if(Hr){int m=1;for(auto&q:Hr->p)m=std::max(m,q.sub+1);Hr->nsub=m;} V pn=handFrame(A.wrist,A.h,side).R.z; for(int it=0;it<9;it++){ Part T; addHand(T,A.wrist,A.h,side); D g=1e9; int ss; auto ev=[&](V p){D d=HP_.eval(p,ss); if(Hr)d=std::min(d,Hr->eval(p,ss)); return d;}; for(auto&q:T.p){ if(q.k==RC){g=std::min(g,ev(q.a)-q.r1);g=std::min(g,ev(q.b)-q.r2);} else g=std::min(g,ev(q.f.o)-q.rnd-.012);} A.wrist=A.wrist+pn*(g*.8+.002);} }
+  V e=ik(s,A.wrist,A.hint,UA*A.len,FA*A.len,w); B.elbow[side]=e; Part P=mk("skin",0,.06); P.ks={-1,.03,.03,.03,.03,.05}; int cs=side+1; addHand(P,w,A.h,side); Frame hf=handFrame(w,A.h,side); V u=norm(e-s),f=norm(w-e);
+  if(A.rolled){ P.rc(0,mix(s,e,.4),e,.098,.088); P.rc(0,e,mix(e,w,.92),.090,.066); P.rc(0,mix(e,w,.9),hf.at(0,.06,0),.066,.052); C.rc(cs,s,mix(s,e,.42),.150,.140); C.cc(cs,mix(s,e,.2),mix(s,e,.62),.145,.142,.03); Part R=mk("cuff",.02); R.cc(0,mix(s,e,.55),mix(s,e,.80),.150,.147,.040); R.cc(1,mix(s,e,.50),mix(s,e,.64),.158,.156,.035); R.ks={-1,.01}; S.add(R); K.folds.push_back({mix(s,e,.35),u,.13,.007,60}); }
+  else { P.rc(0,mix(e,w,.6),w,.070,.064); P.rc(0,w,hf.at(0,.06,0),.064,.052); C.rc(cs,s,e,.138,.122); V c=mix(e,w,.84); C.rc(cs,e,mix(e,c,.6),.122,.118); C.cc(cs,mix(e,c,.3),c,.124,.112,.02); Part R=mk("cuff"); V c2=mix(e,w,1.0); R.fn(0,[=](V p){ V a=c-f*.012; D o=sdCappedCone(p,a,c2,.108,.106)-.012,i=sdCappedCone(p,a+f*.03,c2+f*.2,.094,.092); return std::max(o,-i); }); bound(R,c,.24); S.add(R); D bend=1-dot(u,f); V m=e; K.folds.push_back({m,norm(u+f),.17,.005+.010*std::min(1.0,bend),48}); K.folds.push_back({mix(e,c,.75),f,.10,.006,70}); }
+  B.armP[side]=S.add(P); }
+// Köynəyin ətəyi və qırış yerdəyişməsi
+inline void skirt(Kid&K,D hem=.80){ Frame f; f.o={K.B.hip.o.x,0,K.B.hip.o.z}; f.R=K.B.hip.R; Part&C=SH; D top=K.B.hip.o.y+.30; C.fn(0,[=](V p){ V q=f.loc(p); D a=atan2(q.x,q.z),t=clamp((top-q.y)/(top-hem),0,1.1); V r{q.x,q.y,q.z/.74}; D wob=.011*t*(sin(a*5+.7)+.6*sin(a*9+2)); D d=(sdCappedCone(r,V{0,hem+.02,0},V{0,top,0},.400,.262)-.02-wob)*.74; D slit=sdBox(V{fabs(q.x)-.42,q.y-hem+.02,q.z+.02},V{.12,.20*1.0,.004+.05*std::max(0.0,(hem+.20-q.y))},.003); return std::max(d,-slit); }); bound(C,K.B.chest.at(0,.45,0),1.75); }
+inline void legsUp(Kid&K,D hem=.80){ skirt(K,hem); Frame f; f.o={K.B.hip.o.x,0,K.B.hip.o.z}; f.R=K.B.hip.R; for(int s=0;s<2;s++){ D x=s?1:-1; V a=f.at(x*.155,1.25,0),b=f.at(x*.190,.235,-.01); PT.rc(1+s,a,f.at(x*.178,.70,0),.190,.178); PT.cc(1+s,f.at(x*.172,.80,0),b,.182,.150,.02); K.folds.push_back({f.at(x*.190,.36,0),V{0,1,0},.12,.006,55,.30}); Part R=mk("pcuff"); R.cc(0,f.at(x*.189,.27,-.01),f.at(x*.191,.185,-.01),.160,.158,.018); K.S.add(R); Part P=mk("skin",0,.03); P.ks={-1,.02,.02,.02,.02,.02}; P.rc(0,f.at(x*.190,.40,-.01),f.at(x*.190,.13,-.02),.095,.074); addFoot(P,f.at(x*.190,.118,-.02),f.dir(x*.22,0,1),{0,1,0},s); K.B.legP[s]=K.S.add(P);} }
+inline void legsKn(Kid&K){ Frame h=K.B.hip; Part&C=SH; C.rc(0,h.at(-.10,-.08,.02),h.at(.10,-.08,.02),.265,.265); for(int s=0;s<2;s++){ D x=s?1:-1; V kn=h.at(x*.21,-.215,.66),hp=h.at(x*.14,-.04,.04),an=h.at(x*.19,-.31,-.16); PT.rc(1+s,hp,kn,.215,.185); PT.rc(1+s,kn,h.at(x*.20,-.27,.06),.150,.135); C.rc(3+s,hp,mix(hp,kn,.62),.250,.225); K.folds.push_back({mix(hp,kn,.15),norm(kn-hp),.16,.010,40,.30});
+    Part P=mk("skin",0,.03); P.ks={-1,.02,.02,.02,.02,.02}; P.rc(0,h.at(x*.20,-.285,.12),an,.085,.070); addFoot(P,an,h.dir(x*.02,-.10,-1),h.dir(0,-1,0),s); K.B.legP[s]=K.S.add(P);} }
+inline void legsSt(Kid&K,D fz=.86,bool boots=false){ Frame h=K.B.hip; Part&C=SH; C.rc(0,h.at(-.10,-.04,-.02),h.at(.10,-.04,-.02),.265,.265); for(int s=0;s<2;s++){ D x=s?1:-1; bool fr=s==0; V an{h.o.x+x*(fr?.17:.20),.125,h.o.z+(fr?fz:.40)},hp=h.at(x*.14,-.02,.05),wn; V kn=ik(hp,an,hp+V{x*(fr?.35:.25),1.4,.9},.64,.62,wn); C.rc(3+s,hp,mix(hp,kn,.45),.240,.215); PT.rc(1+s,hp,kn,.205,.165); PT.rc(1+s,kn,mix(kn,an,fr&&!boots?.18:.50),.165,.150); K.folds.push_back({mix(hp,kn,.7),norm(kn-hp),.16,.010,42,.30}); D c0=fr&&!boots?.12:.50,c1=fr&&!boots?.34:.68; Part R=mk("pcuff",.02); R.cc(0,mix(kn,an,c0),mix(kn,an,c1),.166,.160,.035); K.S.add(R); if(boots){ Part L=mk("boot",0,.08); V z=norm(V{x*.12,0,1}),y{0,1,0}; L.rc(0,mix(kn,an,.62),an,.118,.108); L.rc(0,an+y*-.02,an+z*.20+y*-.040,.100,.084); L.rc(0,an+y*-.04-z*.02,an+z*.25+y*-.046,.078,.076); L.cut=true; L.cutN={0,-1,0}; L.cutD=0; V t0=mix(kn,an,.80),ax=norm(kn-an); L.paint=[=](V p){return p.y<.048?2:dot(p-t0,ax)>0?1:0;}; K.B.legP[s]=K.S.add(L); continue; }
+    Part P=mk("skin",0,.03); P.ks={-1,.02,.02,.02,.02,.02}; P.rc(0,mix(kn,an,.1),an,.105,.072); addFoot(P,an,V{x*.12,0,1},{0,1,0},s); K.B.legP[s]=K.S.add(P);} }
+// Köynək/şalvar qırışlarının xətləri: həcmdəki dalğanın dibi. Hər xətt öz bucağında başlayıb-bitir ki, halqa kimi görünməsin.
+inline void finishKid(Kid&K,D hem=-1){ auto fs=K.folds; auto g=[fs](Part&P){ for(auto&k:fs) P.creases.push_back([k](V p,D&w){ V r=p-k.o; D l=dot(r,k.u); V q=r-k.u*l; D R=len(q); w=0; if(R>k.R*1.3||fabs(l)>k.w*2.2) return 0; V a=norm(cross(k.u,fabs(k.u.z)<.9?V{0,0,1}:V{1,0,0})),b=cross(k.u,a); D t=atan2(dot(q,a),dot(q,b)); D f=(l*k.freq*.62+1.5*sin(t+l*3)+PI*.5)/(2*PI); int i=(int)floor(f),n=(int)lround(f); D win=smooth(.05,.75,sin(t*1.0+n*2.1+k.o.x*7+k.o.y*3)); w=win*exp(-l*l/(k.w*k.w)*.8)*(1-smooth(k.R*.95,k.R*1.3,R)); return i; }); }; g(K.S.parts[K.shirt]); g(K.S.parts[K.pants]);
+  if(hem>=0){ Frame f; f.o={K.B.hip.o.x,0,K.B.hip.o.z}; f.R=K.B.hip.R; D top=K.B.hip.o.y+.30; K.S.parts[K.shirt].creases.push_back([=](V p,D&w){ V q=f.loc(p); D a=atan2(q.x,q.z),t=(top-q.y)/(top-hem); D x=(a*5+.7+.5*sin(q.y*3)+PI*.5)/(2*PI); int i=(int)floor(x),n=(int)lround(x); D h0=.22+.24*sin(n*2.7); w=smooth(h0,h0+.30,t)*(1-smooth(.80,.97,t))*.8; return i; }); }
+  K.folds.clear(); }
+inline Frame headF(Boy&B,D pitch,D yaw=0,D roll=0){ M base=mul(B.hip.R,rotX(B.lean*0.55)); return {mul(base,mul(rotY(yaw),mul(rotX(pitch),rotZ(roll)))),B.chest.at(0,1.135,.035)}; }
