@@ -31,8 +31,8 @@ import kotlinx.coroutines.withContext
  * amma «alındı» geri çağırışı heç vaxt gəlmir. Bax [com.cafarovceyxun.anamuslim.viewModels.ContentBackupViewModel].
  *
  * ⚠️ Siyahı qəsdən **sabitdir** (Mac-dəki tam yedək `backup_table_list()`-dən dinamik gəlir):
- * buradakı dəst «istifadəçinin özünün qurduğu məzmun»dur — dua, Əsmaül Hüsnə, Həcc dəlilləri, hədis,
- * tərcümə.
+ * buradakı dəst «istifadəçinin özünün qurduğu məzmun»dur — dua, Əsmaül Hüsnə, bələdçilərin (Həcc, Namaz,
+ * Zəkat, Oruc, İman) dəlilləri, hədis, tərcümə.
  * Yeni **məzmun** cədvəli əlavə edəndə bura da yaz, yoxsa telefondakı nüsxədə o cədvəl olmaz.
  * (Moderasiya növbələri, təkliflər, loglar burada yoxdur — onlar Mac yedəyindədir.)
  */
@@ -47,6 +47,10 @@ object ContentBackupRepository {
         "asma_evidence" to "id",
         "asma_auto_hidden" to "name_no",
         "hajj_evidence" to "id",
+        "salah_evidence" to "id",
+        "zakat_evidence" to "id",
+        "fasting_evidence" to "id",
+        "iman_evidence" to "id",
         "hadith_volume" to "slug",
         "hadith_book" to "slug",
         "hadith_chapter" to "slug",

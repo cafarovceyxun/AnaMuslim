@@ -58,7 +58,13 @@ import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.hajjAddToGuide
 import com.cafarovceyxun.anamuslim.resources.dr_logo_hajj
 import com.cafarovceyxun.anamuslim.resources.dr_logo_salah
+import com.cafarovceyxun.anamuslim.resources.dr_logo_zakat
+import com.cafarovceyxun.anamuslim.resources.dr_logo_fasting
+import com.cafarovceyxun.anamuslim.resources.dr_logo_iman
 import com.cafarovceyxun.anamuslim.resources.salahAddToGuide
+import com.cafarovceyxun.anamuslim.resources.zakatAddToGuide
+import com.cafarovceyxun.anamuslim.resources.fastingAddToGuide
+import com.cafarovceyxun.anamuslim.resources.imanAddToGuide
 import com.cafarovceyxun.anamuslim.resources.dr_logo_asma
 import com.cafarovceyxun.anamuslim.resources.dr_logo_dua
 import com.cafarovceyxun.anamuslim.resources.dr_icon_edit
@@ -492,6 +498,11 @@ fun HadithOptionsSheet(
     onAddToHajj: (Hadith) -> Unit,
     /** Eyni seçim, hədəfi isə Namaz bələdçisinin mövzusu. Defolt yoxdur — bax [onAddToDua]. */
     onAddToSalah: (Hadith) -> Unit,
+    /** «Zəkat bələdçisinə əlavə et» — eyni qayda. */
+    onAddToZakat: (Hadith) -> Unit,
+    /** «Oruc bələdçisinə əlavə et» — eyni qayda. */
+    onAddToFasting: (Hadith) -> Unit,
+    onAddToIman: (Hadith) -> Unit,
     /**
      * Hədisi cihazda səsləndirir ([HadithSpeechLauncher]). `null` = platformada mühərrik yoxdur və
      * düymə göstərilmir. Defolt yoxdur — bax [onAddToDua].
@@ -658,6 +669,33 @@ fun HadithOptionsSheet(
                     ) {
                         onClose()
                         onAddToSalah(hadith)
+                    }
+
+                    HadithOptionItem(
+                        iconRes = Res.drawable.dr_logo_zakat,
+                        labelRes = Res.string.zakatAddToGuide,
+                        tint = colorScheme.primary,
+                    ) {
+                        onClose()
+                        onAddToZakat(hadith)
+                    }
+
+                    HadithOptionItem(
+                        iconRes = Res.drawable.dr_logo_fasting,
+                        labelRes = Res.string.fastingAddToGuide,
+                        tint = colorScheme.primary,
+                    ) {
+                        onClose()
+                        onAddToFasting(hadith)
+                    }
+
+                    HadithOptionItem(
+                        iconRes = Res.drawable.dr_logo_iman,
+                        labelRes = Res.string.imanAddToGuide,
+                        tint = colorScheme.primary,
+                    ) {
+                        onClose()
+                        onAddToIman(hadith)
                     }
                 }
             }

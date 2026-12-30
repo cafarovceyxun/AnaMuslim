@@ -2,6 +2,7 @@ package com.cafarovceyxun.anamuslim.compose.utils.preferences
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
@@ -25,6 +26,9 @@ enum class HomeSection(val key: String) {
 
     /** Namaz vaxtları — defolt sırada hekayə zolağının altındadır. */
     PRAYER("prayer"),
+
+    /** Kiçik qəməri təqvim — namazın altında ([HomePreferences.migrateLunarAfterPrayer]). */
+    LUNAR("lunar"),
 
     /**
      * «Dua və zikr» + «Əsmaül Hüsnə» giriş kartları — defolt sırada **namaz vaxtlarının altında**.
@@ -84,6 +88,10 @@ object HomePreferences {
     /** Dua bölməsi bir dəfə namazın altına salınıbmı — bax [migrateDuaAfterPrayer]. */
     private val KEY_DUA_AFTER_PRAYER_MIGRATED =
         booleanPreferencesKey("home.layout.dua_after_prayer")
+
+    /** Qəməri təqvim bir dəfə namazın altına salınıbmı — bax [migrateLunarAfterPrayer]. */
+    private val KEY_LUNAR_AFTER_PRAYER_MIGRATED =
+        booleanPreferencesKey("home.layout.lunar_after_prayer")
 
     val DEFAULT_ORDER: List<HomeSection> = HomeSection.entries.toList()
 
@@ -165,25 +173,37 @@ object HomePreferences {
      * bölməni özü başqa yerə sürükləyən istifadəçinin seçimi növbəti açılışda geri qaytarılmamalıdır.
      * Görünmə vəziyyətinə toxunmur.
      */
-    suspend fun migrateDuaAfterPrayer() {
-        if (DataStoreManager.readFirst(KEY_DUA_AFTER_PRAYER_MIGRATED, false)) return
+    suspend fun migrateDuaAfterPrayer() =
+        migrateAfterPrayer(HomeSection.DUA, KEY_DUA_AFTER_PRAYER_MIGRATED)
 
-        DataStoreManager.write(KEY_DUA_AFTER_PRAYER_MIGRATED, true)
+    /** Qəməri təqvimi **bir dəfə** namazın altına salır — səbəb [migrateDuaAfterPrayer] ilə eynidir. */
+    suspend fun migrateLunarAfterPrayer() =
+        migrateAfterPrayer(HomeSection.LUNAR, KEY_LUNAR_AFTER_PRAYER_MIGRATED)
 
-        // Heç vaxt düzənlənməyib: default sıra onsuz da doğrudur (enum-da DUA namazdan sonradır).
+    private suspend fun migrateAfterPrayer(section: HomeSection, flag: Preferences.Key<Boolean>) {
+        if (DataStoreManager.readFirst(flag, false)) return
+
+        DataStoreManager.write(flag, true)
+
+        // Heç vaxt düzənlənməyib: default sıra onsuz da doğrudur.
         val raw = DataStoreManager.readFirst(KEY_LAYOUT, "")
         if (raw.isBlank()) return
 
-        val current = parse(raw).toMutableList()
-        val duaIndex = current.indexOfFirst { it.section == HomeSection.DUA }
-        val prayerIndex = current.indexOfFirst { it.section == HomeSection.PRAYER }
-        if (duaIndex < 0 || prayerIndex < 0) return
+        val current = parse(raw)
+        val moved = moveAfterPrayer(current, section)
+        if (moved != current) setLayout(moved)
+    }
 
-        val target = if (duaIndex < prayerIndex) prayerIndex else prayerIndex + 1
-        if (duaIndex == target) return
+    internal fun moveAfterPrayer(
+        layout: List<HomeSectionState>,
+        section: HomeSection,
+    ): List<HomeSectionState> {
+        val state = layout.firstOrNull { it.section == section } ?: return layout
+        val others = layout - state
+        val prayer = others.indexOfFirst { it.section == HomeSection.PRAYER }
+        if (prayer < 0) return layout
 
-        current.add(target, current.removeAt(duaIndex))
-        setLayout(current)
+        return others.take(prayer + 1) + state + others.drop(prayer + 1)
     }
 
     internal fun serialize(states: List<HomeSectionState>): String =

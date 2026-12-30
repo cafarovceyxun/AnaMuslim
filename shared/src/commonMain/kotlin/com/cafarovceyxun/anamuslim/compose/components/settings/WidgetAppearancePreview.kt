@@ -57,7 +57,20 @@ import com.cafarovceyxun.anamuslim.resources.ic_launcher_foreground
 import com.cafarovceyxun.anamuslim.resources.ic_play
 import com.cafarovceyxun.anamuslim.resources.ic_skip_back
 import com.cafarovceyxun.anamuslim.resources.ic_skip_forward
+import com.cafarovceyxun.anamuslim.resources.prayerLocationNotSet
 import com.cafarovceyxun.anamuslim.resources.prayerTimesTitle
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
+import com.cafarovceyxun.anamuslim.compose.components.prayer.SKY_UPCOMING_COUNT
+import com.cafarovceyxun.anamuslim.compose.components.prayer.SKY_WIDGET_CORNER
+import com.cafarovceyxun.anamuslim.compose.components.prayer.SKY_WIDGET_PADDING
+import com.cafarovceyxun.anamuslim.compose.components.prayer.SkyWidgetLabel
+import com.cafarovceyxun.anamuslim.compose.components.prayer.SkyWidgetState
+import com.cafarovceyxun.anamuslim.compose.components.prayer.drawSkyWidget
+import com.cafarovceyxun.anamuslim.compose.components.prayer.skyCountdownSp
+import com.cafarovceyxun.anamuslim.compose.components.prayer.skyCountdownStart
+import com.cafarovceyxun.anamuslim.compose.components.prayer.skyTextScale
 import com.cafarovceyxun.anamuslim.resources.prayerWidgetDateLine
 import com.cafarovceyxun.anamuslim.resources.prayerWidgetRemaining
 import com.cafarovceyxun.anamuslim.resources.strLabelSurah
@@ -149,6 +162,7 @@ fun WidgetAppearancePreview(
                         weekdayName = weekdayName,
                     )
 
+                    HomeWidgetKind.PrayerSky -> SkyPreview(size, alpha, skyTextScale(size, textScale), weekdayName)
                     HomeWidgetKind.VerseOfTheDay -> VotdPreview(size, alpha, ts)
                     HomeWidgetKind.RecitationPlayer -> PlayerPreview(size, alpha, ts)
                 }
@@ -165,6 +179,7 @@ fun WidgetAppearancePreview(
 private fun defaultSizeOf(kind: HomeWidgetKind): DpSize = when (kind) {
     HomeWidgetKind.PrayerTimes -> DpSize(227.dp, 106.dp)
     HomeWidgetKind.PrayerTimesWithLogo -> DpSize(475.dp, 106.dp)
+    HomeWidgetKind.PrayerSky -> DpSize(312.dp, 300.dp)
     HomeWidgetKind.RecitationPlayer -> DpSize(475.dp, 232.dp)
     HomeWidgetKind.VerseOfTheDay -> DpSize(475.dp, 232.dp)
 }
@@ -269,7 +284,7 @@ private fun PrayerWidgetSnapshot.toPreview(now: Long): PreviewPrayerState? {
         nextIcon = next?.let { iconOf(it.icon) },
         nextAtMillis = next?.atMillis,
         placeName = placeName,
-        dateLine = today.dateLine.ifBlank { null },
+        dateLine = today.dateLineAt(now).ifBlank { null },
         rows = today.items.map {
             PreviewPrayerRow(
                 label = it.label,
@@ -346,6 +361,72 @@ private fun PrayerPreview(
     }
 }
 
+/** Vidcetin özü ilə **eyni çəkiliş** ([drawSkyWidget]); yalnız geri sayım burada `Chronometer` deyil. */
+@Composable
+private fun SkyPreview(
+    size: DpSize,
+    alpha: Float,
+    textScale: Float,
+    weekdayName: (Long) -> String,
+) {
+    val ts = PreviewTextScale(textScale)
+    val appLocale = LocalAppLocale.current
+    val snapshot by produceState<PrayerWidgetSnapshot?>(null, appLocale) {
+        value = PrayerWidgetSnapshotBuilder.build(weekdayName)
+    }
+    val now by produceState(currentEpochMillis()) {
+        while (true) {
+            delay(1_000)
+            value = currentEpochMillis()
+        }
+    }
+    val measurer = rememberTextMeasurer()
+    val sky = snapshot?.toSky(now)
+
+    if (sky == null) {
+        Box(
+            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(SKY_WIDGET_CORNER.dp)).background(Color(0xFF1B2756)),
+            contentAlignment = Alignment.Center,
+        ) {
+            WText(stringResource(Res.string.prayerLocationNotSet), widgetText(Color.White, ts.sp(16)))
+        }
+        return
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawSkyWidget(sky, measurer, textScale, alpha, countdownOnRight = layoutDirection == LayoutDirection.Rtl)
+        }
+        Box(Modifier.padding(start = skyCountdownStart(size), top = SKY_WIDGET_PADDING.dp)) {
+            CountdownPreview(sky.nextAtMillis, now, ts, skyCountdownSp(size), Color.White)
+        }
+    }
+}
+
+private fun PrayerWidgetSnapshot.toSky(now: Long): SkyWidgetState? {
+    val today = days.firstOrNull() ?: return null
+    val next = days.flatMap { it.items }.firstOrNull { it.countsAsNext && it.atMillis > now } ?: return null
+
+    return SkyWidgetState(
+        now = now,
+        times = today.items.map { item ->
+            val prayer = Prayer.entries.first { it.name.lowercase() == item.icon }
+            val isNext = item.icon == next.icon
+            SkyWidgetLabel(item.label, if (isNext) next.clock else item.clock, item.atMillis, prayer, isNext)
+        },
+        marks = todayMarksAt(now).map { SkyWidgetLabel(it.label, it.clock, it.atMillis, prayer = null) },
+        upcoming = days.flatMap { it.items }.filter { it.atMillis > now }.take(SKY_UPCOMING_COUNT).map { item ->
+            SkyWidgetLabel(item.label, item.clock, item.atMillis, Prayer.entries.first { it.name.lowercase() == item.icon })
+        },
+        nextName = next.label,
+        nextClock = next.clock,
+        nextAtMillis = next.atMillis,
+        place = placeName,
+        east = eastLabel,
+        west = westLabel,
+    )
+}
+
 @Composable
 private fun NextPrayerPreview(state: PreviewPrayerState, size: DpSize, now: Long, ts: PreviewTextScale) {
     if (state.nextLabel == null || state.nextClock == null) {
@@ -400,7 +481,13 @@ private fun PlacePreview(name: String, ts: PreviewTextScale) {
 
 /** `Chronometer`-in geri sayım formatı: `H:MM:SS`, bir saatdan az qalanda `MM:SS`. */
 @Composable
-private fun CountdownPreview(atMillis: Long, now: Long, ts: PreviewTextScale) {
+private fun CountdownPreview(
+    atMillis: Long,
+    now: Long,
+    ts: PreviewTextScale,
+    sp: Int = COUNTDOWN_SP,
+    color: Color = Color(0x99FFFFFF),
+) {
     val totalSeconds = ((atMillis - now).coerceAtLeast(0L) / 1000L).toInt()
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
@@ -409,11 +496,11 @@ private fun CountdownPreview(atMillis: Long, now: Long, ts: PreviewTextScale) {
     val clock = if (hours > 0) "$hours:$mmss" else mmss
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        WText(clock, widgetText(Color(0x99FFFFFF), ts.sp(COUNTDOWN_SP)), maxLines = 1)
+        WText(clock, widgetText(color, ts.sp(sp)), maxLines = 1)
         Spacer(Modifier.width(4.dp))
         WText(
             stringResource(Res.string.prayerWidgetRemaining),
-            widgetText(Color.White.alpha(0.6f), ts.sp(COUNTDOWN_SP)),
+            widgetText(color, ts.sp(sp)),
             maxLines = 1,
         )
     }

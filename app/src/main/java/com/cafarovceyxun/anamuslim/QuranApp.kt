@@ -151,6 +151,7 @@ class QuranApp : Application() {
             // Hekayə zolağı köhnə düzənlərdə sonda qalmışdı — bir dəfə ana ekranın başına qaldır.
             com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePreferences.migrateStoriesToTop()
             com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePreferences.migrateDuaAfterPrayer()
+            com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePreferences.migrateLunarAfterPrayer()
             // Telefonun şrifti tətbiq bağlı ikən dəyişibsə yazı ölçüsü ayarı ona keçsin — ilk
             // kompozisiyadan əvvəl, yoxsa ekran bir an köhnə ölçüdə çəkilərdi.
             val fontScaleFollowed =

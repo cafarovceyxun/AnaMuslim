@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.cafarovceyxun.anamuslim.compose.components.prayer.LunarToday
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeAppearance
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeListStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePreset
@@ -56,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 @Immutable
 internal data class HomePreviewData(
     val prayer: HomePrayerState?,
+    val lunar: LunarToday?,
     val verse: HomeVerse?,
     val reading: HomeReading,
 )
@@ -63,6 +65,7 @@ internal data class HomePreviewData(
 @Composable
 internal fun rememberHomePreviewData(): HomePreviewData = HomePreviewData(
     prayer = rememberHomePrayerState(preview = true),
+    lunar = rememberHomeLunar(),
     verse = rememberPreviewVerse(),
     reading = rememberPreviewReading(),
 )
@@ -77,6 +80,7 @@ internal fun HomeSectionPreview(
     when (section) {
         HomeSection.STORIES -> StoriesPreview(appearance.stories)
         HomeSection.PRAYER -> data.prayer?.let { HomePrayerContent(appearance.prayer, it) {} }
+        HomeSection.LUNAR -> data.lunar?.let { HomeLunarContent(appearance.lunar, it) {} }
         HomeSection.DUA -> HomeGuidesContent(appearance.guides, homeGuides())
         HomeSection.VERSE -> data.verse?.let { HomeVerseContent(appearance.verse, it) {} }
         HomeSection.READ_HISTORY, HomeSection.HADITH_READ_HISTORY ->

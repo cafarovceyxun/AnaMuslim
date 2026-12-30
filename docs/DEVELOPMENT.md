@@ -93,6 +93,10 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   reader-dən, həm də `QuickReference` kimi **modal vərəqdən** çağırılır; inline emit ikinci halda
   vərəqin popup pəncərəsinin altında qalır və düymə **səssizcə heç nə etmir**. Kompilyator tutmur,
   Android-də də eyni struktur var.
+- **Tam ekran `Dialog`-un alt paneli klaviaturanın altında itir (2026-12-30):** Compose dialoqu öz pəncərəsidir və
+  Android-də ona Activity-nin `adjustResize`-ı keçmir. Klaviatura açılanda pəncərə yuxarı **sürüşür**, altda sabit
+  duran panel (zəkatın nəticəsi) isə görünmür. Məzmuna `dialogKeyboardPadding()` ver: pəncərəni `ADJUST_RESIZE`-a
+  keçirir və `imePadding()` əlavə edir. iOS-da heç nə etmir — orada dialoq klaviaturanın üstündə özü bitir.
 - **Dialoq bağlanarkən göstərilən toast iOS-da itir (2026-10-08):** `IosToast` açar pəncərəyə
   qoşulur, `Dialog` isə öz pəncərəsidir — `onFinished` içində dərhal göstərilən toast dialoqla
   birlikdə sökülür (video redaktorunun «Alınmadı/Çox böyükdür» xətaları görünmürdü). Nəticəni
@@ -338,6 +342,27 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   pəncərəni `AppColors { … }` içinə sal. Yeni görünüş əlavə edəndə yeri enum-dur (`HomeAppearance.kt`):
   `HomeStyleLabels.kt`-dəki tam `when` adı tələb edir, ayarlardakı nümunə isə eyni kodu çəkir —
   ayrıca nümunə şəkli yazma.
+- **ViewModel-dəki adi `HashMap`-ə `Dispatchers.IO`-dan yazma (2026-12-30):** `viewModelScope.launch(Dispatchers.IO)`
+  blokları paralel işləyir. Hədis bab keşi `LinkedHashMap` idi, qonşu bablar eyni anda isinəndə
+  `ConcurrentModificationException` tətbiqi çökdürürdü — nadir, sınaqda görünmür. Belə keşi dəyişməz xəritə kimi
+  `MutableStateFlow`-da saxla və `update { }` ilə dəyiş (`HadithViewModel.hadithCache`).
+- **Ana ekrana bölmə əlavə edəndə yeddi görünüşün hamısına bax (2026-12-30):** `homeGuides()`-ə beşinci bələdçi
+  əlavə olunanda «Kafel» görünüşü onu **səssizcə atdı** — `main.zip(colors)` dörd rəngdə bitirdi, `zip` isə artığı xəta
+  vermədən kəsir. «Nişanlar» və «Zolaq»da isə altı nişan bir sıraya sığmır, adlar qırılırdı. Kompilyator və testlər
+  susur, seçilmiş görünüş isə telefonda düzgün görünə bilər. Sayı sabit güman edən düzülüşü `chunked` ilə qur, `zip`-in
+  artığını ayrıca göstər (`GuideTiles`).
+- **Hər yeni funksiyanın demosu ilə yayımlanması məcburidir (2026-12-30):** güncəlləmədən sonra ilk açılışda «Yeniliklər»
+  pəncərəsi yeni funksiyaların canlı nümunəsini göstərir (`screens/tour/WhatsNew.kt`). O, yalnız tanıtımda səhnəsi olan
+  funksiyanı bilir: səhnəsiz buraxılan funksiyadan istifadəçinin xəbəri olmaz və heç nə xəbərdarlıq etməz. Ona görə:
+  (1) **yeni funksiya** → `TourScene`-ə sətir və `TourSceneContent`-ə səhnə (tam `when` özü tələb edir), beş dildə mətn;
+  (2) **mövcud funksiya dəyişib** → səhnəsini yenilə və `revision`-u bir artır; (3) buraxılış nömrəsi, tarix və ya
+  bayraq yazma, cihaz tanıdığı mövzuların siyahısını özü saxlayır; (4) `WhatsNew.BASELINE`-a əlavə etmə, sabitin adını
+  da dəyişmə: birincisi yeniliyi gizlədir, ikincisi köhnə funksiyanı hamıya «yeni» göstərir. Yazı düzəlişi üçün
+  `revision` artırılmır. Buraxılışdan əvvəl `play-yenilikler.txt`-dəki bəndləri bu siyahı ilə tutuşdur.
+- **Tanıtım səhnəsi vaxtın funksiyasıdır (2026-12-30):** özü başlayan sonsuz animasiya yazma (dayandırma və addıma keçmə
+  ona təsir etmir), saatı `after`/`touched`/`drag`/`during` ilə oxu. Barmağın hədəfini koordinatla yox,
+  `tourTarget("ad")` ilə ver; toxunuşların cədvəlini `TourTimelineTest` yoxlayır. Demoda tərcümə və ya hədis mətni
+  uydurma, yerinə zolaq (`TextBar`) qoy. Düymənin yeri, jest və ya ekranın adı dəyişəndə səhnəyə də bax.
 - **Güzgülənən nişanı əl ilə döndərmə (2026-12-15):** `dr_icon_chevron_right` `autoMirrored="true"`-dur
   və Compose Resources buna hər iki platformada əməl edir. Üstünə `rotate(if (rtl) 180f …)` yazanda ox
   ərəbcədə ikinci dəfə çevrilir və yanlış tərəfi göstərir — yalnız ərəb interfeysini açanda görünür.

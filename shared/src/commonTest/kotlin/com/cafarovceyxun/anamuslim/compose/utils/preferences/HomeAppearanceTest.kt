@@ -53,6 +53,7 @@ class HomeAppearanceTest {
             HomeCorners.entries,
             HomeStoriesStyle.entries,
             HomePrayerStyle.entries,
+            HomeLunarStyle.entries,
             HomeVerseStyle.entries,
             HomeGuidesStyle.entries,
             HomeReadingStyle.entries,
@@ -73,6 +74,8 @@ class HomeAppearanceTest {
             assertEquals(HomeSection.entries.toSet(), layout.map { it.section }.toSet())
             assertEquals(HomeSection.entries.size, layout.size)
             assertEquals(HomeSection.STORIES, layout.first().section)
+            val names = layout.map { it.section }
+            assertEquals(names.indexOf(HomeSection.PRAYER) + 1, names.indexOf(HomeSection.LUNAR))
             assertTrue(layout.none { it.section == HomeSection.SUGGESTIONS && it.visible })
         }
     }

@@ -42,6 +42,7 @@ import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeActions
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionBookmarks
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionGettingStarted
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionGuides
+import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionLunar
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionPrayer
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionReading
 import com.cafarovceyxun.anamuslim.compose.components.homepage.HomeSectionSuggestions
@@ -273,6 +274,7 @@ private fun HomeContent(
                                             // zolağı.
                                             HomeSection.STORIES -> FeatureStoriesRow(appearance.stories)
                                             HomeSection.PRAYER -> HomeSectionPrayer(appearance.prayer)
+                                            HomeSection.LUNAR -> HomeSectionLunar(appearance.lunar)
                                             HomeSection.DUA -> HomeSectionGuides(appearance.guides)
                                             HomeSection.VERSE -> HomeSectionVerse(appearance.verse)
                                             HomeSection.READ_HISTORY -> HomeSectionReading(

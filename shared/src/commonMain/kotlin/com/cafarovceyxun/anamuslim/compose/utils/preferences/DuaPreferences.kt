@@ -212,6 +212,7 @@ object DuaPreferences {
 
     /** Namaz bələdçisinin bütün dəlilləri — təharət addımları internetsiz də açılmalıdır. */
     private val KEY_SALAH_EVIDENCE_CACHE = PrefKey(stringPreferencesKey("salah_evidence_cache"), "")
+    private val KEY_IMAN_EVIDENCE_CACHE = PrefKey(stringPreferencesKey("iman_evidence_cache"), "")
 
     /**
      * Ad → dəlil sayı xəritəsi.
@@ -259,4 +260,9 @@ object DuaPreferences {
 
     suspend fun setSalahEvidenceCache(json: String) =
         DataStoreManager.write(KEY_SALAH_EVIDENCE_CACHE, json)
+
+    fun getImanEvidenceCache(): String = DataStoreManager.read(KEY_IMAN_EVIDENCE_CACHE)
+
+    suspend fun setImanEvidenceCache(json: String) =
+        DataStoreManager.write(KEY_IMAN_EVIDENCE_CACHE, json)
 }

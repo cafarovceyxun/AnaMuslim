@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhanSound
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhkarSlot
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMark
+import com.cafarovceyxun.anamuslim.utils.prayer.FajrAlert
 import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerNotificationPlan
@@ -151,6 +153,22 @@ object PrayerPreferences {
      */
     val KEY_ADHKAR_OFFSETS = PrefKey(stringPreferencesKey("prayer.adhkar_offsets"), "")
 
+    /** `"duha,last_third"` — xatırladılan duha/gecə anları. Boş = heç biri (defolt). */
+    val KEY_DAY_MARKS = PrefKey(stringPreferencesKey("prayer.day_marks"), "")
+
+    /** Duha gün çıxandan neçə dəqiqə sonra başlayır ([DayMark.DUHA_RANGE]). */
+    val KEY_DUHA_MINUTES =
+        PrefKey(intPreferencesKey("prayer.duha_minutes"), DayMark.DEFAULT_DUHA_MINUTES)
+
+    /** `"tahajjud,fajr_near"` — fəcrdən əvvəlki açıq xatırlatmalar. Boş = heç biri (defolt). */
+    val KEY_FAJR_ALERTS = PrefKey(stringPreferencesKey("prayer.fajr_alerts"), "")
+
+    /** `"tahajjud=60,fajr_near=15"` — fəcrə neçə dəqiqə qalmış; sadalanmayan öz defoltunu alır. */
+    val KEY_FAJR_ALERT_MINUTES = PrefKey(stringPreferencesKey("prayer.fajr_alert_minutes"), "")
+
+    /** Hicri gün gün batanda dəyişsin; bağlı = 00:00-da ([PrayerSettings.hijriShiftDays]). */
+    val KEY_HIJRI_AT_SUNSET = PrefKey(booleanPreferencesKey("prayer.hijri_at_sunset"), false)
+
     /**
      * ⚠️ **Köhnə, bütün vidcetlər üçün ümumi** fon qatılığı. İndi hər vidcet növünün öz dəyəri var
      * ([WidgetAppearancePreferences]) — bu açar yalnız oxunur: növün öz dəyəri hələ yazılmayıbsa
@@ -279,6 +297,11 @@ object PrayerPreferences {
         followUpMinutes = getFollowUps(),
         adhkar = getAdhkar(),
         adhkarOffsetMinutes = getAdhkarOffsets(),
+        dayMarks = parseDayMarks(DataStoreManager.read(KEY_DAY_MARKS)),
+        duhaMinutes = DataStoreManager.read(KEY_DUHA_MINUTES).coerceIn(DayMark.DUHA_RANGE),
+        fajrAlerts = parseFajrAlerts(DataStoreManager.read(KEY_FAJR_ALERTS)),
+        fajrAlertMinutes = parseFajrAlertMinutes(DataStoreManager.read(KEY_FAJR_ALERT_MINUTES)),
+        hijriAtSunset = DataStoreManager.read(KEY_HIJRI_AT_SUNSET),
     )
 
     /**
@@ -316,6 +339,12 @@ object PrayerPreferences {
             followUpMinutes = parseReminders(DataStoreManager.observe(KEY_FOLLOW_UPS)),
             adhkar = parseAdhkar(DataStoreManager.observe(KEY_ADHKAR)),
             adhkarOffsetMinutes = parseAdhkarOffsets(DataStoreManager.observe(KEY_ADHKAR_OFFSETS)),
+            dayMarks = parseDayMarks(DataStoreManager.observe(KEY_DAY_MARKS)),
+            duhaMinutes = DataStoreManager.observe(KEY_DUHA_MINUTES).coerceIn(DayMark.DUHA_RANGE),
+            fajrAlerts = parseFajrAlerts(DataStoreManager.observe(KEY_FAJR_ALERTS)),
+            fajrAlertMinutes =
+                parseFajrAlertMinutes(DataStoreManager.observe(KEY_FAJR_ALERT_MINUTES)),
+            hijriAtSunset = DataStoreManager.observe(KEY_HIJRI_AT_SUNSET),
         )
     }
 
@@ -402,6 +431,27 @@ object PrayerPreferences {
 
         DataStoreManager.write(KEY_ADHKAR_OFFSETS, serializeAdhkarOffsets(updated))
     }
+
+    suspend fun setDayMarks(marks: Set<DayMark>) =
+        DataStoreManager.write(KEY_DAY_MARKS, serializeDayMarks(marks))
+
+    suspend fun setDuhaMinutes(minutes: Int) =
+        DataStoreManager.write(KEY_DUHA_MINUTES, minutes.coerceIn(DayMark.DUHA_RANGE))
+
+    suspend fun setFajrAlerts(alerts: Set<FajrAlert>) =
+        DataStoreManager.write(KEY_FAJR_ALERTS, serializeFajrAlerts(alerts))
+
+    suspend fun setFajrAlertMinutes(alert: FajrAlert, minutes: Int) {
+        val current = parseFajrAlertMinutes(DataStoreManager.read(KEY_FAJR_ALERT_MINUTES))
+
+        DataStoreManager.write(
+            KEY_FAJR_ALERT_MINUTES,
+            serializeFajrAlertMinutes(current + (alert to minutes)),
+        )
+    }
+
+    suspend fun setHijriAtSunset(enabled: Boolean) =
+        DataStoreManager.write(KEY_HIJRI_AT_SUNSET, enabled)
 
     /**
      * Eyni səsi **bütün** vaxtlara verir.
@@ -654,6 +704,32 @@ object PrayerPreferences {
     internal fun serializeAdhkarOffsets(offsets: Map<AdhkarSlot, Int>): String =
         AdhkarSlot.entries.joinToString(",") { slot ->
             (offsets[slot] ?: slot.defaultOffsetMinutes).coerceIn(AdhkarSlot.OFFSET_RANGE).toString()
+        }
+
+    /** Defolt boş dəst olduğu üçün `!` sxemi lazım deyil: sadalanmayan an sönülüdür. */
+    internal fun parseDayMarks(raw: String): Set<DayMark> =
+        raw.split(',').mapNotNullTo(HashSet()) { DayMark.fromName(it) }
+
+    internal fun serializeDayMarks(marks: Set<DayMark>): String =
+        DayMark.entries.filter { it in marks }.joinToString(",") { it.name.lowercase() }
+
+    internal fun parseFajrAlerts(raw: String): Set<FajrAlert> =
+        raw.split(',').mapNotNullTo(HashSet()) { FajrAlert.fromName(it) }
+
+    internal fun serializeFajrAlerts(alerts: Set<FajrAlert>): String =
+        FajrAlert.entries.filter { it in alerts }.joinToString(",") { it.name.lowercase() }
+
+    internal fun parseFajrAlertMinutes(raw: String): Map<FajrAlert, Int> =
+        raw.split(',').mapNotNull { token ->
+            val alert = FajrAlert.fromName(token.substringBefore('=')) ?: return@mapNotNull null
+            val minutes = token.substringAfter('=', "").trim().toIntOrNull()
+                ?: return@mapNotNull null
+            alert to minutes.coerceIn(FajrAlert.MINUTES_RANGE)
+        }.toMap()
+
+    internal fun serializeFajrAlertMinutes(minutes: Map<FajrAlert, Int>): String =
+        minutes.entries.joinToString(",") { (alert, value) ->
+            "${alert.name.lowercase()}=${value.coerceIn(FajrAlert.MINUTES_RANGE)}"
         }
 
     internal fun serializeNotify(prayers: Set<Prayer>): String =

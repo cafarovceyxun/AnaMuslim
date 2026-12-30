@@ -2,6 +2,8 @@ package com.cafarovceyxun.anamuslim.compose.utils.preferences
 
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhanSound
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhkarSlot
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMark
+import com.cafarovceyxun.anamuslim.utils.prayer.FajrAlert
 import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerParams
@@ -371,4 +373,32 @@ class PrayerPreferencesTest {
     }
 
     // endregion
+
+    @Test
+    fun dayMarksRoundTripAndAreOffByDefault() {
+        assertEquals(emptySet(), PrayerPreferences.parseDayMarks(""))
+
+        val marks = setOf(DayMark.DUHA, DayMark.LAST_THIRD)
+        assertEquals(marks, PrayerPreferences.parseDayMarks(PrayerPreferences.serializeDayMarks(marks)))
+        assertEquals(setOf(DayMark.MIDNIGHT), PrayerPreferences.parseDayMarks("midnight, naməlum"))
+    }
+
+    @Test
+    fun fajrAlertsRoundTripAndAreOffByDefault() {
+        assertEquals(emptySet(), PrayerPreferences.parseFajrAlerts(""))
+        assertEquals(emptyMap(), PrayerPreferences.parseFajrAlertMinutes(""))
+
+        val alerts = FajrAlert.entries.toSet()
+        assertEquals(alerts, PrayerPreferences.parseFajrAlerts(PrayerPreferences.serializeFajrAlerts(alerts)))
+
+        val minutes = mapOf(FajrAlert.TAHAJJUD to 75)
+        assertEquals(
+            minutes,
+            PrayerPreferences.parseFajrAlertMinutes(PrayerPreferences.serializeFajrAlertMinutes(minutes)),
+        )
+        assertEquals(
+            mapOf(FajrAlert.TAHAJJUD to 180, FajrAlert.FAJR_NEAR to 1),
+            PrayerPreferences.parseFajrAlertMinutes("tahajjud=999, fajr_near=0, naməlum=5, tahajjud"),
+        )
+    }
 }

@@ -46,8 +46,11 @@ fun VerseExcerptPickerHost(
         ExcerptTarget.ASMA -> AsmaExcerptPicker(data = source, onClose = onClose)
         ExcerptTarget.HAJJ -> HajjExcerptPicker(data = source, onClose = onClose)
         ExcerptTarget.SALAH -> SalahExcerptPicker(data = source, onClose = onClose)
+        ExcerptTarget.ZAKAT -> ZakatExcerptPicker(data = source, onClose = onClose)
+        ExcerptTarget.FASTING -> FastingExcerptPicker(data = source, onClose = onClose)
+        ExcerptTarget.IMAN -> ImanExcerptPicker(data = source, onClose = onClose)
     }
 }
 
-/** Seçilən parçanın gedəcəyi yer — dua, Əsmaül Hüsnə dəlili, Həcc və ya Namaz bələdçisi. */
-enum class ExcerptTarget { DUA, ASMA, HAJJ, SALAH }
+/** Seçilən parçanın gedəcəyi yer — dua, Əsmaül Hüsnə dəlili, Həcc, Namaz, Zəkat, Oruc və ya İman bələdçisi. */
+enum class ExcerptTarget { DUA, ASMA, HAJJ, SALAH, ZAKAT, FASTING, IMAN }

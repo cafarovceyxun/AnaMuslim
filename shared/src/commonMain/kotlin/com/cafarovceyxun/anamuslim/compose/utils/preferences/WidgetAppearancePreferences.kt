@@ -62,6 +62,7 @@ object WidgetAppearancePreferences {
             HomeWidgetKind.VerseOfTheDay -> "votd"
             HomeWidgetKind.PrayerTimes -> "prayer"
             HomeWidgetKind.PrayerTimesWithLogo -> "prayer_logo"
+            HomeWidgetKind.PrayerSky -> "prayer_sky"
         }
 
     private val opacityKeys = HomeWidgetKind.entries.associateWith {
@@ -76,16 +77,22 @@ object WidgetAppearancePreferences {
      * Növün öz dəyəri yoxdursa köhnə ümumi [PrayerPreferences.KEY_WIDGET_OPACITY] götürülür — ayar
      * növlərə bölünməzdən əvvəl seçilmiş qatılıq yeniləmədən sonra hər vidcetdə eyni qalır.
      */
-    private fun resolveOpacity(stored: Int, legacy: Int): Int =
-        (if (stored == UNSET) legacy else stored).coerceIn(OPACITY_RANGE)
+    private fun resolveOpacity(kind: HomeWidgetKind, stored: Int, legacy: Int): Int = when {
+        stored != UNSET -> stored
+        // Səma vidcetində fon məzmunun özüdür (günün rəngi) və iOS-dakı kimi tam qatı başlayır.
+        kind == HomeWidgetKind.PrayerSky -> OPACITY_RANGE.last
+        else -> legacy
+    }.coerceIn(OPACITY_RANGE)
 
     fun getOpacityPercent(kind: HomeWidgetKind): Int = resolveOpacity(
+        kind,
         DataStoreManager.read(opacityKeys.getValue(kind)),
         DataStoreManager.read(PrayerPreferences.KEY_WIDGET_OPACITY),
     )
 
     @Composable
     fun observeOpacityPercent(kind: HomeWidgetKind): Int = resolveOpacity(
+        kind,
         DataStoreManager.observe(opacityKeys.getValue(kind)),
         DataStoreManager.observe(PrayerPreferences.KEY_WIDGET_OPACITY),
     )

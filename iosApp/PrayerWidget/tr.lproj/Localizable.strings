@@ -1,9 +1,11 @@
 /* Widget gallery entries. Everything else the widget shows comes from the snapshot the
-   app writes, already in the app's language — these four are the only strings the
+   app writes, already in the app's language — these are the only strings the
    extension has to carry itself, because WidgetKit reads them at build time. */
 "widget.next.title" = "Sıradaki namaz";
 "widget.next.description" = "Sıradaki namaz vakti ve canlı geri sayım.";
 "widget.times.title" = "Namaz vakitleri";
 "widget.times.description" = "Günün namaz vakitleri ve hicri tarih.";
+"widget.sky.title" = "Gökyüzü ve güneş dairesi";
+"widget.sky.description" = "Güneşin gün içindeki yeri; namaz, Duha ve gece vakitleri.";
 "widget.player.title" = "Tilavet oynatıcı";
 "widget.player.description" = "Oynat, duraklat; ayetler ve sureler arasında geç.";

@@ -3,6 +3,13 @@ package com.cafarovceyxun.anamuslim.compose.components.prayer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import com.cafarovceyxun.anamuslim.compose.screens.hadith.withScriptDirection
+import com.cafarovceyxun.anamuslim.resources.dayMarkDuha
+import com.cafarovceyxun.anamuslim.resources.dayMarkLastThird
+import com.cafarovceyxun.anamuslim.resources.dayMarkLastThirdFull
+import com.cafarovceyxun.anamuslim.resources.dayMarkMidnight
+import com.cafarovceyxun.anamuslim.resources.dayMarkMidnightFull
+import com.cafarovceyxun.anamuslim.resources.fajrAlertNear
+import com.cafarovceyxun.anamuslim.resources.fajrAlertTahajjud
 import com.cafarovceyxun.anamuslim.resources.hijriDateFormat
 import com.cafarovceyxun.anamuslim.resources.ic_prayer_asr
 import com.cafarovceyxun.anamuslim.resources.ic_prayer_dhuhr
@@ -43,6 +50,8 @@ import com.cafarovceyxun.anamuslim.utils.formatLocalDateTime
 import com.cafarovceyxun.anamuslim.utils.IsoDate
 import com.cafarovceyxun.anamuslim.utils.hijriDate
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMark
+import com.cafarovceyxun.anamuslim.utils.prayer.FajrAlert
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -65,6 +74,25 @@ object PrayerUiFormat {
         Prayer.ASR -> Res.string.prayerAsr
         Prayer.MAGHRIB -> Res.string.prayerMaghrib
         Prayer.ISHA -> Res.string.prayerIsha
+    }
+
+    /** Dairənin ətrafına sığan qısa ad («Son üçdə bir»). */
+    fun labelOf(mark: DayMark): StringResource = when (mark) {
+        DayMark.DUHA -> Res.string.dayMarkDuha
+        DayMark.MIDNIGHT -> Res.string.dayMarkMidnight
+        DayMark.LAST_THIRD -> Res.string.dayMarkLastThird
+    }
+
+    /** Tək dayanan tam ad — bildiriş başlığı və ayar sətri («Gecənin son üçdə biri»). */
+    fun fullLabelOf(mark: DayMark): StringResource = when (mark) {
+        DayMark.DUHA -> Res.string.dayMarkDuha
+        DayMark.MIDNIGHT -> Res.string.dayMarkMidnightFull
+        DayMark.LAST_THIRD -> Res.string.dayMarkLastThirdFull
+    }
+
+    fun labelOf(alert: FajrAlert): StringResource = when (alert) {
+        FajrAlert.TAHAJJUD -> Res.string.fajrAlertTahajjud
+        FajrAlert.FAJR_NEAR -> Res.string.fajrAlertNear
     }
 
     /**

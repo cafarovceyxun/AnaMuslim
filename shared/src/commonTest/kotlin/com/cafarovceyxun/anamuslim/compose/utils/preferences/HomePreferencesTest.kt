@@ -89,4 +89,15 @@ class HomePreferencesTest {
             assertTrue(!verse.visible, raw)
         }
     }
+
+    /** Yeni bölmə köhnə düzəndə sona düşür, köçürmə onu namazın altına salır — qalan sıra dəyişmir. */
+    @Test
+    fun `a section is moved right below prayer from either side`() {
+        fun move(raw: String) = HomePreferences.serialize(
+            HomePreferences.moveAfterPrayer(HomePreferences.parse(raw), HomeSection.LUNAR),
+        )
+
+        assertTrue(move("stories,!prayer,dua,bookmarks").startsWith("stories,!prayer,lunar,dua,bookmarks"))
+        assertTrue(move("!lunar,stories,prayer,dua").startsWith("stories,prayer,!lunar,dua"))
+    }
 }

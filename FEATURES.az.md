@@ -334,18 +334,36 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 - **Oxumağa davam et**, ✓ oxundu nişanı və mövzu naviqatoru
 - **Çoxhissəli dualar** (müəyyən sayda deyilən zikrlər) — toxunuşla sayğac
 - Könüllü **səhər və axşam zikrləri** bildirişi
+- Könüllü **duha, gecə yarısı və gecənin son üçdə biri** bildirişi; üçü də ana ekrandakı
+  səma və günəş dairəsində işarələnir
+- Könüllü **təhəccüd** və **«fəcr yaxınlaşır»** bildirişi; fəcrə neçə dəqiqə qalmış
+  çalacağı seçilir
+- **Səma və günəş dairəsi vidceti** (Android, iOS)
+- Ana səhifədə və namaz ekranında kiçik **qəməri təqvim**: ayın cədvəli, miladi qarşılığı və gün düzəlişi
+- Hicri günün **günəş batanda** və ya gecə 00:00-da dəyişməsi seçimi
 - **Əsmaül Hüsnə** — doxsan doqquz ad, olan yerdə Quran dəlili ilə; «Allahın
   doxsan doqquz adı var» hədisi siyahını birbaşa açır
 
 ---
 
-## 15. Namaz və Həcc bələdçiləri
+## 15. İman, Namaz, Həcc, Zəkat və Oruc bələdçiləri
 
+- **İman bələdçisi** — imanın altı əsası, tövhid və şirk, gündəlik həyatda and, sehr,
+  falçı və uğursuzluq inancı, imanı artıran və zədələyən işlər. Quran, İman kitabı və
+  Tövhid kitabı əsasında, hər bənd öz ayəsi və ya hədisi ilə
 - **Namaz bələdçisi** — dəstəmaz, qüsl və təyəmmüm şəkillərlə; əzan və namazın
   addımları; camaat, Cümə və bayram namazları; nafilə və cənazə namazı. Hər addım
   dayandığı hədislə verilir
 - **Həcc və Ümrə bələdçisi** — Həcc günləri üzrə addımlar, ihram və miqatlar,
   Həcc kimə vacibdir, təvaf və səy sayğacı
+- **Zəkat bələdçisi və hesablayıcısı** — pul, gümüş, qızıl və ticarət malı; əkin və
+  meyvə; qoyun və dəvə; tapılan xəzinə; fitrə. Hədd Azərbaycan Mərkəzi Bankının
+  gündəlik gümüş qiymətindən və ya sizin yazdığınız qiymətdən hesablanır. Hər qayda
+  öz ayəsi və ya hədisi ilə verilir, kitablarda tapılmayanlar isə ayrıca səhifədədir
+- **Oruc bələdçisi** — öz namaz vaxtlarınızla Fəcrə və ya iftara qalan vaxt, günün oruc
+  üçün hansı gün olduğu (Ramazan, iki bayram, təşriq, Cümə, Aşura) və telefonda saxlanan
+  qəza sayğacı. Ayın və günün başı-sonu, nəyin pozub-pozmadığı, kimin tutmaya biləcəyi,
+  son on gecə və könüllü günlər, hər biri öz ayəsi və ya hədisi ilə
 - Bələdçilərin mətni ümumi xülasələrdən yox, birbaşa hədis kitabından götürülüb
 
 ---
@@ -367,6 +385,12 @@ yerindəcə, tətbiq yeniləməsi gözləmədən düzəldilə bilir.
 
 ## 17. İlk quraşdırma və yeniləmələr
 
+- **Tətbiqlə tanışlıq** — altı bölmədə 30 mövzu (türkcə interfeysdə 31), hərəsi funksiyanın canlı nümunəsi ilə: barmaq düyməyə
+  toxunur, altdakı addım nə baş verdiyini yazır. Addıma toxunub təkrar baxmaq, nümunəni dayandırmaq,
+  istənilən mövzuya keçmək olur; baxılanlar işarələnir. Ayarların ən yuxarısından və yeni quraşdırmada
+  ana ekrandan açılır
+- **Güncəlləmədən sonra «Yeniliklər»** — yeni buraxılışda əlavə olunan funksiyaların nümunəsi ilk açılışda
+  özü çıxır, istənilən an «Ötür» ilə bağlanır və tanıtım siyahısında qalır
 - **İlk açılış sehrbazı**: tətbiq dili → mövzu → tərcümə və resurs seçimi; yeni
   quraşdırma sehrbazdan çıxmamış istifadəyə hazır olur
 - Ana ekranda **tətbiq yeniləmə banneri** — versiya nömrəsi, "yeniliklər"
@@ -401,7 +425,7 @@ Yalnız daxil olmuş moderator hesabında görünür:
 | Quran oxuyucusu, dörd rejim | ✅ | ✅ |
 | Xətlər, təcvid, sözbəsöz | ✅ | ✅ |
 | Hədis kitabxanası, hədis dinləmə | ✅ | ✅ |
-| Dualar, Əsmaül Hüsnə, namaz və Həcc bələdçiləri | ✅ | ✅ |
+| Dualar, Əsmaül Hüsnə, iman, namaz, Həcc, Zəkat və Oruc bələdçiləri | ✅ | ✅ |
 | Qiraət pleyeri | ✅ | ✅ |
 | Axtarış | ✅ | ✅ |
 | Əlfəcinlər, tarixçə, ixrac/idxal | ✅ | ✅ |

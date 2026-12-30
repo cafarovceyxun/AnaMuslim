@@ -349,18 +349,39 @@ fixed by its readers, in place, without shipping an app update.
 - **Continue reading**, a ✓ read mark and a topic navigator
 - **Multi-part duas** (adhkar said a set number of times) with a tap counter
 - Optional **morning and evening adhkar** notifications
+- Optional notifications for **Duha, the middle of the night and its last third**, all three
+  marked on the home screen sky and sun circle
+- Optional **Tahajjud** and **"Fajr is near"** notifications, each a chosen number of
+  minutes before Fajr
+- A **sky and sun circle widget** (Android, iOS)
+- A small **lunar calendar** on the home and prayer screens: the month grid, Gregorian dates and day adjustment
+- The hijri day can change **at sunset** or at 00:00
 - **Asma-ul-Husna** — the ninety-nine names with their Qur'an evidence where it
   exists; the hadith "Allah has ninety-nine names" opens the list directly
 
 ---
 
-## 15. Prayer and Hajj guides
+## 15. Faith, prayer, Hajj, zakat and fasting guides
 
+- **Faith guide** — the six pillars of faith, tawhid and shirk, oaths, magic,
+  fortune-tellers and omens in daily life, what makes faith grow and what harms it.
+  Based on the Quran and the hadith books on faith and tawhid, each point with its
+  verse or hadith
 - **Prayer guide** — wudu, ghusl and tayammum with illustrations; the adhan and
   the steps of the prayer; congregational, Friday and Eid prayers; voluntary and
   funeral prayers. Every step cites the hadith it rests on
 - **Hajj and Umrah guide** — the steps day by day, ihram and the miqats, who has to
   perform Hajj, and a counter for tawaf and sa'y
+- **Zakat guide and calculator** — money, silver, gold and goods for sale; crops;
+  sheep and camels; found treasure; zakat al-Fitr. The threshold is worked out from
+  the Central Bank of Azerbaijan's daily silver price, or from a price you enter.
+  Each rule shows its verse or hadith, and a separate page lists what the
+  collections say nothing about
+- **Fasting guide** — time left until Fajr or iftar from your own prayer times, what
+  the day is for fasting (Ramadan, the two Eids, tashriq, Friday, Ashura), and a
+  counter for the days you owe, kept on the phone. Pages on the start and end of
+  the month and the day, what breaks the fast, who may not fast, the last ten
+  nights and voluntary days, each with its verse or hadith
 - The guides' text comes from the hadith collection itself, not from general
   summaries
 
@@ -383,6 +404,11 @@ fixed by its readers, in place, without shipping an app update.
 
 ## 17. Onboarding and updates
 
+- **App tour** — 30 topics in six chapters (31 in the Turkish interface), each showing a feature in motion: a finger taps the button while
+  the step below says what happens. Tap a step to replay it, pause the demo, or jump to any topic; watched ones
+  are ticked. Opens from the top of Settings, and from the home screen on a fresh install
+- **What's new after an update** — the first launch after an update plays the demos of the features it added.
+  Skip closes it at any point, and the topics stay in the tour
 - **First-run onboarding**: app language → theme → translation and resource
   selection, so a fresh install is usable before it leaves the wizard
 - **In-app update banner** on the home screen with the version number, a
@@ -417,7 +443,7 @@ Visible only to a signed-in maintainer account:
 | Qur'an reader, all four modes | ✅ | ✅ |
 | Scripts, tajweed, word-by-word | ✅ | ✅ |
 | Hadith library, listening to hadith | ✅ | ✅ |
-| Duas, Names of Allah, prayer and Hajj guides | ✅ | ✅ |
+| Duas, Names of Allah, faith, prayer, Hajj, zakat and fasting guides | ✅ | ✅ |
 | Recitation player | ✅ | ✅ |
 | Search | ✅ | ✅ |
 | Bookmarks, history, export/import | ✅ | ✅ |

@@ -80,6 +80,13 @@
     <string name="desc_prayer_widget">The next prayer with a live countdown</string>
     <string name="prayer_logo_widget_title">Prayer times (with logo)</string>
     <string name="desc_prayer_logo_widget">Today\'s prayer times in full, with the app logo</string>
+    <string name="prayer_sky_widget_title">Sky and sun circle</string>
+    <string name="desc_prayer_sky_widget">The sun\'s place in the day, with prayer, Duha and night times</string>
+    <string name="prayer_widget_duha">Duha</string>
+    <string name="prayer_widget_midnight">Midnight</string>
+    <string name="prayer_widget_last_third">Last third</string>
+    <string name="prayer_widget_east">East</string>
+    <string name="prayer_widget_west">West</string>
     <string name="prayer_widget_no_location">Choose a location</string>
     <string name="prayer_widget_remaining">left</string>
     <string name="prayer_widget_hijri_month_1">Muharram</string>

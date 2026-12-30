@@ -27,9 +27,15 @@ data class PrayerNotificationRef(
      * platforma id-si də yuvadan qurulur.
      */
     val adhkar: AdhkarSlot? = null,
+    /** Duha / gecə anı; dolu olanda [prayer] yalnız lövbərdir ([DayMark.anchor]). */
+    val dayMark: DayMark? = null,
+    /** Fəcrdən əvvəlki xatırlatma; dolu olanda [offsetMinutes] fəcrə qalan dəqiqədir. */
+    val fajrAlert: FajrAlert? = null,
 ) {
     val key: String
         get() = adhkar?.let { PrayerNotificationPlan.keyOf(dateIso, it) }
+            ?: dayMark?.let { PrayerNotificationPlan.keyOf(dateIso, it) }
+            ?: fajrAlert?.let { PrayerNotificationPlan.keyOf(dateIso, it, offsetMinutes) }
             ?: PrayerNotificationPlan.keyOf(dateIso, prayer, offsetMinutes)
 }
 
@@ -73,6 +79,22 @@ object PrayerNotificationPlan {
     fun keyOf(dateIso: String, slot: AdhkarSlot): String = "$dateIso#ZIKR_${slot.name}"
 
     /**
+     * Gecə anı **gecənin başladığı** günlə açarlanır, düşdüyü günlə yox. Duhanın dəqiqəsi açara
+     * girmir — zikrdəki səbəblə: ayar dəyişəndə eyni gün ikinci dəfə çalmasın.
+     */
+    fun keyOf(dateIso: String, mark: DayMark): String = "$dateIso#MARK_${mark.name}"
+
+    /**
+     * Zikrdən fərqli olaraq dəqiqə açardadır: zəngli saat kimi, çalandan sonra daha gec vaxta
+     * çəkiləndə həmin gecə yenə çalmalıdır. Geri çəkiləndə təkrarı [due] özü kəsir.
+     */
+    fun keyOf(dateIso: String, alert: FajrAlert, minutes: Int): String =
+        "${alertKeyPrefix(dateIso, alert)}$minutes"
+
+    private fun alertKeyPrefix(dateIso: String, alert: FajrAlert): String =
+        "$dateIso#ALERT_${alert.name}#"
+
+    /**
      * [nowMillis]-dən sonrakı, hələ çatdırılmamış bildirişlər — ən çoxu [limit] ədəd.
      *
      * [limit] iOS-un 64 gözləyən tələb limitindən gəlir
@@ -114,7 +136,7 @@ object PrayerNotificationPlan {
 
         val floor = nowMillis - graceMillis
 
-        return collect(settings, nowMillis, daysAhead = 0, delivered = delivered) {
+        return collect(settings, nowMillis, daysAhead = 0, delivered = delivered, missed = true) {
             it in (floor + 1)..nowMillis
         }
     }
@@ -131,6 +153,7 @@ object PrayerNotificationPlan {
         nowMillis: Long,
         daysAhead: Int,
         delivered: Set<String>,
+        missed: Boolean = false,
         keep: (Long) -> Boolean,
     ): List<PrayerNotificationRef> {
         if (!settings.canScheduleAny) return emptyList()
@@ -168,6 +191,43 @@ object PrayerNotificationPlan {
                 )
             }
 
+            if (settings.dayMarks.isNotEmpty()) {
+                for (time in DayMarks.calculate(dateIso, point, settings.params, settings.duhaMinutes)) {
+                    if (time.mark !in settings.dayMarks || !keep(time.atMillis)) continue
+                    if (keyOf(dateIso, time.mark) in delivered) continue
+
+                    result += PrayerNotificationRef(
+                        prayer = time.mark.anchor,
+                        dateIso = dateIso,
+                        atMillis = time.atMillis,
+                        dayMark = time.mark,
+                    )
+                }
+            }
+
+            for (alert in FajrAlert.entries) {
+                if (alert !in settings.fajrAlerts) continue
+
+                val fajr = day[Prayer.FAJR] ?: continue
+                val minutes = settings.minutesOf(alert)
+                val atMillis = fajr.atMillis - minutes * 60_000L
+
+                if (!keep(atMillis)) continue
+                if (keyOf(dateIso, alert, minutes) in delivered) continue
+                // Gecikmiş xatırlatma fəcr girəndən sonra yalan olardı; həmin gecə başqa dəqiqə ilə
+                // artıq çalıbsa da «qaçırılmış» sayılmır.
+                if (missed && fajr.atMillis <= nowMillis) continue
+                if (missed && delivered.any { it.startsWith(alertKeyPrefix(dateIso, alert)) }) continue
+
+                result += PrayerNotificationRef(
+                    prayer = Prayer.FAJR,
+                    dateIso = dateIso,
+                    atMillis = atMillis,
+                    offsetMinutes = minutes,
+                    fajrAlert = alert,
+                )
+            }
+
             if (!schedulesPrayers) continue
 
             for (time in day.times) {
@@ -180,7 +240,11 @@ object PrayerNotificationPlan {
 
                 val moments = ArrayList<Pair<Int, Long>>(3)
                 moments += 0 to time.atMillis
-                if (lead > 0) moments += lead to time.atMillis - lead * 60_000L
+                // «Fəcr yaxınlaşır» eyni dəqiqəyə qurulubsa namazın öz xəbərdarlığı təkrar olardı.
+                val repeatsAlert = time.prayer == Prayer.FAJR &&
+                    FajrAlert.FAJR_NEAR in settings.fajrAlerts &&
+                    settings.minutesOf(FajrAlert.FAJR_NEAR) == lead
+                if (lead > 0 && !repeatsAlert) moments += lead to time.atMillis - lead * 60_000L
                 // Mənfi işarə «sonra» deməkdir; an isə vaxtın üstünə gəlir.
                 if (followUp > 0) moments += -followUp to time.atMillis + followUp * 60_000L
 

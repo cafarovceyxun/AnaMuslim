@@ -80,6 +80,9 @@ fun ReaderProvider(
     var asmaPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var hajjPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var salahPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
+    var zakatPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
+    var fastingPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
+    var imanPickerVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var shareSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var reportSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var similarVersesSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
@@ -220,6 +223,9 @@ fun ReaderProvider(
             onAddToAsma = { asmaPickerVerse = it },
             onAddToHajj = { hajjPickerVerse = it },
             onAddToSalah = { salahPickerVerse = it },
+            onAddToZakat = { zakatPickerVerse = it },
+            onAddToFasting = { fastingPickerVerse = it },
+            onAddToIman = { imanPickerVerse = it },
             onClose = { verseOptionsData = null },
         )
 
@@ -258,6 +264,33 @@ fun ReaderProvider(
                 verseNo = verse.verseNo,
                 target = ExcerptTarget.SALAH,
                 onClose = { salahPickerVerse = null },
+            )
+        }
+
+        zakatPickerVerse?.let { verse ->
+            VerseExcerptPickerHost(
+                chapterNo = verse.chapterNo,
+                verseNo = verse.verseNo,
+                target = ExcerptTarget.ZAKAT,
+                onClose = { zakatPickerVerse = null },
+            )
+        }
+
+        fastingPickerVerse?.let { verse ->
+            VerseExcerptPickerHost(
+                chapterNo = verse.chapterNo,
+                verseNo = verse.verseNo,
+                target = ExcerptTarget.FASTING,
+                onClose = { fastingPickerVerse = null },
+            )
+        }
+
+        imanPickerVerse?.let { verse ->
+            VerseExcerptPickerHost(
+                chapterNo = verse.chapterNo,
+                verseNo = verse.verseNo,
+                target = ExcerptTarget.IMAN,
+                onClose = { imanPickerVerse = null },
             )
         }
 

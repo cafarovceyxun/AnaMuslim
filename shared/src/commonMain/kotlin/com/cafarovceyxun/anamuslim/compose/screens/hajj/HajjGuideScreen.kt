@@ -33,8 +33,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -50,27 +48,14 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.ReadableWidthColumn
 import com.cafarovceyxun.anamuslim.compose.components.common.readableWidthInset
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialog
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogAction
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogActionStyle
-import com.cafarovceyxun.anamuslim.compose.screens.dua.DuaActions
-import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeek
-import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeekItem
-import com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks
-import com.cafarovceyxun.anamuslim.compose.screens.dua.HajjEvidenceEditDialog
-import com.cafarovceyxun.anamuslim.compose.screens.dua.LocalDuaActions
-import com.cafarovceyxun.anamuslim.compose.screens.hadith.withScriptDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_qibla
 import com.cafarovceyxun.anamuslim.resources.dr_icon_refresh
-import com.cafarovceyxun.anamuslim.resources.duaDeleteConfirmTitle
-import com.cafarovceyxun.anamuslim.resources.duaDeleteEvidenceConfirm
 import com.cafarovceyxun.anamuslim.resources.hajjChooseType
 import com.cafarovceyxun.anamuslim.resources.hajjCounterTitle
 import com.cafarovceyxun.anamuslim.resources.hajjDaysTitle
@@ -89,8 +74,6 @@ import com.cafarovceyxun.anamuslim.resources.hajjTypeLabel
 import com.cafarovceyxun.anamuslim.resources.hajjUmrahSteps
 import com.cafarovceyxun.anamuslim.resources.hajjVirtue
 import com.cafarovceyxun.anamuslim.resources.hajjWho
-import com.cafarovceyxun.anamuslim.resources.strLabelCancel
-import com.cafarovceyxun.anamuslim.resources.strLabelDelete
 import com.cafarovceyxun.anamuslim.utils.hajj.HajjDay
 import com.cafarovceyxun.anamuslim.utils.hajj.HajjGuideContent
 import com.cafarovceyxun.anamuslim.utils.hajj.HajjStep
@@ -98,7 +81,6 @@ import com.cafarovceyxun.anamuslim.utils.hajj.HajjTool
 import com.cafarovceyxun.anamuslim.utils.hajj.HajjTopic
 import com.cafarovceyxun.anamuslim.utils.hajj.HajjType
 import com.cafarovceyxun.anamuslim.utils.supabase.HajjEvidence
-import com.cafarovceyxun.anamuslim.viewModels.AuthViewModel
 import com.cafarovceyxun.anamuslim.viewModels.HajjViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -111,7 +93,7 @@ internal enum class HajjPage { START, DAYS, STEP, IHRAM, MIQAT, COUNTER }
  * Bələdçinin vəziyyəti — **ekrandan kənarda** saxlanır.
  *
  * Bələdçi `FullScreenSurface` (Dialog) içində açılır və mənbəni oxucuda açanda bağlanır (bax
- * [HajjGuideScreen]). Vəziyyət dialoqun içində olsaydı, hədisə baxıb qayıdan hacı seçdiyi növü və
+ * [GuideEvidenceHost]). Vəziyyət dialoqun içində olsaydı, hədisə baxıb qayıdan hacı seçdiyi növü və
  * işarələdiyi addımları itirərdi — ona görə onu açan yer ([rememberHajjGuideState]) saxlayır.
  *
  * Prototipdə yaddaşdadır (proses ölənə qədər); real istifadə üçün DataStore-a köçməlidir — onda
@@ -175,61 +157,18 @@ fun rememberHajjGuideState(): HajjGuideState = remember { HajjGuideState() }
  * yeni `AppDestination` yoxdur, ona görə tab yığını tələsinə düşmür).
  *
  * Daxili naviqasiya öz yığınıdır ([HajjGuideState.stack]); geri jesti əvvəlcə onu boşaldır, sonra
- * bələdçini bağlayır.
- *
- * **Mənbəni oxucuda açmaq bələdçini bağlayır.** Bələdçi `Dialog`-dur: oxucu onun **altında** açılır və
- * iOS-da route push olunsa da dialoq üstdə qalır — «heç nə olmadı» kimi görünür. Ona görə
- * qaynaq vərəqinə (`DuaSourcePeekContent`) verilən [DuaActions] əvvəlcə [onBack]-i çağırır; vəziyyət [HajjGuideState]-də
- * qaldığı üçün geri qayıdan hacı yerini itirmir.
+ * bələdçini bağlayır. Dəlillər, qaynaq vərəqi və admin əməliyyatları [GuideEvidenceHost]-dadır.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HajjGuideScreen(state: HajjGuideState, onBack: () -> Unit) {
     // ⚠️ Ad qəsdən `viewModel` deyil — bax `DuaScreen`.
     val hajjViewModel = viewModel { HajjViewModel() }
-    val authViewModel = viewModel { AuthViewModel() }
-
-    val evidence by hajjViewModel.evidence.collectAsStateWithLifecycle()
-    val isSaving by hajjViewModel.isLoading.collectAsStateWithLifecycle()
-    val revision by hajjViewModel.revision.collectAsStateWithLifecycle()
-    val session by authViewModel.session.collectAsStateWithLifecycle()
-
-    // Oxucudakı seçim ekranı başqa instansiyadan yazır — bax `HajjViewModel`-in sayğacı.
-    LaunchedEffect(revision) { if (revision > 0) hajjViewModel.refresh() }
-
-    val byTopic = remember(evidence) { evidence.groupBy { it.topic } }
-
-    // Qaynaq vərəqi bölmənin siyahısı ilə açılır — sürüşdürmə zikrlər və dəlillər boyu gedir.
-    var peekItems by remember { mutableStateOf<List<ReferencePeekItem>>(emptyList()) }
-    var peekIndex by remember { mutableStateOf<Int?>(null) }
-    var editing by remember { mutableStateOf<HajjEvidence?>(null) }
-    var deleting by remember { mutableStateOf<HajjEvidence?>(null) }
-
-    val actions = remember(session != null) {
-        EvidenceActions(
-            isAuthorized = session != null,
-            onOpenSource = { item, siblings ->
-                // Zikrin qaynağı «Duanın qaynağı», qalanı «Dəlilin qaynağı» başlığı ilə açılır.
-                peekItems = siblings.map { ReferencePeekItem.Source(it, isEvidence = !it.isDhikr) }
-                peekIndex = siblings.indexOf(item).takeIf { it >= 0 }
-            },
-            onEdit = { editing = it },
-            onDelete = { deleting = it },
-        )
-    }
-
-    val outer = LocalDuaActions.current
-    val guideActions = remember(outer, onBack) {
-        DuaActions(
-            onOpenHadith = outer.onOpenHadith?.let { open -> { id: Long -> onBack(); open(id) } },
-            onOpenVerse = outer.onOpenVerse?.let { open -> { chapter: Int, verse: Int -> onBack(); open(chapter, verse) } },
-        )
-    }
 
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    CompositionLocalProvider(LocalDuaActions provides guideActions) {
+    GuideEvidenceHost(hajjViewModel, onBack) { byTopic, actions ->
         when (state.page) {
             HajjPage.START -> HajjStartPage(state, byTopic, actions, back)
             HajjPage.DAYS -> HajjDaysPage(state, byTopic, back)
@@ -238,54 +177,6 @@ fun HajjGuideScreen(state: HajjGuideState, onBack: () -> Unit) {
             HajjPage.MIQAT -> HajjMiqatPage(byTopic, actions, back)
             HajjPage.COUNTER -> HajjCounterPage(state, byTopic, actions, back)
         }
-
-        // Dua ekranının öz qaynaq vərəqi: tam hədis cihazdakı bazadan, çıxarış sarı vurğu ilə.
-        // Provider-in **içindədir**: «aç» düyməsi bələdçini bağlayan `guideActions`-ı oxuyur.
-        ReferencePeek(
-            items = peekItems,
-            index = peekIndex,
-            onIndexChange = { peekIndex = it },
-            hasMore = false,
-            onOpenVerse = { chapterNo, range ->
-                peekIndex = null
-                ReaderUiHooks.openVerseRange?.invoke(chapterNo, range.first, range.last)
-            },
-            onOpenHadith = null,
-            onClose = { peekIndex = null },
-        )
-    }
-
-    editing?.let { item ->
-        HajjEvidenceEditDialog(
-            evidence = item,
-            isSaving = isSaving,
-            onSave = { updated -> hajjViewModel.updateEvidence(updated) { editing = null } },
-            onDismiss = { editing = null },
-        )
-    }
-
-    // Düymənin lambdası vəziyyəti basılan anda oxuyur; dialoq bağlananda `deleting` sıfırlanır —
-    // id əvvəlcədən götürülür ki, ardıcıllıqdan asılı olmasın.
-    val pendingDelete = deleting
-    AlertDialog(
-        isOpen = pendingDelete != null,
-        onClose = { deleting = null },
-        title = stringResource(Res.string.duaDeleteConfirmTitle),
-        actions = listOf(
-            AlertDialogAction(text = stringResource(Res.string.strLabelCancel)),
-            AlertDialogAction(
-                text = stringResource(Res.string.strLabelDelete),
-                style = AlertDialogActionStyle.Danger,
-                onClick = { pendingDelete?.id?.let { id -> hajjViewModel.deleteEvidence(id) } },
-            ),
-        ),
-    ) {
-        Text(
-            text = stringResource(Res.string.duaDeleteEvidenceConfirm),
-            style = typography.bodyMedium.withScriptDirection(arabic = false),
-            color = colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
     }
 }
 

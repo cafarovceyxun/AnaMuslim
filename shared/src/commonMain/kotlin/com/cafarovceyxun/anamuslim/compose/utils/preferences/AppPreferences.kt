@@ -209,6 +209,44 @@ object AppPreferences {
         )
     }
 
+    /** Tanıtım mövzularından cihazın tanıdıqları — bax `WhatsNew`. */
+    val KEY_TOUR_KNOWN = PrefKey(
+        androidx.datastore.preferences.core.stringSetPreferencesKey("tour.known"),
+        emptySet<String>(),
+    )
+
+    /** Sonuncu güncəlləmədə göstərilən mövzular: siyahıda «Yeniliklər» başlığı altında qalırlar. */
+    val KEY_TOUR_LATEST = PrefKey(
+        androidx.datastore.preferences.core.stringSetPreferencesKey("tour.latest"),
+        emptySet<String>(),
+    )
+
+    /** Axıra qədər baxılmış mövzular. */
+    val KEY_TOUR_WATCHED = PrefKey(
+        androidx.datastore.preferences.core.stringSetPreferencesKey("tour.watched"),
+        emptySet<String>(),
+    )
+
+    fun getTourKnown(): Set<String> = DataStoreManager.read(KEY_TOUR_KNOWN)
+
+    suspend fun setTourKnown(known: Set<String>, latest: Set<String>) {
+        DataStoreManager.edit {
+            this[KEY_TOUR_KNOWN.key] = known
+            this[KEY_TOUR_LATEST.key] = latest
+        }
+    }
+
+    @Composable
+    fun observeTourLatest(): Set<String> = DataStoreManager.observe(KEY_TOUR_LATEST)
+
+    @Composable
+    fun observeTourWatched(): Set<String> = DataStoreManager.observe(KEY_TOUR_WATCHED)
+
+    suspend fun markTourWatched(key: String) {
+        val watched = DataStoreManager.readFirst(KEY_TOUR_WATCHED)
+        if (key !in watched) DataStoreManager.write(KEY_TOUR_WATCHED, watched + key)
+    }
+
     fun getOnboardingCompletedVersion(): Int {
         return DataStoreManager.read(KEY_ONBOARDING_COMPLETED_VERSION)
     }

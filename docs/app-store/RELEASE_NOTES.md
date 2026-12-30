@@ -1,5 +1,56 @@
 # App Store — «What's New in This Version»
 
+## 2026.12.30 (əvvəlki yayım: 2026.12.15)
+
+Mənbə: `4c985dd..` fərqi + işlək ağac. Admin alətləri kənarda qalıb. Hədislərin türkcə tərcüməsi 2026.12.07-dən
+var, türkcə mətndə istifadəçinin istəyi ilə yenidən xatırladılır. Play qeydləri:
+`fastlane/metadata/android/<dil>/changelogs/202612301.txt`; bu mətnlər `fastlane/metadata/ios/<dil>/release_notes.txt`-dədir.
+
+### Turkish
+
+```
+Bu sürümde:
+• Üç yeni rehber: İman, Oruç (kaza günü sayacıyla) ve Zekât (hesaplayıcıyla). Her madde kendi ayeti veya hadisiyle verilir.
+• Duha, gece yarısı ve gecenin son üçte biri: vakitler ve isteğe bağlı hatırlatmalar. Fecirden önce uyarı.
+• Ana ekranda kameri takvim ve yeni «Gökyüzü ve güneş dairesi» widget'ı.
+• Yazıyı parmakla büyütüp küçültün: Kur'an, hadis ve dualarda çalışır.
+• Hadislerin Türkçe çevirisi Hadis bölümünün başındadır. Çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; Arapça aslı her hadisin yanındadır.
+• Yeni uygulama tanıtımı: her özelliğin canlı örneği. Ayarların en üstündedir.
+```
+
+### Arabic
+
+```
+في هذا الإصدار:
+• ثلاثة أدلة جديدة: الإيمان، والصيام مع عدّاد أيام القضاء، والزكاة مع حاسبة. كل فقرة مع آيتها أو حديثها.
+• الضحى ومنتصف الليل وثلثه الأخير: أوقات وتذكيرات اختيارية، وتنبيه قبل الفجر.
+• تقويم قمري في الشاشة الرئيسية وأداة جديدة «السماء ودائرة الشمس».
+• كبّر النص وصغّره بأصابعك في القرآن والأحاديث والأدعية.
+• جولة جديدة في التطبيق بعرض متحرك لكل ميزة، في أعلى الإعدادات.
+```
+
+### English
+
+```
+In this version:
+• Three new guides: Faith, Fasting (with a missed-days counter) and Zakat (with a calculator). Every point comes with its verse or hadith.
+• Duha, the middle of the night and its last third: times and optional reminders, plus an alert before Fajr.
+• A lunar calendar on the home screen and a new “Sky and sun circle” widget.
+• Resize text with your fingers in the Quran, hadiths and supplications.
+• A new app tour with a live demo of every feature, at the top of Settings.
+```
+
+### Russian
+
+```
+В этой версии:
+• Три новых руководства: Вера, Пост (со счётчиком пропущенных дней) и Закят (с калькулятором). К каждому пункту приведён аят или хадис.
+• Духа, середина ночи и её последняя треть: время и напоминания по желанию, сигнал перед Фаджром.
+• Лунный календарь на главном экране и новый виджет «Небо и круг солнца».
+• Меняйте размер текста пальцами в Коране, хадисах и мольбах.
+• Новое знакомство с приложением: каждая функция в движении, вверху настроек.
+```
+
 ## 2026.12.07 (əvvəlki yayım: 2026.11.15)
 
 Mənbə: `3e31c85..` fərqi + işlək ağac. İstifadəçiyə görünən yeganə dəyişiklik **hədislərin türkcə

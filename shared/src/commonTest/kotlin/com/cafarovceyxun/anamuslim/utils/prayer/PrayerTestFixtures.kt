@@ -105,6 +105,10 @@ internal object Fx {
         reminderMinutes: Map<Prayer, Int> = emptyMap(),
         adhkar: Set<AdhkarSlot> = emptySet(),
         adhkarOffsetMinutes: Map<AdhkarSlot, Int> = emptyMap(),
+        dayMarks: Set<DayMark> = emptySet(),
+        fajrAlerts: Set<FajrAlert> = emptySet(),
+        fajrAlertMinutes: Map<FajrAlert, Int> = emptyMap(),
+        hijriAtSunset: Boolean = false,
     ) = PrayerSettings(
         enabled = enabled,
         point = at,
@@ -114,5 +118,9 @@ internal object Fx {
         reminderMinutes = reminderMinutes,
         adhkar = adhkar,
         adhkarOffsetMinutes = adhkarOffsetMinutes,
+        dayMarks = dayMarks,
+        fajrAlerts = fajrAlerts,
+        fajrAlertMinutes = fajrAlertMinutes,
+        hijriAtSunset = hijriAtSunset,
     )
 }

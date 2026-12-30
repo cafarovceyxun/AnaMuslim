@@ -12,6 +12,7 @@ import com.cafarovceyxun.anamuslim.views.player.RecitationPlayerWidgetReceiver
 import com.cafarovceyxun.anamuslim.views.player.updateAllRecitationPlayerWidgets
 import com.cafarovceyxun.anamuslim.views.prayer.PrayerLogoWidgetReceiver
 import com.cafarovceyxun.anamuslim.views.prayer.PrayerWidgetReceiver
+import com.cafarovceyxun.anamuslim.views.prayer.SkyWidgetReceiver
 import com.cafarovceyxun.anamuslim.views.prayer.updateAllPrayerWidgets
 import com.cafarovceyxun.anamuslim.views.reader.VotdWidgetReceiver
 import com.cafarovceyxun.anamuslim.views.reader.updateAllVotdWidgets
@@ -71,6 +72,7 @@ private fun HomeWidgetKind.receiverClass(): Class<*> = when (this) {
     HomeWidgetKind.VerseOfTheDay -> VotdWidgetReceiver::class.java
     HomeWidgetKind.PrayerTimes -> PrayerWidgetReceiver::class.java
     HomeWidgetKind.PrayerTimesWithLogo -> PrayerLogoWidgetReceiver::class.java
+    HomeWidgetKind.PrayerSky -> SkyWidgetReceiver::class.java
 }
 
 /**

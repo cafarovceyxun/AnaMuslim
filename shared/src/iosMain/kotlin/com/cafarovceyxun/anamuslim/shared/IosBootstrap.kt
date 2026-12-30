@@ -175,6 +175,7 @@ suspend fun initSharedForIos() = bootstrapMutex.withLock {
         // Hekayə zolağı köhnə düzənlərdə sonda qalmışdı — bir dəfə ana ekranın başına qaldır.
         HomePreferences.migrateStoriesToTop()
         HomePreferences.migrateDuaAfterPrayer()
+        HomePreferences.migrateLunarAfterPrayer()
     }
     // Səs dəsti dəyişmiş qarilərin köhnə endirmələrini silir (Android-də `QuranApp`-dan çağırılır).
     RecitationModelManager.migrateLegacyData()

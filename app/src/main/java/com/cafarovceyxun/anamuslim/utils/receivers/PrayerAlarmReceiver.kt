@@ -73,8 +73,14 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         // Zikr öz baza id-sindədir və **yuvanın** sırasına görə ayrılır: lövbər namazın ordinal-ı
         // ilə saysaydıq, səhər zikri ilə Günəş bildirişi eyni sətri əvəz edərdi.
-        val notificationId = when (val slot = notification.adhkar) {
-            null -> {
+        val slot = notification.adhkar
+        val mark = notification.dayMark
+        val alert = notification.fajrAlert
+        val notificationId = when {
+            slot != null -> Codes.NOTIF_ID_ADHKAR_BASE + slot.ordinal
+            mark != null -> Codes.NOTIF_ID_DAY_MARK_BASE + mark.ordinal
+            alert != null -> Codes.NOTIF_ID_FAJR_ALERT_BASE + alert.ordinal
+            else -> {
                 val base = when {
                     notification.offsetMinutes > 0 -> Codes.NOTIF_ID_PRAYER_REMINDER_BASE
                     notification.offsetMinutes < 0 -> Codes.NOTIF_ID_PRAYER_FOLLOW_UP_BASE
@@ -82,8 +88,6 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 }
                 base + notification.prayer.ordinal
             }
-
-            else -> Codes.NOTIF_ID_ADHKAR_BASE + slot.ordinal
         }
 
         // Toxunuş hədəfi məzmuna uyğundur: namaz bildirişi cədvəli açır, zikr isə ana ekranı —
@@ -109,6 +113,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val built = NotificationCompat.Builder(context, channelId)
             .setContentTitle(notification.title)
             .setContentText(notification.body)
+            // Hədis mətni bir sətrə sığmır — açılan bildirişdə tam görünsün.
+            .setStyle(NotificationCompat.BigTextStyle().bigText(notification.body))
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(contentIntent)
             .setAutoCancel(true)

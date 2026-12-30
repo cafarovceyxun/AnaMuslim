@@ -78,6 +78,13 @@
     <string name="desc_prayer_widget">Sıradaki namaz ve canlı geri sayım</string>
     <string name="prayer_logo_widget_title">Namaz vakitleri (logolu)</string>
     <string name="desc_prayer_logo_widget">Günün tüm namaz vakitleri, uygulama logosuyla</string>
+    <string name="prayer_sky_widget_title">Gökyüzü ve güneş dairesi</string>
+    <string name="desc_prayer_sky_widget">Güneşin gün içindeki yeri; namaz, Duha ve gece vakitleri</string>
+    <string name="prayer_widget_duha">Duha</string>
+    <string name="prayer_widget_midnight">Gece yarısı</string>
+    <string name="prayer_widget_last_third">Son üçte bir</string>
+    <string name="prayer_widget_east">Doğu</string>
+    <string name="prayer_widget_west">Batı</string>
     <string name="prayer_widget_no_location">Konum seçin</string>
     <string name="prayer_widget_remaining">kaldı</string>
     <string name="prayer_widget_hijri_month_1">Muharrem</string>

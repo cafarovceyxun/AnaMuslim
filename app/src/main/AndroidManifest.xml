@@ -255,6 +255,20 @@
         </receiver>
 
         <receiver
+            android:name="com.cafarovceyxun.anamuslim.views.prayer.SkyWidgetReceiver"
+            android:description="@string/desc_prayer_sky_widget"
+            android:exported="true"
+            android:label="@string/prayer_sky_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_sky_widget_info" />
+        </receiver>
+
+        <receiver
             android:name="com.cafarovceyxun.anamuslim.utils.receivers.PrayerBootReceiver"
             android:exported="false">
             <intent-filter>

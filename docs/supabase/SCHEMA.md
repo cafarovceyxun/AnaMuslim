@@ -51,7 +51,24 @@ Cənnət kitabında Əbu Bəkr/Ömər/Osman ortaq hədisləri bir alt-babda saxl
 `text_ar`-ın əvvəlindən çıxarıldı, `c7ce5` bab nömrələri ardıcıl oldu (3997 sətir).
 Hesabat və açıq qalanlar: `docs/hadith/HADITH_AUDIT_2026-11-13.md`.
 
-**Son dəyişiklik: 2026-12-15 (buraxılış tarixçəsi, Oracle + ehtiyat)** — `app_builds` + `app_update_policy`
+**Son dəyişiklik: 2026-12-30 (İman bələdçisi, Oracle + ehtiyat)** — `iman_evidence` cədvəli, `fasting_evidence`-in eynisi.
+Dolğu 157 sətir (81 hədis, 76 ayə parçası), 105 mövzu (`ImanTopic`): Muheymin 1-ci cild «İman kitabı», Səbilur-Rəşad «İman
+kitabı», Muheyminin ayrıca «Tövhid kitabı»nın hədisləri (tətbiqdə yoxdur, dəlillər eyni hədisin cildlərdəki sətrinə bağlıdır)
+və Quran. Ehtiyata yalnız cədvəl tətbiq olundu. Skriptlər və yoxlama: `tools/iman-content/`.
+
+**2026-12-30 (Oruc bələdçisi, Oracle + ehtiyat)** — `fasting_evidence` cədvəli, `zakat_evidence`-in eynisi
+(sütunlar, CHECK-lər, indekslər, trigger, grant-lar, iki siyasət). Dolğu 95 sətir, 61 mövzu (`FastingTopic`): Muheymin 2-ci
+cild «Oruc kitabı» (№ 675–775), Səbilur-Rəşad «Oruc kitabı» (№ 709–810), başqa bablardakı oruc hədisləri və Quran. Ehtiyata
+yalnız cədvəl tətbiq olundu. Skriptlər və yoxlama: `tools/fasting-content/`.
+
+**2026-12-30 (Zəkat bələdçisi, Oracle + ehtiyat)** — `zakat_evidence` cədvəli. Forma `salah_evidence`-in
+eynisidir (sütunlar, CHECK-lər, indekslər, `set_dua_updated_at()` trigger-i, grant-lar, iki siyasət); fərq yalnız
+`kind`-dədir: `evidence` | `dhikr` («women» yoxdur). Dolğu 72 sətir, 42 mövzu (`ZakatTopic`): Muheymin 2-ci cild «Zəkat
+kitabı» (№ 596–674), Səbilur-Rəşad «Zəkat kitabı» (№ 642–708) və Quran. Hədis çıxarışlarını server `substr` ilə özü kəsir,
+ayələrin mətni seed-dədir (serverdə Quran ərəbcəsi yoxdur). Ehtiyata yalnız cədvəl tətbiq olundu, sətirləri gecəlik köçürmə
+aparır. Skriptlər və yoxlama: `tools/zakat-content/`.
+
+**Ondan əvvəl: 2026-12-15 (buraxılış tarixçəsi, Oracle + ehtiyat)** — `app_builds` + `app_update_policy`
 (Lisany modeli). Hər build öz sətridir: `draft` → `published` (APK-da `rollout_percent`) → `halted`; məcburi
 yeniləmə ayrıca siyasətdir (`min_supported_version_code`, dil → `message`, `store_url`). Tətbiq (2026.12.15+)
 yalnız bu ikisini oxuyur (`AppUpdateChecker` → `decideUpdate`); admin onları tətbiqin içindən yazır
@@ -268,6 +285,9 @@ yeganə qeydidir.
 
 | Miqrasiya | Nə etdi |
 |---|---|
+| `zakat_evidence` + `zakat_evidence_seed` (2026-12-30) | Zəkat bələdçisinin dəlil cədvəli: `salah_evidence` ilə eyni forma, CHECK, indeks, trigger, grant və iki RLS siyasəti (admin şərti `salah_evidence_write_admin`-dən `pg_get_expr` ilə); `kind` yalnız `evidence`/`dhikr`. Dolğu: 72 sətir, 42 mövzu. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
+| `iman_evidence` + seed (2026-12-30) | İman bələdçisinin dəlil cədvəli: `fasting_evidence` ilə eyni forma və hüquqlar. Dolğu: 157 sətir, 105 mövzu, md5 157/157. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
+| `fasting_evidence` + seed (2026-12-30) | Oruc bələdçisinin dəlil cədvəli: `zakat_evidence` ilə eyni forma və hüquqlar. Dolğu: 95 sətir, 61 mövzu, md5 95/95. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
 | `apk_bucket_sha256` (2026-12-15) | `apk` bucket-inin `allowed_mime_types`-ına `text/plain` əlavə olundu: hər APK-nın yanında `anamuslim-<versionCode>.apk.sha256` (64 hex) durur — `ApkStorage.upload` yazır, `SelfUpdater` endirmədən sonra yoxlayır, `deleteAllExcept` cütlükdə saxlayır/silir. Yalnız Oracle. **Eyni gün geri alındı** — SHA `app_builds.apk_sha256`-ya köçdü, sidecar silindi, mime yenə yalnız APK |
 | `db_backup_paging` (2026-12-15) | `db-backup` Edge Function: `offset`/`limit` sonlu rəqəm deyilsə default-a düşür (`pageNumber`); əvvəl `"abc"`/`null` SQL-ə NaN/null kimi gedirdi, `limit null` isə bütün cədvəl deməkdir. Repo nüsxəsi `supabase/functions/db-backup/index.ts` serverdəki ilə eynidir. Yalnız Oracle |
 | `inventory_bucket` (2026-12-14) | public `inventory` Storage bucket-i (siyasətsiz, 50 MB). Üçüncü tərəf yükləmələrinin güzgüsü: `alfaazplus/atlas/<skript>/6x.zip` + `alfaazplus/wbw_timings/wbw_a1.json.gz` (`AlfaazPlus/QuranAppInventory` GitHub reposundan, ≈5.5 MB) və `wbw_a1/v1/<NNN>.webm` (sözbəsöz surə səsləri, `dabatase/wbw_a1` release-indən, 114 fayl, ≈504 MB). Tətbiq əvvəl buradan oxuyur, alınmasa orijinala keçir (`InventoryMirror`). Tək söz klipləri (`audio.qurancdn.com`) güzgülənmir. Doldurmaq: `tools/inventory/mirror.py bucket|publish|verify`. Yalnız Oracle |
@@ -340,6 +360,9 @@ yeganə qeydidir.
 | `asma_evidence` | 980 | bir Əsmaül Hüsnə adına dəlil olan ayə/hədis çıxarışı; **bir ada çox dəlil**. 2026-11-13: Quranda keçən 71 adın (Allah xaric — onu avtomatik siyahı göstərir) **hər ayəsi** bir sətir kimi doldu: `text_ar` = adın mushaf sözü (`quranapp.db` `ayah_words`, `script_id = 1`, vəqf işarələri atılıb), `text_az` = tərcüməçinin həmin sözü + yanındakı mötərizəli izahı, `source` = «Sürə ayə». Seçim qaydası: tərcüməçinin adı **böyük hərflə** yazdığı yerlər + əl ilə yoxlanmış siyahılar (Şahid, Vəkil, Haqq, Vəli, Qadir kiçik hərflə gedir). Yedək: serverdə `~/asma-backup/asma_2026-11-13.sql` |
 | `asma_evidence_count` | — | **VIEW** — `asma_evidence`-in ad üzrə sayı (siyahıdakı nişan) |
 | `asma_name` | 99 | **Əsmaül Hüsnə** — sabit siyahı, yalnız admin yazır. 2026-11-13: yalnız Quranda keçən **72 ad** görünür (Allah 1, ər-Rahmən 2, ər-Rahim 3, sonra admin sırası); 27-si (Qabid, Xafid, Muizz… — Quranda bu formada yoxdur) gizlidir. `sort_no` 1..99 kimi yenidən nömrələndi (görünənlər əvvəl). 2026-11-14: **`no = 64` artıq əl-Vacid deyil, əl-Vitr-dir** (الْوِتْرُ, «Tək olan, təki sevən») — Vacid nə Quranda, nə Muheymin hədislərində keçmirdi, `no` CHECK-i (1..99) dəyişməsin deyə sətir yenidən işlədildi. Dəlili: hədis № 2815 (`hadith_id = 3208`, Muheymin 7). Eyni gün hədisdə keçən adlar da açıldı: əl-Muqaddim (71) və əl-Muəxxir (72) — № 2865 (`hadith_id = 3258`); **`no = 65` artıq əl-Macid deyil, əş-Şafi-dir** (الشَّافِي, «Şəfa verən») — № 2389 (`hadith_id = 2913`). Kitab bu duaları tərcümə etmir, `text_az` kitabın öz transliterasiyasıdır. İndi **76 ad** görünür (Vitr 73, Muqaddim 74, Muəxxir 75, Şafi 76). Yedəklər: `~/asma-backup/asma_2026-11-14_pre_vitr.sql`, `…_pre_hadith_names.sql`. 2026-11-15: əl-Muhsi (57) və əl-Bais (49) **silindi**, eyni nömrələrlə yeni sətir: **ər-Rəbb (57)** — 844 ayə (tərcüməçi «Rəbb/Rəb…» böyük hərflə yazır; insana «ağa» deyilən 15 ayə kənarda) və **əl-İlah (49)** — 62 ayə (Allaha aid; buzov, «həvasını ilah edən», Fironun «Musanın ilahı» və ritorik «Allahdan başqa hansı ilah» ayələri kənarda). Görünən **78 ad**; sıra: Allah 1, ər-Rahmən 2, **ər-Rəbb 3**, ər-Rahim 4 … əl-İlah 78. Qalan 21 gizli sətir **boşdur**: `name_ar = ''`, `meaning = ''`, `transliteration` = sıra nömrəsi (79–99) — dəlil tapılanda admin doldurur (redaktə dialoqu üç sahəni dolu tələb edir). Bunun üçün `asma_name_meaning_len` CHECK-i `char_length(meaning) <= 300`-ə yumşaldıldı (Oracle **və** Frankfurt ehtiyatı). ⚠️ Boş sətri doldurmadan «görünən» etmə — adi istifadəçi adsız sətir görər. Yedək: `…_2026-11-15_pre_rabb_ilah.sql` |
+| `zakat_evidence` | 72 | **Zəkat bələdçisi** — mövzuya (`topic`, `ZakatTopic`) bağlı hədis/ayə çıxarışı; `kind`: `evidence` / `dhikr`. Oxu hamıya, yazma yalnız admin |
+| `iman_evidence` | 157 | **İman bələdçisi** — mövzuya (`topic`, `ImanTopic`) bağlı hədis/ayə çıxarışı; `kind`: `evidence` / `dhikr`. Oxu hamıya, yazma yalnız admin |
+| `fasting_evidence` | 95 | **Oruc bələdçisi** — mövzuya (`topic`, `FastingTopic`) bağlı hədis/ayə çıxarışı; `kind`: `evidence` / `dhikr`. Oxu hamıya, yazma yalnız admin |
 | `salah_evidence` | 453 | **Namaz bələdçisi** — mövzuya (`topic`, `SalahTopic`) bağlı hədis/ayə çıxarışı; `kind`: `evidence` / `dhikr` / `women`. Oxu hamıya, yazma sahib + admin |
 | `hajj_evidence` | 108 | **Həcc və Ümrə bələdçisi** — mövzuya (`topic`) bağlı hədis/ayə çıxarışı; `kind = dhikr` zikr kimi göstərilir. Oxu hamıya, yazma sahib + admin |
 | `app_builds` | 3 | **buraxılış tarixçəsi** — hər build bir sətir (`draft`/`published`/`halted`, APK-da rollout %, fayl/SHA/imza); 2026.12.15+ tətbiq yeniləmə qərarını buradan verir |
@@ -996,11 +1019,13 @@ lunar_announcement      SELECT anon,authenticated: true
 suggestions             SELECT anon,authenticated: true
                         ALL authenticated: email = admin        ← yazma yalnız admin
 dua_category,           SELECT anon,authenticated: true
-dua_subcategory, dua,   ALL authenticated: email = admin     ← `<cədvəl>_write_admin` (altısında eyni)
+dua_subcategory, dua,   ALL authenticated: email = admin     ← `<cədvəl>_write_admin` (yeddisində eyni)
 asma_evidence,          ⚠️ 2026-10-07-yə qədər burada «sahibkarlıq» modeli idi (`created_by = auth.uid()
 hajj_evidence,             OR admin`): istənilən daxil olmuş hesab öz sətrini moderasiyasız yayımlaya
-salah_evidence             bilirdi. Dini məzmun üçün bu, hədis/tərcümə moderasiyasını yan keçən yol idi —
-                           yazma admin-only edildi. `created_by` sütunu qalır (`default auth.uid()`).
+salah_evidence,            bilirdi. Dini məzmun üçün bu, hədis/tərcümə moderasiyasını yan keçən yol idi —
+zakat_evidence,            yazma admin-only edildi. `created_by` sütunu qalır (`default auth.uid()`).
+fasting_evidence,
+iman_evidence
 asma_auto_hidden        SELECT anon,authenticated: true
                         ALL authenticated: admin (asma_name ilə eyni predikat)
 asma_name               SELECT anon,authenticated: true
@@ -1354,4 +1379,45 @@ sıfırdırsa istifadəçiyə bildiriş göstərilir (`strMsgEditActionBlocked`)
   bir və ya bir neçə `HajjTopic`-ə bağlıdır və dəlillər `hajj_evidence.topic` ilə gəlir. ⚠️ Açar
   bazada saxlanır — `HajjTopic.key`-i dəyişmək həmin mövzunun dəlillərini qoparır.
 - **Telefondakı məzmun yedəyi** `hajj_evidence`-i də daşıyır (`ContentBackupRepository.TABLES`).
+
+### Zəkat bələdçisi (2026-12-30)
+
+| | |
+|---|---|
+| Giriş | Ana ekranın bələdçi bölməsi (`HomeSectionGuides`) |
+| Ekranlar | `compose/screens/zakat/` — `ZakatGuideScreen`, `ZakatCalculatorScreens`, `ZakatComponents` |
+| Hesablama | `utils/zakat/ZakatCalculator` (hədlər, № ilə), `MetalRates` + `MetalRatesRepository` (Azərbaycan Mərkəzi Bankının gündəlik bülleteni) |
+| Şəbəkə | `ZakatRepository` (+ `ZakatPreferences`-də `zakat_evidence_cache` — `DEVICE_LOCAL_KEYS`-dədir) |
+| ViewModel | `ZakatViewModel` |
+| Əlavə yolu | hədis/ayə oxucusunun menyusu → «Zəkat bələdçisinə əlavə et» → `ZakatExcerptPicker` |
+
+- **İzahlar kodda (`ZakatGuideContent`), dəlillər bazada** — `ZakatTopic.key` dəyişsə dəlillər qopar.
+- Dəlillərin yüklənməsi, qaynaq vərəqi və admin əməliyyatları beş bələdçidə ortaqdır: `GuideEvidenceHost`.
+
+### Oruc bələdçisi (2026-12-30)
+
+| | |
+|---|---|
+| Giriş | Ana ekranın bələdçi bölməsi (`HomeSectionGuides`) |
+| Ekranlar | `compose/screens/fasting/` — `FastingGuideScreen`, `FastingToday` |
+| Hesablama | `utils/fasting/FastingDay` — günün hökmü (qəməri tarix adminin hilal elanından, yoxsa platformadan) və axşamdan axşama aralıq |
+| Şəbəkə | `FastingRepository` (+ `FastingPreferences`-də `fasting_evidence_cache` — `DEVICE_LOCAL_KEYS`-dədir) |
+| ViewModel | `FastingViewModel` |
+| Əlavə yolu | hədis/ayə oxucusunun menyusu → «Oruc bələdçisinə əlavə et» → `FastingExcerptPicker` |
+
+- **İzahlar kodda (`FastingGuideContent`), dəlillər bazada** — `FastingTopic.key` dəyişsə dəlillər qopar.
+- Qəza sayğacı (`fasting.qada_days`) yalnız cihazdadır, serverə getmir; ehtiyat nüsxə faylına düşür.
+- Fitrə ayrıca yazılmayıb: sətir Zəkat bələdçisinin fitrə səhifəsini açır.
+
+### İman bələdçisi (2026-12-30)
+
+| | |
+|---|---|
+| Giriş | Ana ekranın bələdçi bölməsi (`HomeSectionGuides`) |
+| Ekran | `compose/screens/iman/ImanGuideScreen` |
+| Şəbəkə | `ImanRepository` (+ `DuaPreferences`-də `iman_evidence_cache` — `DEVICE_LOCAL_KEYS`-dədir) |
+| ViewModel | `ImanViewModel` |
+| Əlavə yolu | hədis/ayə oxucusunun menyusu → «İman bələdçisinə əlavə et» → `ImanExcerptPicker` |
+
+- **İzahlar kodda (`ImanGuideContent`), dəlillər bazada** — `ImanTopic.key` dəyişsə dəlillər qopar.
 

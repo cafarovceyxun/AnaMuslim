@@ -64,6 +64,10 @@ object PreferenceBackup {
     internal val DEVICE_LOCAL_KEYS = setOf(
         // onboardinq və yeniləmə
         "onboarding_completed_version",
+        // hansı mövzuların bu cihazda göstərildiyi — başqa telefonun köhnə siyahısı yeni quraşdırmada
+        // artıq olan funksiyaları «yenilik» kimi göstərərdi
+        "tour.known",
+        "tour.latest",
         "app_update_info_json",
         "update_rollout_bucket",
         // adminin son məzmun yedəyi — hansı cihazdan alındığı həmin cihazın işidir
@@ -115,6 +119,11 @@ object PreferenceBackup {
         "asma_evidence_cache",
         "hajj_evidence_cache",
         "salah_evidence_cache",
+        "zakat_evidence_cache",
+        "fasting_evidence_cache",
+        "iman_evidence_cache",
+        // metal qiymətinin son bülleteni — yeni telefonda bir sorğuda gəlir
+        "zakat.rates_cache",
         "asma_counts_cache",
         // namaz vaxtlarının YER qrupu — bütöv saxlanılır
         // (yarısını köçürmək səssiz səhv verir: Bakıda alınmış nüsxə Berlində yanlış cədvəl qurar).

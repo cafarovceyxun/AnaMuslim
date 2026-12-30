@@ -54,11 +54,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.ReadableWidthColumn
+import com.cafarovceyxun.anamuslim.compose.components.prayer.LunarCalendarButton
+import com.cafarovceyxun.anamuslim.compose.components.prayer.LunarCalendarSheet
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerPermissionBanner
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerSettingsSheet
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerShareEditorScreen
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat.ltrDigits
+import com.cafarovceyxun.anamuslim.compose.components.prayer.rememberLunarToday
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -88,7 +91,6 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
-import com.cafarovceyxun.anamuslim.viewModels.LunarAnnouncementViewModel
 
 /** Seçilmiş yerin günəş ofseti cihazın qurşağından bu qədər fərqlənəndə xəbərdarlıq göstərilir. */
 private const val REMOTE_OFFSET_WARNING_SECONDS = 2 * 3600
@@ -110,6 +112,7 @@ fun PrayerTimesScreen() {
     val locating by locationVm.locating.collectAsState()
     var showCityPicker by remember { mutableStateOf(false) }
     var showShareEditor by remember { mutableStateOf(false) }
+    var showLunarCalendar by remember { mutableStateOf(false) }
 
     // Astronomiya hər rekompozisiyada deyil, yalnız giriş dəyişəndə hesablanır.
     val shownDay = remember(shownIso, point, settings.params) {
@@ -120,11 +123,10 @@ fun PrayerTimesScreen() {
             .orEmpty()
     }
 
-    // Qəməri elanın sinxronu. ViewModel `init`-də özü yeniləyir, ona görə burada yalnız qurulur:
-    // ana səhifədəki hekayə zolağı istifadəçi tərəfindən gizlədilə bilər (Ana ekran düzəni), qəməri
-    // tarix isə bu ekranda hər halda görünür — sinxronu yalnız zolağa bağlasaydıq zolağı bağlayan
-    // istifadəçidə tarix adminin elanını heç vaxt almazdı.
-    viewModel { LunarAnnouncementViewModel() }
+    // Yalnız bu günə aiddir: başqa günə baxanda onun gündüz tarixi göstərilir.
+    val hijriShift = remember(now / 60_000L, settings) { settings.hijriShiftDays(now) }
+
+    val lunar = rememberLunarToday(now)
 
     val upcoming = remember(now / 30_000L, upcomingDays, settings.notify) {
         NextPrayer.after(now, upcomingDays, settings.notify.ifEmpty { Prayer.entries.toSet() })
@@ -136,6 +138,8 @@ fun PrayerTimesScreen() {
             AppBar(
                 title = stringResource(Res.string.prayerTimesTitle),
                 actions = {
+                    lunar?.let { LunarCalendarButton(it.day) { showLunarCalendar = true } }
+
                     // Yer yoxdursa təqvim qurulmur — düymə də görünmür ki, basılıb boş vərəq
                     // açılmasın.
                     if (point != null) {
@@ -189,6 +193,8 @@ fun PrayerTimesScreen() {
                     DayCard(
                         shownIso = shownIso,
                         isToday = dayOffset == 0,
+                        hijriOffsetDays = settings.effectiveLunarOffsetDays +
+                            (if (dayOffset == 0) hijriShift else 0),
                         onPrevious = { dayOffset-- },
                         onNext = { dayOffset++ },
                         onToday = { dayOffset = 0 },
@@ -221,9 +227,23 @@ fun PrayerTimesScreen() {
         vm = locationVm,
     )
 
+    if (lunar != null) LunarCalendarSheet(
+        isOpen = showLunarCalendar,
+        onClose = { showLunarCalendar = false },
+        todayAnchor = lunar.anchor,
+        announcements = lunar.announcements,
+        onPickDay = { iso ->
+            val from = IsoDate.toEpochDay(todayIso)
+            val to = IsoDate.toEpochDay(iso)
+            if (from != null && to != null) dayOffset = (to - from).toInt()
+            showLunarCalendar = false
+        },
+    )
+
     if (showShareEditor) {
         PrayerShareEditorScreen(
             settings = settings,
+            initialAnchor = now,
             onBack = { showShareEditor = false },
         )
     }
@@ -348,6 +368,8 @@ private fun LocationCard(
 private fun DayCard(
     shownIso: String,
     isToday: Boolean,
+    /** Hicri düzəliş: elan + istifadəçininki + axşamdan sonrakı gün. */
+    hijriOffsetDays: Int,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
@@ -388,7 +410,7 @@ private fun DayCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            PrayerUiFormat.hijri(atMillis)?.let { hijri ->
+            PrayerUiFormat.hijri(atMillis, hijriOffsetDays)?.let { hijri ->
                 Text(
                     text = hijri,
                     style = typography.bodySmall,

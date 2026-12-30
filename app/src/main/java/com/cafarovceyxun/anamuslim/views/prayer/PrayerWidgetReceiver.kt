@@ -541,16 +541,20 @@ private fun PlaceholderFace(context: Context, state: PrayerWidgetUiState?) {
  * istiqamətindən gəlir: ərəbcədə sıra düzülüşlə birlikdə güzgülənir.
  */
 @Composable
-private fun Countdown(
+internal fun Countdown(
     context: Context,
     atMillis: Long,
     sizeSp: Int = COUNTDOWN_TEXT_SP,
     clockColor: Color? = null,
+    labelColor: Color = Color.White.alpha(0.6f),
+    /** Eyni id-li `Chronometer` olan layout — yazının qalınlığını RemoteViews-dan dəyişmək olmur. */
+    layoutRes: Int = R.layout.prayer_widget_countdown,
+    labelWeight: FontWeight = FontWeight.Normal,
 ) {
     val remaining = (atMillis - currentEpochMillis()).coerceAtLeast(0L)
     val textScale = LocalWidgetTextScale.current
 
-    val views = RemoteViews(context.packageName, R.layout.prayer_widget_countdown).apply {
+    val views = RemoteViews(context.packageName, layoutRes).apply {
         // Layout-dakı `18sp` istifadəçinin əmsalını bilmir — yanındakı «qaldı» ilə eyni ölçüdə qalsın.
         // `DIP`, `SP` yox: `wsp` kimi sistem şrift miqyasından asılı olmasın (burada bölməyə ehtiyac
         // yoxdur — RemoteViews `dp` vahidini birbaşa qəbul edir).
@@ -575,8 +579,9 @@ private fun Countdown(
         Text(
             text = context.getString(R.string.prayer_widget_remaining),
             style = TextStyle(
-                color = ColorProvider(Color.White.alpha(0.6f)),
+                color = ColorProvider(labelColor),
                 fontSize = sizeSp.wsp,
+                fontWeight = labelWeight,
             ),
         )
     }
@@ -617,7 +622,11 @@ private fun buildState(context: Context): PrayerWidgetUiState? {
         nextAtMillis = upcoming?.atMillis,
         nextIconRes = upcoming?.let { iconResOf(it.prayer) },
         placeName = settings.placeName,
-        dateLine = dateLine(context, now, settings.effectiveLunarOffsetDays),
+        dateLine = dateLine(
+            context,
+            now,
+            settings.effectiveLunarOffsetDays + settings.hijriShiftDays(now),
+        ),
         rows = rows,
     )
 }
@@ -674,7 +683,7 @@ private fun iconResOf(prayer: Prayer): Int = when (prayer) {
  * **iki dəfə** tərcümə olunur. Bu, layihədəki mövcud bölünmənin qaçılmaz nəticəsidir
  * (`app/src/main/res` vidcetlərindir, `composeResources` isə paylaşılan UI-nindir).
  */
-private fun labelResOf(prayer: Prayer, dateIso: String): Int = when {
+internal fun labelResOf(prayer: Prayer, dateIso: String): Int = when {
     // Cümə günü zöhr «Cümə» olur — ekranlardakı ilə eyni qayda, sadəcə `R.string` tərəfində.
     prayer == Prayer.DHUHR && IsoDate.dayOfWeek(dateIso) == IsoDate.FRIDAY ->
         R.string.prayer_widget_jumuah
@@ -725,7 +734,7 @@ class PrayerRevealCountdownAction : ActionCallback {
     }
 }
 
-/** Alarm çalandan sonra və ayar dəyişikliyində çağırılır — hər iki variant üçün. */
+/** Alarm çalandan sonra və ayar dəyişikliyində çağırılır — hər üç namaz vidceti üçün. */
 fun updateAllPrayerWidgets(context: Context) {
     PrayerNextGlanceWidget().refreshAllInstances(
         context,
@@ -737,4 +746,5 @@ fun updateAllPrayerWidgets(context: Context) {
         PrayerLogoWidgetReceiver::class.java,
         KEY_LAST_UPDATE,
     )
+    updateAllSkyWidgets(context)
 }

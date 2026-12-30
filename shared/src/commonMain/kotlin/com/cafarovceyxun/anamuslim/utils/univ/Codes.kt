@@ -51,6 +51,12 @@ object Codes {
      */
     const val NOTIF_ID_ADHKAR_BASE = 0x0530
 
+    /** Duha / gecə yarısı / son üçdə bir: `BASE + DayMark.ordinal` (üç ədəd). */
+    const val NOTIF_ID_DAY_MARK_BASE = 0x0550
+
+    /** Təhəccüd / fəcr yaxınlaşır: `BASE + FajrAlert.ordinal` (iki ədəd). */
+    const val NOTIF_ID_FAJR_ALERT_BASE = 0x0560
+
     /**
      * Namaz `setAlarmClock` siqnalının «göstər» intent-i (kilid ekranındakı növbəti siqnal sətri).
      * Namaz bazalarından kənardadır: bildirişlərin content intent-i də `ActivityPrayerTimes`-i

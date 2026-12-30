@@ -1,0 +1,130 @@
+package com.cafarovceyxun.anamuslim.utils.iman
+
+/**
+ * İman dəlilinin mövzusu — `iman_evidence.topic`.
+ *
+ * ⚠️ [key] bazada saxlanır: **heç vaxt dəyişmə**, yoxsa mövzunun dəlilləri qopar. Yeni mövzu əlavə etmək
+ * təhlükəsizdir — köhnə tətbiq onu sadəcə göstərmir. [title] seçim siyahısında (admin) görünür.
+ */
+enum class ImanTopic(val key: String, val title: String) {
+    PILLARS("pillars", "İmanın altı əsası"),
+    ISLAM("islam", "İslam və iman"),
+    IHSAN("ihsan", "İhsan"),
+
+    TAGHUT("taghut", "Tağuta küfr"),
+    KUFR_WORD("kufr_word", "Küfr sözü"),
+    KUFR_DENIAL("kufr_denial", "Küfr və inkar"),
+    TAGHUT_IBRAHIM("taghut_ibrahim", "İbrahimin sözü"),
+    TAGHUT_ORDER("taghut_order", "Tağuta küfr əmri"),
+    TAGHUT_AVOID("taghut_avoid", "Tağutdan uzaq durmaq"),
+    TAGHUT_ALLY("taghut_ally", "Kafirlərin vəlisi tağut"),
+    TAGHUT_FOLLOW("taghut_follow", "Tağuta iman və ibadət edənlər"),
+    ONE("one", "Allah təkdir"),
+    RIGHT("right", "Allahın qullar üzərində haqqı"),
+    PROVIDER("provider", "Yaradan və ruzi verən"),
+    NAMES("names", "Allahın gözəl adları"),
+    ABOVE("above", "Ərşə istiva"),
+    TRUST("trust", "Təvəkkül"),
+
+    MEANING("meaning", "Lə iləhə illəllah: mənası"),
+    SHAHADA_VIRTUE("shahada_virtue", "Lə iləhə illəllah: fəziləti"),
+    NO_SHIRK("no_shirk", "Şərik qoşmadan ölən"),
+    FIRST_CALL("first_call", "Dəvətin başlanğıcı"),
+    STEADFAST("steadfast", "İstiqamət"),
+    FITRAH("fitrah", "Fitrət"),
+
+    ANGELS_WHO("angels_who", "Mələklər kimdir"),
+    ANGELS_WRITE("angels_write", "Əməlləri yazan mələklər"),
+    ANGELS_SHIFT("angels_shift", "Gecə və gündüz mələkləri"),
+    ANGELS_NEAR("angels_near", "Mələklərin hazır olduğu yerlər"),
+    ANGELS_SOUL("angels_soul", "Can alan mələklər"),
+    ANGEL_DEATH("angel_death", "Ölüm mələyi"),
+
+    BOOKS("books", "Kitablara iman"),
+    QURAN("quran", "Quran"),
+
+    MESSENGERS("messengers", "Hər ümmətə bir rəsul"),
+    SEAL("seal", "Sonuncu Nəbi"),
+    HUMAN("human", "Nəbi də bəşərdir"),
+    LOVE_PROPHET("love_prophet", "Nəbini sevmək"),
+    ISA("isa", "İsa aleyhissələm"),
+
+    HOUR("hour", "Qiyamətin vaxtı"),
+    GRAVE("grave", "Qəbir sualı"),
+    RESURRECT("resurrect", "Dirilmək"),
+    ACCOUNT("account", "Hesab və tərəzi"),
+    SIRAT("sirat", "Sirat"),
+    SEE_LORD("see_lord", "Rəbbi görmək"),
+    INTERCESSION("intercession", "Şəfaət"),
+    PARADISE("paradise", "Cənnət"),
+
+    WRITTEN("written", "Hər şey yazılıb"),
+    ACT("act", "Əməl etmək"),
+    ENDS("ends", "Əməllər sonluğu ilədir"),
+    CALAMITY("calamity", "Müsibət"),
+    ADAM_MUSA("adam_musa", "Adəm və Musa"),
+
+    GREATEST("greatest", "Ən böyük günah"),
+    ZULM("zulm", "İmana qarışan zülm"),
+    UNFORGIVEN("unforgiven", "Şirkin nəticəsi"),
+    HOPE("hope", "Ümid"),
+    SMALL_SIN("small_sin", "Kiçik günah"),
+    DUA("dua", "Dua"),
+    REFUGE("refuge", "Sığınmaq"),
+    SLAUGHTER("slaughter", "Qurban kəsmək"),
+    VOW("vow", "Nəzir"),
+    GRAVES("graves", "Qəbirlər"),
+    SHOWOFF("showoff", "Riya"),
+
+    OATH("oath", "And içmək"),
+    MAGIC("magic", "Sehr"),
+    KAHIN("kahin", "Kahin və falçı"),
+    AMULET("amulet", "Boyunbağı"),
+    EVIL_EYE("evil_eye", "Göz dəyməsi"),
+    RUQYAH("ruqyah", "Ruqyə"),
+    OMEN("omen", "Uğursuzluq inancı"),
+    STARS("stars", "Ulduzlar"),
+
+    SWEETNESS("sweetness", "İmanın şirinliyi"),
+    TONGUE("tongue", "Dil və əl"),
+    PALM("palm", "Xurma ağacı"),
+    BEST_DEED("best_deed", "Ən əfzəl əməl"),
+    PATIENCE("patience", "Səbr"),
+
+    GROWS("grows", "İmanın artması: ayələr"),
+    GROWS_TRIAL("grows_trial", "İmanın artması: çətinlik"),
+    GROWS_CALM("grows_calm", "İmanın artması: sükunət"),
+    LEVELS("levels", "Qəlbdəki imanın çəkisi"),
+    WEAKEST("weakest", "İmanın ən zəifi"),
+    LESSENS("lessens", "İmanın zəifləməsi"),
+
+    BRANCHES("branches", "İmanın şöbələri"),
+    BRANCH_PILLARS("branch_pillars", "Şəhadət, namaz, zəkat, oruc, xums"),
+    BRANCH_PRAYER("branch_prayer", "Namaz iman adlanır"),
+    BRANCH_MODESTY("branch_modesty", "Həya"),
+    BRANCH_FAST("branch_fast", "İmanla tutulan oruc"),
+    BRANCH_STRIVE("branch_strive", "Şübhəsiz iman və cihad"),
+    BROTHER("brother", "Qardaşı üçün sevmək"),
+    SPEECH("speech", "Söz, qonşu, qonaq"),
+    BRANCH_ANSAR("branch_ansar", "Ənsarı sevmək"),
+    BRANCH_BODY("branch_body", "Bir bədən kimi"),
+    BRANCH_TRUE("branch_true", "Həqiqi möminlər"),
+    BRANCH_TRAITS("branch_traits", "Möminlərin sifətləri"),
+
+    WHISPER("whisper", "Vəsvəsə"),
+    PROTECT("protect", "Şeytandan qorunmaq"),
+
+    MAJORS("majors", "Böyük günahlar"),
+    WHILE_SINNING("while_sinning", "Günah edən an"),
+    FIGHTING("fighting", "Möminlə döyüşmək"),
+    HYPOCRITE("hypocrite", "Nifaq"),
+
+    TAKFIR("takfir", "Müsəlmana kafir demək"),
+    HEART("heart", "Qəlbi Allah bilir"),
+    FORCED("forced", "Məcbur edilən"),
+    MOCK("mock", "Dinlə istehza"),
+    JUDGE("judge", "Rəsulun hökmü"),
+    HALAL("halal", "Halal və haram"),
+    ALLIES("allies", "Kimi vəli tutmaq"),
+    KIND("kind", "Yaxşılıq və ədalət"),
+}

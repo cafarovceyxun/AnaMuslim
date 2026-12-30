@@ -7,6 +7,14 @@ import com.cafarovceyxun.anamuslim.resources.adhkarEveningBody
 import com.cafarovceyxun.anamuslim.resources.adhkarEveningTitle
 import com.cafarovceyxun.anamuslim.resources.adhkarMorningBody
 import com.cafarovceyxun.anamuslim.resources.adhkarMorningTitle
+import com.cafarovceyxun.anamuslim.resources.dayMarkDuha
+import com.cafarovceyxun.anamuslim.resources.dayMarkDuhaBody
+import com.cafarovceyxun.anamuslim.resources.dayMarkLastThirdBody
+import com.cafarovceyxun.anamuslim.resources.dayMarkLastThirdFull
+import com.cafarovceyxun.anamuslim.resources.dayMarkMidnightBody
+import com.cafarovceyxun.anamuslim.resources.dayMarkMidnightFull
+import com.cafarovceyxun.anamuslim.resources.fajrAlertNearBody
+import com.cafarovceyxun.anamuslim.resources.fajrAlertTahajjudBody
 import com.cafarovceyxun.anamuslim.resources.prayerNotificationBody
 import com.cafarovceyxun.anamuslim.resources.prayerFollowUpBody
 import com.cafarovceyxun.anamuslim.resources.prayerReminderBody
@@ -31,6 +39,10 @@ data class PrayerNotification(
     val offsetMinutes: Int = 0,
     /** Zikr yuvası; `null` = namaz bildirişi. Platforma qatı id-ni və toxunuş hədəfini buna görə seçir. */
     val adhkar: AdhkarSlot? = null,
+    /** Duha / gecə anı; `null` = başqa bildiriş. */
+    val dayMark: DayMark? = null,
+    /** Fəcrdən əvvəlki xatırlatma; `null` = başqa bildiriş. */
+    val fajrAlert: FajrAlert? = null,
 )
 
 /**
@@ -104,6 +116,8 @@ object PrayerNotificationContent {
         settings: PrayerSettings,
     ): PrayerNotification {
         adhkar?.let { return toAdhkarNotification(it) }
+        dayMark?.let { return toDayMarkNotification(it) }
+        fajrAlert?.let { return toFajrAlertNotification(it) }
 
         // Ad iki dəfə düzəldilir:
         //  1. Gün **yerli**dir, [dateIso] deyil — plan günləri UTC ilə açarlayır və uzaq qurşaqlarda
@@ -178,5 +192,52 @@ object PrayerNotificationContent {
         sound = AdhanSound.SYSTEM_DEFAULT,
         offsetMinutes = offsetMinutes,
         adhkar = slot,
+    )
+
+    /**
+     * Duha / gecə bildirişi: mətn Muheymin hədisidir (№ ilə), hökm əlavə olunmur. Səs zikrdəki
+     * səbəblə sistem səsidir — azan burada yanlış siqnal olardı.
+     */
+    private suspend fun PrayerNotificationRef.toDayMarkNotification(
+        mark: DayMark,
+    ): PrayerNotification = PrayerNotification(
+        prayer = prayer,
+        dateIso = dateIso,
+        key = key,
+        atMillis = atMillis,
+        title = getString(PrayerUiFormat.fullLabelOf(mark)),
+        body = getString(
+            when (mark) {
+                DayMark.DUHA -> Res.string.dayMarkDuhaBody
+                DayMark.MIDNIGHT -> Res.string.dayMarkMidnightBody
+                DayMark.LAST_THIRD -> Res.string.dayMarkLastThirdBody
+            }
+        ),
+        sound = AdhanSound.SYSTEM_DEFAULT,
+        dayMark = mark,
+    )
+
+    /**
+     * Mətndə qalan dəqiqə yox, fəcrin **saatı** yazılır: dəqiq siqnal icazəsi olmayan Android-də
+     * bildiriş gecikə bilər və «15 dəqiqə qaldı» yalan olardı. Vaxt hələ girmədiyi üçün azan çalınmır.
+     */
+    private suspend fun PrayerNotificationRef.toFajrAlertNotification(
+        alert: FajrAlert,
+    ): PrayerNotification = PrayerNotification(
+        prayer = prayer,
+        dateIso = dateIso,
+        key = key,
+        atMillis = atMillis,
+        title = getString(PrayerUiFormat.labelOf(alert)),
+        body = getString(
+            when (alert) {
+                FajrAlert.TAHAJJUD -> Res.string.fajrAlertTahajjudBody
+                FajrAlert.FAJR_NEAR -> Res.string.fajrAlertNearBody
+            },
+            PrayerUiFormat.clock(atMillis + offsetMinutes * 60_000L),
+        ),
+        sound = AdhanSound.SYSTEM_DEFAULT,
+        offsetMinutes = offsetMinutes,
+        fajrAlert = alert,
     )
 }

@@ -48,6 +48,7 @@ import com.cafarovceyxun.anamuslim.compose.navigation.rememberNavPlayerActions
 import com.cafarovceyxun.anamuslim.compose.screens.ForceUpdateGate
 import com.cafarovceyxun.anamuslim.compose.screens.GreetingSplash
 import com.cafarovceyxun.anamuslim.compose.screens.onboarding.OnboardingGate
+import com.cafarovceyxun.anamuslim.compose.screens.tour.WhatsNewHost
 import com.cafarovceyxun.anamuslim.compose.screens.onboarding.OnboardingScreen
 import com.cafarovceyxun.anamuslim.compose.screens.reader.ReaderChromeState
 import com.cafarovceyxun.anamuslim.compose.theme.QuranAppTheme
@@ -203,6 +204,11 @@ private fun composeRoot(): UIViewController = ComposeUIViewController {
 
                         // Dərin link kökdədir: link gələndə istifadəçi istənilən tabda ola bilər.
                         DuaDeepLinkHost()
+
+                        // Güncəlləmədən sonra yeni funksiyaların nümunəsi; Android-də `MainScreen`-dədir.
+                        WhatsNewHost(
+                            onHome = backStackEntry?.destination?.hasRoute<AppDestination.Home>() == true,
+                        )
 
                         // Overlays the app instead of gating it — the nav host above loads underneath
                         // while the greeting plays. It replays for nobody: `GreetingSplash` keeps a

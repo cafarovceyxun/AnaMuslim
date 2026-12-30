@@ -198,6 +198,19 @@ data class PrayerSettings(
      * yoxluq `null`-la ifadə olunur, [reminderMinutes]-dəki kimi sıfırla yox.
      */
     val adhkarOffsetMinutes: Map<AdhkarSlot, Int> = emptyMap(),
+    /**
+     * Xatırladılan duha / gecə yarısı / son üçdə bir. Defolt boşdur — ikisi gecənin ortasında çalır,
+     * onu istifadəçi özü açmalıdır. [enabled]-ə tabe deyil ([adhkar] ilə eyni səbəb).
+     */
+    val dayMarks: Set<DayMark> = emptySet(),
+    /** Duha gün çıxandan neçə dəqiqə sonra başlayır — dairədəki işarə də, bildiriş də bunu oxuyur. */
+    val duhaMinutes: Int = DayMark.DEFAULT_DUHA_MINUTES,
+    /** Fəcrdən əvvəlki açıq xatırlatmalar. Defolt boşdur; [enabled]-ə tabe deyil ([adhkar] kimi). */
+    val fajrAlerts: Set<FajrAlert> = emptySet(),
+    /** Fəcrə neçə dəqiqə qalmış; sadalanmayan [FajrAlert.defaultMinutes] alır. */
+    val fajrAlertMinutes: Map<FajrAlert, Int> = emptyMap(),
+    /** Açıqdırsa hicri gün gün batanda dəyişir, bağlıdırsa saat 00:00-da ([hijriShiftDays]). */
+    val hijriAtSunset: Boolean = false,
 ) {
     /**
      * Qəməri tarixi çəkən **yeganə** düzəliş — serverin elanı üstəgəl istifadəçinin öz düzəlişi.
@@ -231,7 +244,14 @@ data class PrayerSettings(
      * kompilyator, nə test bunu tutur.
      */
     val canScheduleAny: Boolean
-        get() = canSchedule || canScheduleAdhkar
+        get() = canSchedule || canScheduleAdhkar || canScheduleDayMarks || canScheduleFajrAlerts
+
+    /** Duha/gecə xatırlatmaları planlaşdırıla bilərmi — yer hesablama üçün şərtdir. */
+    val canScheduleDayMarks: Boolean
+        get() = point?.isValid == true && dayMarks.isNotEmpty()
+
+    val canScheduleFajrAlerts: Boolean
+        get() = point?.isValid == true && fajrAlerts.isNotEmpty()
 
     /**
      * İstifadəçi hər hansı bildiriş istəyirmi — icazə xəbərdarlığı üçün.
@@ -240,7 +260,29 @@ data class PrayerSettings(
      * İcazə banneri məhz niyyətə baxmalıdır, çünki onun izah etdiyi hal «açıqdır, amma gəlmir»dir.
      */
     val wantsNotifications: Boolean
-        get() = enabled || adhkar.isNotEmpty()
+        get() = enabled || adhkar.isNotEmpty() || dayMarks.isNotEmpty() || fajrAlerts.isNotEmpty()
+
+    /**
+     * [atMillis] anında hicri günə əlavə olunan gün: [hijriAtSunset] açıqdırsa və həmin **yerli**
+     * günün axşamı giribsə 1, əks halda 0. Gecə 00:00-da mülki gün özü irəli keçir, sürüşmə isə
+     * sıfıra qayıdır — ona görə tarix gecə ikinci dəfə dəyişmir.
+     *
+     * Yer seçilməyibsə axşam bilinmir və tarix 00:00-da dəyişir.
+     */
+    fun hijriShiftDays(
+        atMillis: Long,
+        localDateOf: (Long) -> String = PrayerDay::localDateOfDevice,
+    ): Int {
+        val at = point?.takeIf { hijriAtSunset && it.isValid } ?: return 0
+        val day = PrayerDay.forLocalDate(localDateOf(atMillis), at, params, localDateOf)
+        val maghrib = day[Prayer.MAGHRIB]?.atMillis ?: return 0
+
+        // Uzaq şimalın yayında axşam 00:00-ı keçir: həmin günün «axşamı» dünənkidir, zöhrdən əvvəl
+        // düşür və bütün günü irəli çəkərdi. Orada tarixi mülki gecə yarısı dəyişir.
+        if (day[Prayer.DHUHR]?.let { maghrib < it.atMillis } == true) return 0
+
+        return if (atMillis >= maghrib) 1 else 0
+    }
 
     fun soundOf(prayer: Prayer): AdhanSound = sounds[prayer] ?: AdhanSound.DEFAULT
 
@@ -248,6 +290,9 @@ data class PrayerSettings(
     fun adhkarOffsetOf(slot: AdhkarSlot): Int =
         (adhkarOffsetMinutes[slot] ?: slot.defaultOffsetMinutes)
             .coerceIn(AdhkarSlot.OFFSET_RANGE)
+
+    fun minutesOf(alert: FajrAlert): Int =
+        (fajrAlertMinutes[alert] ?: alert.defaultMinutes).coerceIn(FajrAlert.MINUTES_RANGE)
 
     /** Xəbərdarlıq neçə dəqiqə əvvəl çalsın; 0 = yoxdur. Yalnız xatırladılan vaxtlar üçün. */
     fun reminderOf(prayer: Prayer): Int =
@@ -260,15 +305,22 @@ data class PrayerSettings(
     /**
      * Gündə neçə bildiriş çıxır — büdcə hesabı üçün.
      *
-     * Dörd mənbənin hamısı sayılır: vaxtın özü, ondan əvvəlki xəbərdarlıq, sonrakı xatırlatma və
-     * açıq zikr yuvaları. Biri unudulsa üfüq ([PrayerNotificationPlan.upcoming]) həddindən uzun
+     * Bütün mənbələr sayılır: vaxtın özü, ondan əvvəlki xəbərdarlıq, sonrakı xatırlatma, açıq zikr
+     * yuvaları, duha/gecə anları və fəcrdən əvvəlki xatırlatmalar. Biri unudulsa üfüq ([PrayerNotificationPlan.upcoming]) həddindən uzun
      * hesablanır və iOS 64-lük limitdən artığını **səssizcə** atır.
      */
     val notificationsPerDay: Int
-        get() = notify.size +
-            notify.count { reminderOf(it) > 0 } +
-            notify.count { followUpOf(it) > 0 } +
-            adhkar.size
+        get() {
+            // Namaz bildirişləri sönülüdürsə vaxtlar planlaşdırılmır — saysaydıq, yalnız zikr və ya
+            // gecə xatırlatması istəyən istifadəçinin üfüqü iOS-da lazımsız qısalardı.
+            val prayers = if (enabled) {
+                notify.size + notify.count { reminderOf(it) > 0 } + notify.count { followUpOf(it) > 0 }
+            } else {
+                0
+            }
+
+            return prayers + adhkar.size + dayMarks.size + fajrAlerts.size
+        }
 
     companion object {
         /**

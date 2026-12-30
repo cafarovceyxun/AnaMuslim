@@ -22,6 +22,9 @@ import com.cafarovceyxun.anamuslim.compose.screens.dua.AsmaExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.DuaExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.HajjExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.SalahExcerptPicker
+import com.cafarovceyxun.anamuslim.compose.screens.dua.ZakatExcerptPicker
+import com.cafarovceyxun.anamuslim.compose.screens.dua.FastingExcerptPicker
+import com.cafarovceyxun.anamuslim.compose.screens.dua.ImanExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.ExcerptSourceData
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceType
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialog
@@ -451,6 +454,9 @@ fun HadithItemsScreen(
     var asmaPickerHadith by remember { mutableStateOf<Hadith?>(null) }
     var hajjPickerHadith by remember { mutableStateOf<Hadith?>(null) }
     var salahPickerHadith by remember { mutableStateOf<Hadith?>(null) }
+    var zakatPickerHadith by remember { mutableStateOf<Hadith?>(null) }
+    var fastingPickerHadith by remember { mutableStateOf<Hadith?>(null) }
+    var imanPickerHadith by remember { mutableStateOf<Hadith?>(null) }
 
     val userRepository = remember { RepositoryProvider.userRepository }
     val bookmarkedHadithIds by userRepository.getBookmarkedHadithIdsFlow()
@@ -1957,6 +1963,9 @@ fun HadithItemsScreen(
         onAddToAsma = { asmaPickerHadith = it },
         onAddToHajj = { hajjPickerHadith = it },
         onAddToSalah = { salahPickerHadith = it },
+        onAddToZakat = { zakatPickerHadith = it },
+        onAddToFasting = { fastingPickerHadith = it },
+        onAddToIman = { imanPickerHadith = it },
         onListen = onListen,
         onClose = { optionsHadith = null },
     )
@@ -1988,6 +1997,27 @@ fun HadithItemsScreen(
         SalahExcerptPicker(
             data = hadith.toExcerptSource(),
             onClose = { salahPickerHadith = null },
+        )
+    }
+
+    zakatPickerHadith?.let { hadith ->
+        ZakatExcerptPicker(
+            data = hadith.toExcerptSource(),
+            onClose = { zakatPickerHadith = null },
+        )
+    }
+
+    fastingPickerHadith?.let { hadith ->
+        FastingExcerptPicker(
+            data = hadith.toExcerptSource(),
+            onClose = { fastingPickerHadith = null },
+        )
+    }
+
+    imanPickerHadith?.let { hadith ->
+        ImanExcerptPicker(
+            data = hadith.toExcerptSource(),
+            onClose = { imanPickerHadith = null },
         )
     }
 

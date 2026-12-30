@@ -70,6 +70,7 @@ data class ModeTab(val icon: ModeTabIcon, val label: String)
  * @param label çağıran tərəfdə `stringResource` ilə oxunur — etiket bəzən `when` budağından gəlir
  *   və [showTooltip] ilə kompozisiyadan kənarda da lazım olur.
  * @param showTooltip yalnız Quran oxucusu `true` verir; hədis və dua zolaqlarında tooltip yoxdur.
+ * @param tabModifier hər tabın öz modifikatoru — tanıtım ekranı tabın yerini bununla ölçür.
  */
 @Composable
 fun ModeTabStrip(
@@ -78,6 +79,7 @@ fun ModeTabStrip(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     showTooltip: Boolean = false,
+    tabModifier: (Int) -> Modifier = { Modifier },
 ) {
     Row(
         modifier = modifier
@@ -100,7 +102,7 @@ fun ModeTabStrip(
 
             val content: @Composable () -> Unit = {
                 Box(
-                    modifier = Modifier
+                    modifier = tabModifier(index)
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (isSelected) colorScheme.primary else Color.Transparent)
                         .clickable(

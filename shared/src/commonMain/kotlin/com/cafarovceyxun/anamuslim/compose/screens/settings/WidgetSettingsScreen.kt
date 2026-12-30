@@ -27,6 +27,7 @@ import com.cafarovceyxun.anamuslim.compose.components.settings.WidgetOpacitySlid
 import com.cafarovceyxun.anamuslim.compose.components.settings.WidgetTextScaleSlider
 import com.cafarovceyxun.anamuslim.compose.utils.HomeWidgetKind
 import com.cafarovceyxun.anamuslim.resources.Res
+import com.cafarovceyxun.anamuslim.resources.homePrayerSky
 import com.cafarovceyxun.anamuslim.resources.prayerTimesTitle
 import com.cafarovceyxun.anamuslim.resources.prayerTimesWidgetWithLogo
 import com.cafarovceyxun.anamuslim.resources.recitationPlayer
@@ -111,4 +112,5 @@ private fun titleOf(kind: HomeWidgetKind): StringResource = when (kind) {
     HomeWidgetKind.VerseOfTheDay -> Res.string.strTitleVOTD
     HomeWidgetKind.PrayerTimes -> Res.string.prayerTimesTitle
     HomeWidgetKind.PrayerTimesWithLogo -> Res.string.prayerTimesWidgetWithLogo
+    HomeWidgetKind.PrayerSky -> Res.string.homePrayerSky
 }

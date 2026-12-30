@@ -62,6 +62,12 @@ private const val EXIT_MS = 360
  */
 private var greetingPlayed = false
 
+/** Salamlama bitibmi — açılışda özü çıxan pəncərələr onu gözləyir. */
+internal object GreetingState {
+    var isDone by mutableStateOf(false)
+        internal set
+}
+
 /**
  * The launch greeting — the app logo, then "as-salamu alaykum" in Arabic script with the same
  * greeting in the app's language beneath it. It takes over from the static logo the platform splash
@@ -88,7 +94,11 @@ fun GreetingSplash(modifier: Modifier = Modifier) {
     var finished by remember { mutableStateOf(false) }
 
     LaunchedEffect(shouldPlay) {
-        if (!shouldPlay) return@LaunchedEffect
+        if (!shouldPlay) {
+            // Ekran salamlamanın ortasında yenidən qurulsa əvvəlki effekt ləğv olunur və bitdiyini yaza bilmir.
+            GreetingState.isDone = true
+            return@LaunchedEffect
+        }
         greetingPlayed = true
 
         launch { logoScale.animateTo(1f, tween(LOGO_IN_MS + 260, easing = FastOutSlowInEasing)) }
@@ -104,6 +114,7 @@ fun GreetingSplash(modifier: Modifier = Modifier) {
         delay(HOLD_MS)
         overlayAlpha.animateTo(0f, tween(EXIT_MS, easing = FastOutLinearInEasing))
         finished = true
+        GreetingState.isDone = true
     }
 
     if (!shouldPlay || finished) return

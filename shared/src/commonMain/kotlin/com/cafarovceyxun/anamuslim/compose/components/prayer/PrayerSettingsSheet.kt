@@ -90,6 +90,15 @@ import com.cafarovceyxun.anamuslim.resources.adhkarMorningTitle
 import com.cafarovceyxun.anamuslim.resources.adhkarSubtitle
 import com.cafarovceyxun.anamuslim.resources.adhkarTimeTitle
 import com.cafarovceyxun.anamuslim.resources.adhkarTitle
+import com.cafarovceyxun.anamuslim.resources.dayMarksSubtitle
+import com.cafarovceyxun.anamuslim.resources.dayMarksTitle
+import com.cafarovceyxun.anamuslim.resources.fajrAlertMinutesTitle
+import com.cafarovceyxun.anamuslim.resources.fajrAlertsSubtitle
+import com.cafarovceyxun.anamuslim.resources.fajrAlertsTitle
+import com.cafarovceyxun.anamuslim.resources.duhaStartTitle
+import com.cafarovceyxun.anamuslim.resources.duhaStartValue
+import com.cafarovceyxun.anamuslim.resources.hijriAtSunsetSubtitle
+import com.cafarovceyxun.anamuslim.resources.hijriAtSunsetTitle
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_down
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_left
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_right
@@ -126,9 +135,16 @@ import com.cafarovceyxun.anamuslim.resources.strLabelDecrease
 import com.cafarovceyxun.anamuslim.resources.strLabelGotIt
 import com.cafarovceyxun.anamuslim.resources.strLabelIncrease
 import com.cafarovceyxun.anamuslim.resources.strLabelOpenSettings
+import com.cafarovceyxun.anamuslim.utils.IsoDate
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhanSound
 import com.cafarovceyxun.anamuslim.utils.prayer.AdhkarSlot
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMark
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMarks
+import com.cafarovceyxun.anamuslim.utils.prayer.FajrAlert
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
+import com.cafarovceyxun.anamuslim.utils.prayer.PrayerDay
+import com.cafarovceyxun.anamuslim.utils.prayer.TimeSource
+import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerParams
 import com.cafarovceyxun.anamuslim.utils.prayer.PrayerSettings
 import kotlinx.coroutines.delay
@@ -210,6 +226,32 @@ fun PrayerSettingsSection(
     // itir, (b) söndürülmüş ayar «bildiriş gəlmir» xəbərdarlığını da yox edir, çünki xəbərdarlıq
     // məhz «açıqdır, amma işləmir» halını izah edir. Əvəzinə niyyət saxlanılır və səbəb
     // `PrayerPermissionBanner`-də göstərilir.
+
+    // Sətirdə anın saatı da görünür: bildirişə toxunan istifadəçi məhz bu ekrana düşür.
+    val markTimes = remember(settings.point, settings.params, settings.duhaMinutes) {
+        settings.point?.let { point ->
+            val now = currentEpochMillis()
+            DayMarks.around(
+                nowMillis = now,
+                at = point,
+                params = settings.params,
+                duhaMinutes = settings.duhaMinutes,
+                today = PrayerDay.forLocalDate(PrayerUiFormat.localDate(now), point, settings.params),
+            )
+        }.orEmpty()
+    }
+
+    // Növbəti fəcr: bu günkü artıq giribsə sabahkı. Xatırlatmaların saatı ondan çıxılır.
+    val nextFajr = remember(settings.point, settings.params) {
+        settings.point?.let { point ->
+            val now = currentEpochMillis()
+            val today = PrayerUiFormat.localDate(now)
+
+            listOfNotNull(today, IsoDate.plusDays(today, 1))
+                .mapNotNull { PrayerDay.forLocalDate(it, point, settings.params)[Prayer.FAJR] }
+                .firstOrNull { it.atMillis > now }
+        }
+    }
 
     suspend fun enableNotifications(): Boolean {
         if (notificationPermission != null && !notificationPermission.isGranted) {
@@ -360,6 +402,93 @@ fun PrayerSettingsSection(
             }
         }
 
+        // Təhəccüd və fəcrin yaxınlaşması — bunlar da «Namaz bildirişləri» açarına tabe deyil.
+        NotedGroup(
+            title = stringResource(Res.string.fajrAlertsTitle),
+            note = stringResource(Res.string.fajrAlertsSubtitle),
+        ) {
+            FajrAlert.entries.forEach { alert ->
+                item {
+                    val checked = alert in settings.fajrAlerts
+                    val minutes = settings.minutesOf(alert)
+
+                    DayMarkRow(
+                        title = stringResource(PrayerUiFormat.labelOf(alert)),
+                        clock = nextFajr?.let {
+                            (if (it.source == TimeSource.ASTRONOMICAL) "" else "≈") +
+                                PrayerUiFormat.clock(it.atMillis - minutes * 60_000L)
+                        },
+                        checked = checked,
+                        onCheckedChange = { wanted ->
+                            val updated =
+                                if (wanted) settings.fajrAlerts + alert else settings.fajrAlerts - alert
+
+                            scope.launch {
+                                if (!wanted || enableNotifications()) {
+                                    PrayerPreferences.setFajrAlerts(updated)
+                                }
+                            }
+                        },
+                    )
+                    AnimatedVisibility(visible = checked) {
+                        MinutesRow(
+                            label = stringResource(Res.string.fajrAlertMinutesTitle),
+                            minutes = minutes,
+                            range = FajrAlert.MINUTES_RANGE,
+                        ) { value ->
+                            scope.launch { PrayerPreferences.setFajrAlertMinutes(alert, value) }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Duha və gecə anları — zikr kimi «Namaz bildirişləri» açarına tabe deyil.
+        NotedGroup(
+            title = stringResource(Res.string.dayMarksTitle),
+            note = stringResource(Res.string.dayMarksSubtitle),
+        ) {
+            DayMark.entries.forEach { mark ->
+                item {
+                    val checked = mark in settings.dayMarks
+
+                    DayMarkRow(
+                        title = stringResource(PrayerUiFormat.fullLabelOf(mark)),
+                        clock = markTimes.firstOrNull { it.mark == mark }?.let {
+                            (if (it.source == TimeSource.ASTRONOMICAL) "" else "≈") +
+                                PrayerUiFormat.clock(it.atMillis)
+                        },
+                        checked = checked,
+                        onCheckedChange = { wanted ->
+                            val updated =
+                                if (wanted) settings.dayMarks + mark else settings.dayMarks - mark
+
+                            scope.launch {
+                                if (!wanted || enableNotifications()) {
+                                    PrayerPreferences.setDayMarks(updated)
+                                }
+                            }
+                        },
+                    )
+
+                    // Bildiriş sönülü olanda da qalır: dəqiqə səma dairəsindəki işarəni də çəkir.
+                    if (mark == DayMark.DUHA) {
+                        StepperRow(
+                            label = stringResource(Res.string.duhaStartTitle),
+                            valueText = stringResource(Res.string.duhaStartValue, settings.duhaMinutes),
+                            isDefault = settings.duhaMinutes == DayMark.DEFAULT_DUHA_MINUTES,
+                        ) { delta ->
+                            scope.launch {
+                                PrayerPreferences.setDuhaMinutes(
+                                    settings.duhaMinutes + delta * DayMark.DUHA_STEP,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         SettingsGroup(title = stringResource(Res.string.prayerCalculationTitle)) {
             item {
                 AngleSlider(
@@ -414,6 +543,14 @@ fun PrayerSettingsSection(
                 ) { delta ->
                     scope.launch { PrayerPreferences.setLunarOffset(settings.lunarOffsetDays + delta) }
                 }
+            }
+            item {
+                SwitchItem(
+                    title = Res.string.hijriAtSunsetTitle,
+                    subtitle = Res.string.hijriAtSunsetSubtitle,
+                    checked = settings.hijriAtSunset,
+                    onCheckedChange = { scope.launch { PrayerPreferences.setHijriAtSunset(it) } },
+                )
             }
         }
     }
@@ -622,11 +759,15 @@ private fun PrayerNotifyRow(
  * yazır — fokus sahədə ikən basılsa `LaunchedEffect` onu yeniləməzdi.
  */
 @Composable
-private fun MinutesRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
+private fun MinutesRow(
+    label: String,
+    minutes: Int,
+    range: IntRange = PrayerSettings.REMINDER_RANGE,
+    onChange: (Int) -> Unit,
+) {
     var text by remember { mutableStateOf(minutes.toString()) }
     var focused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-    val range = PrayerSettings.REMINDER_RANGE
 
     /**
      * Ən son **bizim** yazdığımız dəyər.
@@ -929,6 +1070,42 @@ private fun AdhkarRow(
     }
 }
 
+/** Duha / gecə anı: ad, bu günün saatı və keçid. */
+@Composable
+private fun DayMarkRow(
+    title: String,
+    clock: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 15.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = typography.labelLarge,
+            color = colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        if (clock != null) {
+            Text(
+                text = clock,
+                style = typography.bodyMedium.ltrDigits(),
+                color = if (checked) colorScheme.primary else colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            modifier = Modifier.padding(start = 12.dp).height(24.dp),
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
 /**
  * «Gün çıxmamışdan 30 dəq əvvəl» / «Gün batandan 10 dəq sonra» / «Gün çıxan an».
  *
@@ -1034,7 +1211,7 @@ private fun OffsetRow(label: String, minutes: Int, onStep: (Int) -> Unit) {
  * [isDefault] yalnız rəng üçündür: toxunulmamış dəyər sönük, dəyişdirilmiş dəyər vurğulu yazılır.
  */
 @Composable
-private fun StepperRow(
+internal fun StepperRow(
     label: String,
     valueText: String,
     isDefault: Boolean,
@@ -1089,7 +1266,7 @@ private val STEPPER_BUTTON_SIZE = 44.dp
  * fərqli olaraq işarə bayrağını açmır və ekranda hərfi `%1$+d` görünür — kompilyator da, testlər də
  * susur, yalnız ekran göstərir. (docs/DEVELOPMENT.md-dəki `%%` tələsinin eyni ailəsi.)
  */
-private fun formatSigned(value: Int): String =
+internal fun formatSigned(value: Int): String =
     if (value > 0) "+$value" else value.toString()
 
 /** `12.0` / `12.5` — yarım dərəcəlik addımda üçüncü rəqəm mənasızdır. */

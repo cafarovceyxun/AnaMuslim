@@ -178,7 +178,7 @@ struct PrayerTimesView: View {
 
                         Spacer(minLength: 6)
 
-                        Text(day.dateLine)
+                        Text(snapshot.dateLine(at: entry.date))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><!-- `prayer_widget_countdown.xml`-in yarımqalın ağ forması (səma vidceti). Id eyni olmalıdır. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/prayer_widget_countdown"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="sans-serif-medium"
+    android:textColor="@color/white"
+    android:textSize="13sp" />

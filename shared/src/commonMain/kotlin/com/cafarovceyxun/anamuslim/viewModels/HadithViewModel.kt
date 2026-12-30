@@ -145,15 +145,16 @@ class HadithViewModel : ViewModel() {
     // Qonşu babların kiçik keşi — Quran vərəqləyicisinin `beyondViewportPageCount = 1` qonşu
     // yükləməsinin hədisdəki qarşılığı. Sürüşəndə hədəf bab keşdədirsə məzmun ANİ verilir (siyahı
     // boşalmır), ona görə səhifə dönmə effekti Quran kimi qaralmadan, hazır məzmunun üstündə oynayır.
-    private val hadithCache = LinkedHashMap<String, List<Hadith>>()
+    //
+    // Dəyişməz xəritə `StateFlow`-dadır: keşə eyni anda bir neçə IO axını (cari bab + iki qonşu) yazır,
+    // adi `LinkedHashMap` isə bunda `ConcurrentModificationException` ilə tətbiqi çökdürürdü.
+    private val hadithCache = MutableStateFlow<Map<String, List<Hadith>>>(emptyMap())
 
-    private fun cacheHadiths(key: String, value: List<Hadith>) {
-        hadithCache.remove(key)          // sona daşı (LRU təsiri)
-        hadithCache[key] = value
-        while (hadithCache.size > HADITH_CACHE_MAX) {
-            val eldest = hadithCache.keys.firstOrNull() ?: break
-            hadithCache.remove(eldest)
-        }
+    private fun cacheHadiths(key: String, value: List<Hadith>) = hadithCache.update { cache ->
+        // Açar sona düşür (LRU), artıq olan ən köhnələr atılır.
+        val updated = cache - key + (key to value)
+        updated.entries.drop((updated.size - HADITH_CACHE_MAX).coerceAtLeast(0))
+            .associate { it.key to it.value }
     }
 
     /**
@@ -170,7 +171,7 @@ class HadithViewModel : ViewModel() {
         val current = hadithContentRevision.value
         if (current != seenContentRevision) {
             seenContentRevision = current
-            hadithCache.clear()
+            hadithCache.value = emptyMap()
         }
     }
 
@@ -477,7 +478,7 @@ class HadithViewModel : ViewModel() {
     private fun loadHadiths(key: String, load: suspend () -> List<Hadith>) {
         hadithsJob?.cancel()
         invalidateCacheIfStale()
-        val cached = hadithCache[key]
+        val cached = hadithCache.value[key]
         if (cached != null) {
             _hadiths.value = cached
             _loadedHadithKey.value = key
@@ -501,7 +502,7 @@ class HadithViewModel : ViewModel() {
         val chapter = chapterSlug ?: return
         val key = hadithKey(chapter, subChapterSlug)
         invalidateCacheIfStale()
-        if (hadithCache.containsKey(key)) return
+        if (key in hadithCache.value) return
         viewModelScope.launch(Dispatchers.IO) {
             val local = if (subChapterSlug != null && subChapterSlug != "DIRECT_VIEW") {
                 hadithDao.getHadithsBySubChapter(chapter, subChapterSlug).map { it.toModel() }
@@ -526,7 +527,7 @@ class HadithViewModel : ViewModel() {
     suspend fun getHadithsForBab(chapterSlug: String, subChapterSlug: String?): List<Hadith> {
         val key = hadithKey(chapterSlug, subChapterSlug)
         invalidateCacheIfStale()
-        hadithCache[key]?.let { return it }
+        hadithCache.value[key]?.let { return it }
         val local = withContext(Dispatchers.IO) {
             if (subChapterSlug != null && subChapterSlug != "DIRECT_VIEW") {
                 hadithDao.getHadithsBySubChapter(chapterSlug, subChapterSlug).map { it.toModel() }
@@ -541,7 +542,7 @@ class HadithViewModel : ViewModel() {
     /** Keşdəki bab hədislərini sinxron verir — səhifə ilk kadrda qaralmadan açılsın deyə. */
     fun cachedHadiths(chapterSlug: String, subChapterSlug: String?): List<Hadith>? {
         invalidateCacheIfStale()
-        return hadithCache[hadithKey(chapterSlug, subChapterSlug)]
+        return hadithCache.value[hadithKey(chapterSlug, subChapterSlug)]
     }
 
     /**

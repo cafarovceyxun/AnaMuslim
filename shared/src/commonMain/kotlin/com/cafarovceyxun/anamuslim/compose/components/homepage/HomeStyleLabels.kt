@@ -4,6 +4,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeColors
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeCorners
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeGuidesStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeListStyle
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeLunarStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePrayerStyle
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomePreset
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeReadingStyle
@@ -29,6 +30,7 @@ internal fun HomePreset.titleRes(): StringResource = when (this) {
 internal fun HomeSection.titleRes(): StringResource = when (this) {
     HomeSection.STORIES -> Res.string.homeSectionStories
     HomeSection.PRAYER -> Res.string.prayerTimesTitle
+    HomeSection.LUNAR -> Res.string.lunarCalendarTitle
     HomeSection.DUA -> Res.string.homeSectionGuides
     HomeSection.VERSE -> Res.string.strTitleVOTD
     HomeSection.READ_HISTORY -> Res.string.strTitleReadHistory
@@ -76,6 +78,11 @@ internal fun HomeStyle.titleRes(): StringResource = when (this) {
         HomePrayerStyle.CARD -> Res.string.homePrayerSky
         HomePrayerStyle.RING -> Res.string.homePrayerRing
         HomePrayerStyle.BAR -> Res.string.homeStyleBar
+    }
+
+    is HomeLunarStyle -> when (this) {
+        HomeLunarStyle.WEEK -> Res.string.homeLunarWeek
+        HomeLunarStyle.MONTH -> Res.string.homeLunarMonth
     }
 
     is HomeVerseStyle -> when (this) {

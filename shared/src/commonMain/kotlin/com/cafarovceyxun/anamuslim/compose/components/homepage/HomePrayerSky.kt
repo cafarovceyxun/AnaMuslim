@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,57 +36,14 @@ import com.cafarovceyxun.anamuslim.resources.homePrayerLeft
 import com.cafarovceyxun.anamuslim.resources.homeWest
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
-
-private const val DAY_MILLIS = 24L * 60 * 60 * 1000
-
-/**
- * Günəşin dairədəki yeri, dövrənin hissəsi kimi: 0 — məşriq (doğuş), 0.25 — zirvə, 0.5 — məğrib
- * (batış), 0.75 — gecənin ortası. Üst yarım həmişə gündüz, alt yarım gecədir, ona görə doğuş və
- * batış ilin hər günü üfüq xəttinin üstünə düşür.
- */
-internal fun sunTurn(at: Long, sunrise: Long, sunset: Long): Float {
-    val day = (sunset - sunrise).coerceIn(1L, DAY_MILLIS - 1)
-    val since = (at - sunrise).mod(DAY_MILLIS)
-
-    return if (since < day) {
-        0.5f * since / day
-    } else {
-        0.5f + 0.5f * (since - day) / (DAY_MILLIS - day)
-    }
-}
-
-/**
- * Fonun hansı vaxta aid olduğu. Günəş doğandan zöhrə qədər uzun fasilədir, şəfəq isə qısa: gündüzün
- * ilk hissəsindən sonra fon artıq gündüz səmasıdır.
- */
-internal fun skyPhase(current: Prayer?, turn: Float): Prayer = when {
-    current == null -> Prayer.ISHA
-    current == Prayer.SUNRISE && turn in 0.08f..0.5f -> Prayer.DHUHR
-    else -> current
-}
-
-/** Səmanın yuxarıdan aşağıya rəngləri; hamısında ağ mətn oxunur (`HomePrayerSkyTest`). */
-internal fun skyColors(phase: Prayer, theme: Color): List<Color> = when (phase) {
-    Prayer.FAJR -> listOf(Color(0xFF141D49), Color(0xFF463C78), Color(0xFF93506A))
-    Prayer.SUNRISE -> listOf(Color(0xFF2C4A80), Color(0xFF80567C), Color(0xFFAE573C))
-    Prayer.DHUHR -> listOf(Color(0xFF0F5490), Color(0xFF2270A0))
-    Prayer.ASR -> listOf(Color(0xFF28577F), Color(0xFF6A6247), Color(0xFF93601F))
-    Prayer.MAGHRIB -> listOf(Color(0xFF30275A), Color(0xFF863250), Color(0xFFAE472B))
-    Prayer.ISHA -> listOf(Color(0xFF090F2A), Color(0xFF1B2756))
-    // Mövzu rəngindən bir az qarışır ki, kart səhifənin qalanından kənar görünməsin.
-}.map { lerp(it, theme, 0.15f) }
-
-private val SunColor = Color(0xFFFFCF66)
 
 /**
  * Standart görünüş: fon günün hazırkı vaxtının səmasıdır, ortada isə günəşin tam dövrəsi — məşriq–
- * məğrib üfüq xətti, günəşin indiki yeri və altı vaxt dayanacaq kimi.
+ * məğrib üfüq xətti, günəşin indiki yeri və altı vaxt dayanacaq kimi; duha, gecə yarısı və
+ * son üçdə bir halqada qısa cizgidir.
  *
  * Məşriq həmişə soldadır (cənuba baxan adam üçün), ərəbcə interfeysdə də çevrilmir.
  */
@@ -114,23 +70,22 @@ internal fun PrayerSky(state: HomePrayerState, onOpen: () -> Unit) {
     }
 }
 
-/** Dairənin ətrafındakı bir dayanacaq adının yeri (dairənin mərkəzinə nisbətən, piksel). */
-private class StopBox(var x: Float, var y: Float, val width: Int, val height: Int)
-
 @Composable
 private fun SunCircle(state: HomePrayerState, sunrise: Long, sunset: Long, sun: Float) {
     val stops = state.cells.map { sunTurn(it.atMillis, sunrise, sunset) }
+    val marks = state.marks.map { sunTurn(it.atMillis, sunrise, sunset) }
     val nextIndex = state.cells.indexOfFirst { it.isNext }
     val size = prayerSized(112.dp, 152.dp)
 
     Layout(
         modifier = Modifier.fillMaxWidth(),
         content = {
-            Canvas(Modifier) { drawSunCircle(stops, nextIndex, sun) }
+            Canvas(Modifier) { drawSunCircle(stops, marks, nextIndex, sun) }
             SunCircleHeadline(state)
             HorizonLabel(stringResource(Res.string.homeEast))
             HorizonLabel(stringResource(Res.string.homeWest))
             state.cells.forEach { StopLabel(it) }
+            state.marks.forEach { MarkLabel(it) }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -154,20 +109,14 @@ private fun SunCircle(state: HomePrayerState, sunrise: Long, sunset: Long, sun: 
             it.measure(loose.copy(maxWidth = max(sideSpace, (width - diameter) / 2) - 2.dp.roundToPx()))
         }
 
-        val boxes = labels.mapIndexed { index, label ->
-            val (dx, dy) = directionOf(stops[index])
-            StopBox(
-                x = dx * (radius + gap + label.width / 2f),
-                y = dy * (radius + gap + label.height / 2f),
-                width = label.width,
-                height = label.height,
-            )
-        }
-        // Qışda şəfəqlə doğuş, batışla işa yan-yana düşür — adlar bir-birinin üstünə çıxmasın.
-        boxes.filter { it.x > radius * 0.5f }.spread(StopBox::y, { box, v -> box.y = v }) { it.height }
-        boxes.filter { it.x < -radius * 0.5f }.spread(StopBox::y, { box, v -> box.y = v }) { it.height }
-        boxes.filter { it.x in -radius * 0.5f..radius * 0.5f && it.y > 0 }
-            .spread(StopBox::x, { box, v -> box.x = v }) { it.width + 6.dp.roundToPx() }
+        val boxes = placeSunLabels(
+            turns = stops + marks,
+            sizes = labels.map { it.width.toFloat() to it.height.toFloat() },
+            radius = radius,
+            gap = gap,
+            spacing = 6.dp.toPx(),
+            halfWidth = width / 2f,
+        )
 
         val top = min(-radius - canvasPad, boxes.minOfOrNull { it.y - it.height / 2f } ?: 0f)
         val bottom = max(radius + canvasPad, boxes.maxOfOrNull { it.y + it.height / 2f } ?: 0f)
@@ -195,36 +144,18 @@ private fun SunCircle(state: HomePrayerState, sunrise: Long, sunset: Long, sun: 
     }
 }
 
-/** Üst-üstə düşən qonşuları bərabər aralayır — hərəsi öz nöqtəsinə mümkün qədər yaxın qalır. */
-private fun List<StopBox>.spread(
-    position: (StopBox) -> Float,
-    move: (StopBox, Float) -> Unit,
-    extent: (StopBox) -> Int,
+private fun DrawScope.drawSunCircle(
+    stops: List<Float>,
+    marks: List<Float>,
+    nextIndex: Int,
+    sun: Float,
 ) {
-    val sorted = sortedBy(position)
-    repeat(12) {
-        sorted.zipWithNext { a, b ->
-            val overlap = (extent(a) + extent(b)) / 2f - (position(b) - position(a))
-            if (overlap > 0f) {
-                move(a, position(a) - overlap / 2f)
-                move(b, position(b) + overlap / 2f)
-            }
-        }
-    }
-}
-
-/** [turn]-un vahid vektoru: sol — məşriq, yuxarı — zirvə. */
-private fun directionOf(turn: Float): Pair<Float, Float> {
-    val angle = 2 * PI * turn
-    return -cos(angle).toFloat() to -sin(angle).toFloat()
-}
-
-private fun DrawScope.drawSunCircle(stops: List<Float>, nextIndex: Int, sun: Float) {
     val radius = size.minDimension / 2f - 10.dp.toPx()
     val corner = Offset(center.x - radius, center.y - radius)
     val box = Size(radius * 2, radius * 2)
     val ring = 3.dp.toPx()
-    fun at(turn: Float) = directionOf(turn).let { (x, y) -> center + Offset(x * radius, y * radius) }
+    fun at(turn: Float, distance: Float = radius) =
+        sunDirectionOf(turn).let { (x, y) -> center + Offset(x * distance, y * distance) }
 
     drawArc(Color.White.copy(alpha = 0.10f), 180f, 180f, useCenter = false, corner, box)
     drawArc(Color.Black.copy(alpha = 0.22f), 0f, 180f, useCenter = false, corner, box)
@@ -245,6 +176,18 @@ private fun DrawScope.drawSunCircle(stops: List<Float>, nextIndex: Int, sun: Flo
         strokeWidth = 1.5.dp.toPx(),
     )
 
+    // Namaz deyil — dayanacaq nöqtəsi yox, halqanı kəsən qısa cizgi.
+    val tick = 4.dp.toPx()
+    marks.forEach { turn ->
+        drawLine(
+            color = Color.White.copy(alpha = 0.85f),
+            start = at(turn, radius - tick),
+            end = at(turn, radius + tick),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+
     stops.forEachIndexed { index, turn ->
         drawCircle(Color.White, (if (index == nextIndex) 6.dp else 4.dp).toPx(), at(turn))
     }
@@ -253,7 +196,7 @@ private fun DrawScope.drawSunCircle(stops: List<Float>, nextIndex: Int, sun: Flo
     val below = sun > 0.5f
     val position = at(sun)
     if (!below) drawCircle(SunColor.copy(alpha = 0.30f), 10.dp.toPx(), position)
-    drawCircle(if (below) lerp(SunColor, Color(0xFF1B2756), 0.35f) else SunColor, 7.dp.toPx(), position)
+    drawCircle(if (below) SetSunColor else SunColor, 7.dp.toPx(), position)
 }
 
 @Composable
@@ -341,6 +284,23 @@ private fun StopLabel(cell: HomePrayerCell) {
         Text(
             text = cell.clock,
             style = homeText(14, 18, FontWeight.SemiBold, digits = true).ltrDigits(),
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+/** Duha və gecə anları: namazdan zəif yazılır ki, növbəti vaxt sanılmasın. */
+@Composable
+private fun MarkLabel(mark: HomeDayMark) {
+    val color = Color.White.copy(alpha = 0.9f)
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(mark.label, style = homeText(10, 12), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = mark.clock,
+            style = homeText(12, 15, FontWeight.Medium, digits = true).ltrDigits(),
             color = color,
             maxLines = 1,
             softWrap = false,

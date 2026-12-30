@@ -49,6 +49,7 @@ import com.cafarovceyxun.anamuslim.resources.maintainerLogout
 import com.cafarovceyxun.anamuslim.resources.widgetAppearanceTitle
 import com.cafarovceyxun.anamuslim.resources.dr_icon_prayer_times
 import com.cafarovceyxun.anamuslim.resources.prayerLocationNotSet
+import com.cafarovceyxun.anamuslim.resources.homePrayerSky
 import com.cafarovceyxun.anamuslim.resources.prayerTimesTitle
 import com.cafarovceyxun.anamuslim.resources.prayerTimesWidgetWithLogo
 import com.cafarovceyxun.anamuslim.resources.dr_icon_heart_filled
@@ -80,6 +81,9 @@ import com.cafarovceyxun.anamuslim.resources.strTitleRateApp
 import com.cafarovceyxun.anamuslim.resources.strTitleShareApp
 import com.cafarovceyxun.anamuslim.resources.titleExportData
 import com.cafarovceyxun.anamuslim.resources.titleStorageCleanup
+import com.cafarovceyxun.anamuslim.resources.dr_icon_help
+import com.cafarovceyxun.anamuslim.resources.tourSubtitle
+import com.cafarovceyxun.anamuslim.resources.tourTitle
 import com.cafarovceyxun.anamuslim.resources.dailyContentManagementTitle
 import com.cafarovceyxun.anamuslim.resources.suggestionsManagementTitle
 import com.cafarovceyxun.anamuslim.resources.suggestionsSettingsSubtitle
@@ -146,6 +150,7 @@ import com.cafarovceyxun.anamuslim.viewModels.HadithViewModel
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.ReaderSettingsSheet
 import com.cafarovceyxun.anamuslim.compose.screens.hadith.rememberHadithSpeechLauncher
 import com.cafarovceyxun.anamuslim.compose.screens.hadith.HadithSettingsSheet
+import com.cafarovceyxun.anamuslim.compose.screens.tour.AppTourDialog
 import kotlinx.coroutines.launch
 import com.cafarovceyxun.anamuslim.compose.theme.LocalAppTextScale
 
@@ -168,6 +173,7 @@ fun SettingsMainScreen() {
     var showLoginSheet by rememberSaveable { mutableStateOf(false) }
     var showHadithSettingsSheet by rememberSaveable { mutableStateOf(false) }
     var showQuranSettingsSheet by rememberSaveable { mutableStateOf(false) }
+    var showTour by rememberSaveable { mutableStateOf(false) }
     
     val isHadithDownloaded = volumes.isNotEmpty() && cachedVolumes.isNotEmpty()
 
@@ -276,6 +282,18 @@ fun SettingsMainScreen() {
                     .widthIn(max = ReadableMaxWidth)
                     .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 150.dp),
             ) {
+                // Tanıtım öz qrupunda və ən yuxarıdadır: onu axtaran adam ayarları hələ tanımır.
+                SettingsGroup {
+                    item {
+                        SettingsItem(
+                            title = Res.string.tourTitle,
+                            subtitle = Res.string.tourSubtitle,
+                            icon = Res.drawable.dr_icon_help,
+                            flat = true,
+                        ) { showTour = true }
+                    }
+                }
+
                 // 1. Tətbiq ayarları
                 SettingsGroup(title = stringResource(Res.string.strTitleAppSettings)) {
                     item {
@@ -374,6 +392,7 @@ fun SettingsMainScreen() {
                                     HomeWidgetKind.PrayerTimes -> Res.string.prayerTimesTitle
                                     HomeWidgetKind.PrayerTimesWithLogo ->
                                         Res.string.prayerTimesWidgetWithLogo
+                                    HomeWidgetKind.PrayerSky -> Res.string.homePrayerSky
                                 },
                                 subtitle = Res.string.msgAddWidgetToHomeScreen,
                                 icon = when (kind) {
@@ -381,6 +400,7 @@ fun SettingsMainScreen() {
                                     HomeWidgetKind.VerseOfTheDay -> Res.drawable.dr_icon_heart_filled
                                     HomeWidgetKind.PrayerTimes,
                                     HomeWidgetKind.PrayerTimesWithLogo,
+                                    HomeWidgetKind.PrayerSky,
                                     -> Res.drawable.dr_icon_prayer_times
                                 },
                                 flat = true,
@@ -530,6 +550,8 @@ fun SettingsMainScreen() {
             }
         }
     }
+
+    AppTourDialog(isOpen = showTour, onDismiss = { showTour = false })
 
     ResourceDownloadSrcSheet(isOpen = showResourceDownloadSrcSheet) {
         showResourceDownloadSrcSheet = false

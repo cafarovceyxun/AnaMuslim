@@ -81,6 +81,13 @@
     <string name="desc_prayer_widget">Следующий намаз и обратный отсчёт</string>
     <string name="prayer_logo_widget_title">Время намаза (с логотипом)</string>
     <string name="desc_prayer_logo_widget">Все время намаза на сегодня, с логотипом приложения</string>
+    <string name="prayer_sky_widget_title">Небо и круг солнца</string>
+    <string name="desc_prayer_sky_widget">Место солнца в сутках, время намаза, духа и ночи</string>
+    <string name="prayer_widget_duha">Духа</string>
+    <string name="prayer_widget_midnight">Полночь</string>
+    <string name="prayer_widget_last_third">Последняя треть</string>
+    <string name="prayer_widget_east">Восток</string>
+    <string name="prayer_widget_west">Запад</string>
     <string name="prayer_widget_no_location">Выберите место</string>
     <string name="prayer_widget_remaining">осталось</string>
     <string name="prayer_widget_hijri_month_1">Мухаррам</string>

@@ -1,5 +1,7 @@
 package com.cafarovceyxun.anamuslim.compose.screens.onboarding
 
+import com.cafarovceyxun.anamuslim.compose.screens.tour.WhatsNew
+
 /**
  * Decides whether onboarding runs, and is the one place that decides it for both platforms.
  *
@@ -44,5 +46,6 @@ object OnboardingGate {
     /** Called the moment onboarding is finished, before any navigation happens. */
     fun markCompleted() {
         completedThisSession = true
+        WhatsNew.onOnboardingFinished()
     }
 }

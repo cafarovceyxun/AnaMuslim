@@ -78,6 +78,13 @@
     <string name="desc_prayer_widget">الصلاة التالية مع عد تنازلي مباشر</string>
     <string name="prayer_logo_widget_title">أوقات الصلاة (مع الشعار)</string>
     <string name="desc_prayer_logo_widget">جميع أوقات صلاة اليوم مع شعار التطبيق</string>
+    <string name="prayer_sky_widget_title">السماء ودائرة الشمس</string>
+    <string name="desc_prayer_sky_widget">موضع الشمس في اليوم مع أوقات الصلاة والضحى والليل</string>
+    <string name="prayer_widget_duha">الضحى</string>
+    <string name="prayer_widget_midnight">نصف الليل</string>
+    <string name="prayer_widget_last_third">الثلث الأخير</string>
+    <string name="prayer_widget_east">المشرق</string>
+    <string name="prayer_widget_west">المغرب</string>
     <string name="prayer_widget_no_location">اختر موقعًا</string>
     <string name="prayer_widget_remaining">متبقٍ</string>
     <string name="prayer_widget_hijri_month_1">محرم</string>

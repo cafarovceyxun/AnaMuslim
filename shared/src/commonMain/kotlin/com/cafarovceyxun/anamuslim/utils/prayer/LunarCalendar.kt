@@ -76,6 +76,50 @@ object LunarCalendar {
         announcements: List<LunarAnnouncement>,
     ): LunarMonth.Override? = announcementAt(anchorMillis, announcements)?.toOverride()
 
+    /**
+     * [anchorMillis] anının qəməri ayı — elan və istifadəçinin öz gün düzəlişi birlikdə.
+     *
+     * Elan olunmuş ay da istifadəçinin düzəlişi qədər sürüşür: yalnız elanı götürsək cədvəl bir gün,
+     * eyni ekrandakı hicri tarix ([PrayerSettings.effectiveLunarOffsetDays]) başqa gün göstərərdi.
+     */
+    fun monthAt(
+        anchorMillis: Long,
+        settings: PrayerSettings,
+        announcements: List<LunarAnnouncement>,
+    ): LunarMonth.Span? {
+        val own = settings.lunarOffsetDays
+        val override = overrideAt(anchorMillis + own * 86_400_000L, announcements)
+            ?.let { it.copy(firstEpochDay = it.firstEpochDay - own) }
+
+        return LunarMonth.spanContaining(anchorMillis, settings.effectiveLunarOffsetDays, override)
+    }
+
+    /**
+     * [anchorMillis]-in həftəsi, bazar ertəsindən: miladi tarix → qəməri gün. Ayın əvvəlində və
+     * sonunda həftə iki qəməri aya düşür, ona görə hər gün öz ayından oxunur.
+     */
+    fun weekAt(
+        anchorMillis: Long,
+        settings: PrayerSettings,
+        announcements: List<LunarAnnouncement>,
+    ): List<Pair<String, Int>> {
+        val today = localEpochDay(anchorMillis) ?: return emptyList()
+        val monday = today - (IsoDate.dayOfWeek(today) - 1)
+        val days = HashMap<String, Int>()
+
+        return (monday until monday + 7).mapNotNull { epochDay ->
+            val iso = IsoDate.fromEpochDay(epochDay)
+
+            if (iso !in days) {
+                val noon = noonMillisOf(epochDay) ?: return@mapNotNull null
+                monthAt(noon, settings, announcements)?.days?.forEachIndexed { index, at ->
+                    days.getOrPut(PrayerDay.localDateOfDevice(at)) { index + 1 }
+                }
+            }
+            days[iso]?.let { iso to it }
+        }
+    }
+
     /** Elanın [LunarMonth]-un anladığı formaya çevrilmiş hali. */
     fun LunarAnnouncement.toOverride(): LunarMonth.Override? {
         val first = IsoDate.toEpochDay(start_date) ?: return null

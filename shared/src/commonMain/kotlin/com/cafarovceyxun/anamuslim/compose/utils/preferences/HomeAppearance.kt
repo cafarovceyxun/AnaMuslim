@@ -81,6 +81,12 @@ enum class HomeGuidesStyle(override val key: String) : HomeStyle {
     CARDS("cards"),
 }
 
+/** Qəməri təqvim: bu günün həftəsi, yoxsa bütün ay. */
+enum class HomeLunarStyle(override val key: String) : HomeStyle {
+    WEEK("week"),
+    MONTH("month"),
+}
+
 enum class HomeReadingStyle(override val key: String) : HomeStyle {
     LEDGER("ledger"),
     SPLIT("split"),
@@ -104,6 +110,7 @@ data class HomeAppearance(
     val corners: HomeCorners = HomeCorners.SOFT,
     val stories: HomeStoriesStyle = HomeStoriesStyle.CIRCLE,
     val prayer: HomePrayerStyle = HomePrayerStyle.CARD,
+    val lunar: HomeLunarStyle = HomeLunarStyle.WEEK,
     val verse: HomeVerseStyle = HomeVerseStyle.CARD,
     val guides: HomeGuidesStyle = HomeGuidesStyle.SHORTCUTS,
     val reading: HomeReadingStyle = HomeReadingStyle.LIST,
@@ -122,6 +129,7 @@ data class HomeAppearance(
         "corners" to corners,
         "stories" to stories,
         "prayer" to prayer,
+        "lunar" to lunar,
         "verse" to verse,
         "guides" to guides,
         "reading" to reading,
@@ -148,6 +156,7 @@ data class HomeAppearance(
                 corners = values.style("corners", HomeCorners.entries, default.corners),
                 stories = values.style("stories", HomeStoriesStyle.entries, default.stories),
                 prayer = values.style("prayer", HomePrayerStyle.entries, default.prayer),
+                lunar = values.style("lunar", HomeLunarStyle.entries, default.lunar),
                 verse = values.style("verse", HomeVerseStyle.entries, default.verse),
                 guides = values.style("guides", HomeGuidesStyle.entries, default.guides),
                 reading = values.style("reading", HomeReadingStyle.entries, default.reading),
@@ -169,6 +178,7 @@ data class HomeAppearance(
 internal fun HomeAppearance.styleOf(section: HomeSection): HomeStyle = when (section) {
     HomeSection.STORIES -> stories
     HomeSection.PRAYER -> prayer
+    HomeSection.LUNAR -> lunar
     HomeSection.DUA -> guides
     HomeSection.VERSE -> verse
     HomeSection.READ_HISTORY, HomeSection.HADITH_READ_HISTORY -> reading
@@ -185,6 +195,7 @@ internal fun HomeAppearance.optionsFor(section: HomeSection): List<HomeAppearanc
     val options = when (section) {
         HomeSection.STORIES -> HomeStoriesStyle.entries.map { copy(stories = it) }
         HomeSection.PRAYER -> HomePrayerStyle.entries.map { copy(prayer = it) }
+        HomeSection.LUNAR -> HomeLunarStyle.entries.map { copy(lunar = it) }
         HomeSection.DUA -> HomeGuidesStyle.entries.map { copy(guides = it) }
         HomeSection.VERSE -> HomeVerseStyle.entries.map { copy(verse = it) }
         HomeSection.READ_HISTORY, HomeSection.HADITH_READ_HISTORY ->
@@ -302,7 +313,11 @@ enum class HomePreset(
      */
     internal fun layoutFrom(current: List<HomeSectionState>): List<HomeSectionState> {
         val hidden = current.filterNot { it.visible }.map { it.section }.toSet()
-        val sections = (listOf(HomeSection.STORIES) + order + HomeSection.entries).distinct()
+        // Qəməri təqvim hər görünüşdə namazın dərhal altındadır.
+        val withLunar = order.flatMap {
+            if (it == HomeSection.PRAYER) listOf(it, HomeSection.LUNAR) else listOf(it)
+        }
+        val sections = (listOf(HomeSection.STORIES) + withLunar + HomeSection.entries).distinct()
 
         return sections.map { section ->
             HomeSectionState(

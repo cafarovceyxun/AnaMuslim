@@ -75,7 +75,6 @@ import com.cafarovceyxun.anamuslim.resources.strLabelShare
 import com.cafarovceyxun.anamuslim.resources.shareImageBackgroundLabel
 import com.cafarovceyxun.anamuslim.resources.shareImageBrandLabel
 import com.cafarovceyxun.anamuslim.resources.shareImageFailed
-import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.formatLocalDateMedium
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -107,6 +106,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PrayerShareEditorScreen(
     settings: PrayerSettings,
+    /** Hansı ay açılsın — təqvimdən gələndə orada baxılan ay. */
+    initialAnchor: Long,
     onBack: () -> Unit,
 ) = Dialog(
     onDismissRequest = onBack,
@@ -131,17 +132,13 @@ fun PrayerShareEditorScreen(
 
     // Göstərilən ayın lövbəri. Ay dəyişmək üçün sərhəddən bir gün kənara çıxırıq — ay uzunluğunu
     // (29/30) burada saymağa ehtiyac qalmır.
-    var anchor by remember { mutableLongStateOf(currentEpochMillis()) }
+    var anchor by remember { mutableLongStateOf(initialAnchor) }
 
     // Adminin elanları: ayın 29/30 olması **onlardan** gəlir, platformanın hesablanmış
     // təqvimindən yox. Elan olmayan ay üçün siyahı boş qalır və platformanın öz uzunluğu işləyir.
     val announcements by lunarViewModel.announcements.collectAsStateWithLifecycle()
 
-    val span = LunarMonth.spanContaining(
-        anchor,
-        settings.effectiveLunarOffsetDays,
-        LunarCalendar.overrideAt(anchor, announcements),
-    )
+    val span = LunarCalendar.monthAt(anchor, settings, announcements)
     val columns = Prayer.entries.map { PrayerUiFormat.label(it) }
     val dateColumn = stringResource(Res.string.lunarDateColumn)
     val fastingNote = stringResource(Res.string.prayerShareFastingNote)
@@ -370,7 +367,7 @@ fun PrayerShareEditorScreen(
 }
 
 @Composable
-private fun MonthStepper(label: String, onPrevious: () -> Unit, onNext: () -> Unit) {
+internal fun MonthStepper(label: String, onPrevious: () -> Unit, onNext: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

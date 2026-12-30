@@ -1,3 +1,7 @@
-Yeni: hadisler artık Türkçe. Uygulama dili Türkçe iken Hadis Kitapları bölümünün üstünden Türkçe ile Azerbaycan Türkçesi arasında geçiş yapabilirsiniz.
-Türkçe çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; her hadisin Arapça aslı yanında verilir.
-Arapça bilen ve çeviriye yardım etmek isteyenler uygulamadaki iletişim adresinden bize yazabilir.
+Bu sürümde:
+• Üç yeni rehber: İman, Oruç (kaza günü sayacıyla) ve Zekât (hesaplayıcıyla). Her madde kendi ayeti veya hadisiyle verilir.
+• Duha, gece yarısı ve gecenin son üçte biri: vakitler ve isteğe bağlı hatırlatmalar. Fecirden önce uyarı.
+• Ana ekranda kameri takvim ve yeni «Gökyüzü ve güneş dairesi» widget'ı.
+• Yazıyı parmakla büyütüp küçültün: Kur'an, hadis ve dualarda çalışır.
+• Hadislerin Türkçe çevirisi Hadis bölümünün başındadır. Çeviri yapay zekâ ile yapılmıştır ve hata içerebilir; Arapça aslı her hadisin yanındadır.
+• Yeni uygulama tanıtımı: her özelliğin canlı örneği. Ayarların en üstündedir.

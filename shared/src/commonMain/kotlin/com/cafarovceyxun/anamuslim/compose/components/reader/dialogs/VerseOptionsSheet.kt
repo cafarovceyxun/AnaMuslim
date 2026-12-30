@@ -47,7 +47,13 @@ import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.hajjAddToGuide
 import com.cafarovceyxun.anamuslim.resources.dr_logo_hajj
 import com.cafarovceyxun.anamuslim.resources.dr_logo_salah
+import com.cafarovceyxun.anamuslim.resources.dr_logo_zakat
+import com.cafarovceyxun.anamuslim.resources.dr_logo_fasting
+import com.cafarovceyxun.anamuslim.resources.dr_logo_iman
 import com.cafarovceyxun.anamuslim.resources.salahAddToGuide
+import com.cafarovceyxun.anamuslim.resources.zakatAddToGuide
+import com.cafarovceyxun.anamuslim.resources.fastingAddToGuide
+import com.cafarovceyxun.anamuslim.resources.imanAddToGuide
 import com.cafarovceyxun.anamuslim.resources.dr_logo_asma
 import com.cafarovceyxun.anamuslim.resources.dr_logo_dua
 import com.cafarovceyxun.anamuslim.resources.duaAddToAsma
@@ -99,6 +105,9 @@ fun VerseOptionsSheet(
     onAddToHajj: (VerseWithDetails) -> Unit,
     /** Eyni seçim, hədəfi isə Namaz bələdçisinin mövzusu. Defolt yoxdur — bax [onAddToDua]. */
     onAddToSalah: (VerseWithDetails) -> Unit,
+    onAddToZakat: (VerseWithDetails) -> Unit,
+    onAddToFasting: (VerseWithDetails) -> Unit,
+    onAddToIman: (VerseWithDetails) -> Unit,
     onClose: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(true)
@@ -121,6 +130,9 @@ fun VerseOptionsSheet(
             onAddToAsma = onAddToAsma,
             onAddToHajj = onAddToHajj,
             onAddToSalah = onAddToSalah,
+            onAddToZakat = onAddToZakat,
+            onAddToFasting = onAddToFasting,
+            onAddToIman = onAddToIman,
             onDismiss = onClose,
         )
     }
@@ -133,6 +145,9 @@ private fun VodSheetContent(
     onAddToAsma: (VerseWithDetails) -> Unit,
     onAddToHajj: (VerseWithDetails) -> Unit,
     onAddToSalah: (VerseWithDetails) -> Unit,
+    onAddToZakat: (VerseWithDetails) -> Unit,
+    onAddToFasting: (VerseWithDetails) -> Unit,
+    onAddToIman: (VerseWithDetails) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val repository = LocalReaderViewModel.current.repository
@@ -249,6 +264,36 @@ private fun VodSheetContent(
                     onClick = {
                         onDismiss()
                         onAddToSalah(verse)
+                    },
+                )
+
+                VodOptionItem(
+                    iconRes = Res.drawable.dr_logo_zakat,
+                    labelRes = Res.string.zakatAddToGuide,
+                    tint = colorScheme.primary,
+                    onClick = {
+                        onDismiss()
+                        onAddToZakat(verse)
+                    },
+                )
+
+                VodOptionItem(
+                    iconRes = Res.drawable.dr_logo_fasting,
+                    labelRes = Res.string.fastingAddToGuide,
+                    tint = colorScheme.primary,
+                    onClick = {
+                        onDismiss()
+                        onAddToFasting(verse)
+                    },
+                )
+
+                VodOptionItem(
+                    iconRes = Res.drawable.dr_logo_iman,
+                    labelRes = Res.string.imanAddToGuide,
+                    tint = colorScheme.primary,
+                    onClick = {
+                        onDismiss()
+                        onAddToIman(verse)
                     },
                 )
             }

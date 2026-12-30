@@ -4,6 +4,8 @@ import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.PrayerPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.hijriDateFormat
+import com.cafarovceyxun.anamuslim.resources.homeEast
+import com.cafarovceyxun.anamuslim.resources.homeWest
 import com.cafarovceyxun.anamuslim.resources.prayerLocationNotSet
 import com.cafarovceyxun.anamuslim.resources.prayerTimesTitle
 import com.cafarovceyxun.anamuslim.resources.prayerWidgetDateLine
@@ -41,14 +43,46 @@ data class PrayerWidgetSnapshot(
     val noLocationLabel: String,
     /** Geri sayımın yanındakı söz («qaldı»). Uzantı özü tərcümə saxlamır. */
     val remainingLabel: String,
+    /** Səma dairəsinin üfüq adları. */
+    val eastLabel: String = "",
+    val westLabel: String = "",
     val days: List<Day>,
+    /**
+     * İlk günün sübhündən əvvəlki anlar üçün işarələr: o vaxt hələ **əvvəlki** gecə davam edir, o gecənin
+     * öz günü isə snapshot-da yoxdur (`days` bu gündən başlayır).
+     */
+    val openingMarks: List<Mark> = emptyList(),
 ) {
+    /** Bu günün ([days] başı) [atMillis] anında göstəriləcək işarələri. */
+    fun todayMarksAt(atMillis: Long): List<Mark> {
+        val today = days.firstOrNull() ?: return emptyList()
+        val beforeFajr = today.items.firstOrNull()?.let { atMillis < it.atMillis } == true
+
+        return if (beforeFajr && openingMarks.isNotEmpty()) openingMarks else today.marks
+    }
+
     @Serializable
     data class Day(
         val dateIso: String,
         /** «Bazar ertəsi, 24 Rəbiül-əvvəl 1448» — həftənin günü və qəməri tarix. */
         val dateLine: String,
         val items: List<Item>,
+        /** Hicri gün gün batanda dəyişirsə: axşamdan 00:00-a qədər göstərilən sətir, əks halda null. */
+        val eveningDateLine: String? = null,
+        /** [eveningDateLine]-in başladığı an. */
+        val sunsetMillis: Long? = null,
+        /** Günün duhası və bu axşam başlayan gecənin iki anı — səma dairəsi üçün. */
+        val marks: List<Mark> = emptyList(),
+    ) {
+        fun dateLineAt(atMillis: Long): String =
+            eveningDateLine?.takeIf { sunsetMillis != null && atMillis >= sunsetMillis } ?: dateLine
+    }
+
+    @Serializable
+    data class Mark(
+        val label: String,
+        val clock: String,
+        val atMillis: Long,
     )
 
     @Serializable
@@ -90,6 +124,8 @@ object PrayerWidgetSnapshotBuilder {
             title = getString(Res.string.prayerTimesTitle),
             noLocationLabel = getString(Res.string.prayerLocationNotSet),
             remainingLabel = getString(Res.string.prayerWidgetRemaining),
+            eastLabel = getString(Res.string.homeEast),
+            westLabel = getString(Res.string.homeWest),
             days = emptyList(),
         )
 
@@ -106,10 +142,23 @@ object PrayerWidgetSnapshotBuilder {
         val include = settings.notify.ifEmpty { Prayer.entries.filter { it.isPrayer }.toSet() }
 
         return header.copy(
+            openingMarks = days.first().let { day ->
+                val beforeFajr = day[Prayer.FAJR]?.atMillis?.minus(1) ?: now
+                marks(day, beforeFajr, point, settings)
+            },
             days = days.map { day ->
+                val sunset = day[Prayer.MAGHRIB]?.atMillis
+                // Axşamın öz anında soruşulur: ayar sönülüdürsə 0 qayıdır.
+                val eveningShift = sunset?.let(settings::hijriShiftDays) ?: 0
+
                 PrayerWidgetSnapshot.Day(
                     dateIso = day.dateIso,
                     dateLine = dateLine(day, weekdayName, settings.effectiveLunarOffsetDays),
+                    eveningDateLine = if (eveningShift == 0) null else {
+                        dateLine(day, weekdayName, settings.effectiveLunarOffsetDays + eveningShift)
+                    },
+                    sunsetMillis = sunset,
+                    marks = marks(day, day[Prayer.DHUHR]?.atMillis ?: now, point, settings),
                     items = Prayer.entries.mapNotNull { prayer ->
                         val time = day[prayer] ?: return@mapNotNull null
 
@@ -129,6 +178,22 @@ object PrayerWidgetSnapshotBuilder {
             }
         )
     }
+
+    /** [atMillis] — hansı gecənin göstəriləcəyini seçən an ([DayMarks.around]). */
+    private suspend fun marks(
+        day: PrayerDayTimes,
+        atMillis: Long,
+        point: GeoPoint,
+        settings: PrayerSettings,
+    ): List<PrayerWidgetSnapshot.Mark> =
+        DayMarks.around(atMillis, point, settings.params, settings.duhaMinutes, day).map {
+            PrayerWidgetSnapshot.Mark(
+                label = getString(PrayerUiFormat.labelOf(it.mark)),
+                clock = (if (it.source == TimeSource.ASTRONOMICAL) "" else "≈") +
+                    PrayerUiFormat.clock(it.atMillis),
+                atMillis = it.atMillis,
+            )
+        }
 
     private suspend fun dateLine(
         day: PrayerDayTimes,

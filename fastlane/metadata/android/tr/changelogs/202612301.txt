@@ -1,0 +1,6 @@
+Hadislerin Türkçe çevirisi (yapay zekâ ile, Arapça aslı yanında).
+Üç yeni rehber: İman, Oruç (kaza sayacıyla) ve Zekât (hesaplayıcıyla). Her madde ayeti veya hadisiyle.
+Duha, gece yarısı ve gecenin son üçte biri: vakitler ve hatırlatmalar. Fecirden önce uyarı.
+Ana ekranda kameri takvim, yeni gökyüzü widget'ı.
+Yazıyı parmakla büyütün, küçültün: Kur'an, hadis, dua.
+Yeni uygulama tanıtımı: her özelliğin canlı örneği.

@@ -3,10 +3,15 @@ package com.cafarovceyxun.anamuslim.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.FastingPreferences
+import com.cafarovceyxun.anamuslim.repository.MetalRatesRepository
 import com.cafarovceyxun.anamuslim.repository.supabase.DuaDuplicateException
+import com.cafarovceyxun.anamuslim.repository.supabase.FastingRepository
 import com.cafarovceyxun.anamuslim.repository.supabase.GuideEvidenceRepository
 import com.cafarovceyxun.anamuslim.repository.supabase.HajjRepository
+import com.cafarovceyxun.anamuslim.repository.supabase.ImanRepository
 import com.cafarovceyxun.anamuslim.repository.supabase.SalahRepository
+import com.cafarovceyxun.anamuslim.repository.supabase.ZakatRepository
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.duaMsgDeleteFailed
 import com.cafarovceyxun.anamuslim.resources.duaMsgDeleted
@@ -14,6 +19,8 @@ import com.cafarovceyxun.anamuslim.resources.duaMsgDuplicate
 import com.cafarovceyxun.anamuslim.resources.duaMsgSaveFailed
 import com.cafarovceyxun.anamuslim.resources.duaMsgSaved
 import com.cafarovceyxun.anamuslim.utils.supabase.GuideEvidence
+import com.cafarovceyxun.anamuslim.utils.zakat.MetalRates
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +36,9 @@ import org.jetbrains.compose.resources.getString
  */
 private val hajjContentRevision = MutableStateFlow(0)
 private val salahContentRevision = MutableStateFlow(0)
+private val zakatContentRevision = MutableStateFlow(0)
+private val fastingContentRevision = MutableStateFlow(0)
+private val imanContentRevision = MutableStateFlow(0)
 
 /** Bələdçinin dəlilləri: keşdən dərhal, sonra serverdən; admin yazmaları sayğacı artırır. */
 open class GuideEvidenceViewModel(
@@ -109,3 +119,34 @@ class HajjViewModel : GuideEvidenceViewModel(HajjRepository(), hajjContentRevisi
 
 /** Namaz bələdçisi (2026-10-04). */
 class SalahViewModel : GuideEvidenceViewModel(SalahRepository(), salahContentRevision)
+
+/** İman bələdçisi (2026-12-30). */
+class ImanViewModel : GuideEvidenceViewModel(ImanRepository(), imanContentRevision)
+
+/** Zəkat bələdçisi (2026-12-30): dəlillərdən əlavə hesablayıcının metal qiymətləri. */
+class ZakatViewModel : GuideEvidenceViewModel(ZakatRepository(), zakatContentRevision) {
+
+    private val _rates = MutableStateFlow(MetalRatesRepository.cached())
+
+    /** Son bülleten; heç vaxt çəkilməyibsə null — onda qiyməti istifadəçi yazır. */
+    val rates: StateFlow<MetalRates?> = _rates.asStateFlow()
+
+    private var ratesJob: Job? = null
+
+    /** Bələdçi açılanda çağırılır; bu gün çəkilibsə şəbəkəyə getmir. */
+    fun loadRates() {
+        if (ratesJob?.isActive == true || MetalRatesRepository.isFresh()) return
+        ratesJob = viewModelScope.launch {
+            MetalRatesRepository.fetch().onSuccess { _rates.value = it }
+        }
+    }
+}
+
+/** Oruc bələdçisi (2026-12-30): dəlillərdən əlavə qəza sayğacı. */
+class FastingViewModel : GuideEvidenceViewModel(FastingRepository(), fastingContentRevision) {
+
+    /** Bələdçi bağlansa da yazı tamamlanır: ViewModel dialoqdan uzun yaşayır. */
+    fun setQadaDays(days: Int) {
+        viewModelScope.launch { FastingPreferences.setQadaDays(days) }
+    }
+}

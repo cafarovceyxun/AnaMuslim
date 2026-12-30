@@ -59,8 +59,8 @@ android {
         minSdk = 24
         targetSdk = 36
 
-        versionCode = 202612154
-        versionName = "2026.12.15.4"
+        versionCode = 202612301
+        versionName = "2026.12.30.1"
 
         resValue("string", "app_name", "Ənə Muslim")
 

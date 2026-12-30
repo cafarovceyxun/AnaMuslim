@@ -46,9 +46,14 @@ struct PrayerTimelineProvider: TimelineProvider {
         }
 
         var dates = [now]
-        dates += snapshot.allItems
-            .map(\.date)
+        // The date line changes at 00:00, which is not a prayer time.
+        let calendar = Calendar.current
+        let midnights = (1...3).compactMap {
+            calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now))
+        }
+        dates += (snapshot.allItems.map(\.date) + midnights)
             .filter { $0 > now }
+            .sorted()
             .prefix(maxEntries - 1)
 
         let entries = dates.map { PrayerEntry(date: $0, snapshot: snapshot) }

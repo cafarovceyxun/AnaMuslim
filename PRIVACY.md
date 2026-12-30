@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-09-16_
+_Last updated: 2026-12-30_
 
 AnaMuslim is an ad-free, privacy-focused Qur'an and hadith application. We do not
 run our own analytics, advertising, or tracking servers, and the app does not
@@ -27,6 +27,9 @@ These providers include:
 - Qur'an.com (`api.quran.com`, `audio.qurancdn.com`)
 - AlfaazPlus (`api.alfaazplus.com`, `gh-proxy.alfaazplus.com`)
 - GitHub / jsDelivr / QuranicAudio for on-demand assets
+- The Central Bank of Azerbaijan (`cbar.az`) for its public daily bulletin of silver
+  and gold prices, once a day when the zakat guide is opened. The amounts you type
+  into the calculator are neither sent nor saved
 - The project's own Supabase backend (`anamuslim.cafarovceyxun.com`, self-hosted on
   Oracle Cloud in Frankfurt, EU) for
   the hadith library, the Azerbaijani translation, the daily verse/hadith,

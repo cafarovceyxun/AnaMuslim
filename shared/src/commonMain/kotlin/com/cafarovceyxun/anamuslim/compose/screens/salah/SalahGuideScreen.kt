@@ -33,7 +33,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -53,20 +52,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.ReadableWidthColumn
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialog
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogAction
-import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogActionStyle
-import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeek
-import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeekItem
-import com.cafarovceyxun.anamuslim.compose.screens.dua.DuaActions
-import com.cafarovceyxun.anamuslim.compose.screens.dua.HajjEvidenceEditDialog
-import com.cafarovceyxun.anamuslim.compose.screens.dua.LocalDuaActions
-import com.cafarovceyxun.anamuslim.compose.screens.hadith.withScriptDirection
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideEvidenceHost
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePage
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
@@ -99,8 +89,6 @@ import com.cafarovceyxun.anamuslim.resources.dr_salah_wudu_head
 import com.cafarovceyxun.anamuslim.resources.dr_salah_wudu_head_back
 import com.cafarovceyxun.anamuslim.resources.dr_salah_wudu_foot_right
 import com.cafarovceyxun.anamuslim.resources.dr_salah_wudu_foot_left
-import com.cafarovceyxun.anamuslim.resources.duaDeleteConfirmTitle
-import com.cafarovceyxun.anamuslim.resources.duaDeleteEvidenceConfirm
 import com.cafarovceyxun.anamuslim.resources.salahComingSoon
 import com.cafarovceyxun.anamuslim.resources.salahDraftBadge
 import com.cafarovceyxun.anamuslim.resources.salahFinish
@@ -113,9 +101,6 @@ import com.cafarovceyxun.anamuslim.resources.salahTimesUnit
 import com.cafarovceyxun.anamuslim.resources.salahWomenNote
 import com.cafarovceyxun.anamuslim.resources.salahWuduFull
 import com.cafarovceyxun.anamuslim.resources.salahWuduOnce
-import com.cafarovceyxun.anamuslim.resources.strLabelCancel
-import com.cafarovceyxun.anamuslim.resources.strLabelDelete
-import com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks
 import com.cafarovceyxun.anamuslim.utils.salah.NajasaRow
 import com.cafarovceyxun.anamuslim.utils.salah.RuleRow
 import com.cafarovceyxun.anamuslim.utils.salah.SalahGuideContent
@@ -125,7 +110,6 @@ import com.cafarovceyxun.anamuslim.utils.salah.TaharahStep
 import com.cafarovceyxun.anamuslim.utils.salah.TaharahDrawing
 import com.cafarovceyxun.anamuslim.utils.salah.WuduForm
 import com.cafarovceyxun.anamuslim.utils.supabase.GuideEvidence
-import com.cafarovceyxun.anamuslim.viewModels.AuthViewModel
 import com.cafarovceyxun.anamuslim.viewModels.SalahViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -211,47 +195,11 @@ fun rememberSalahGuideState(): SalahGuideState = remember { SalahGuideState() }
 fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit) {
     // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
     val salahViewModel = viewModel { SalahViewModel() }
-    val authViewModel = viewModel { AuthViewModel() }
-
-    val evidence by salahViewModel.evidence.collectAsStateWithLifecycle()
-    val isSaving by salahViewModel.isLoading.collectAsStateWithLifecycle()
-    val revision by salahViewModel.revision.collectAsStateWithLifecycle()
-    val session by authViewModel.session.collectAsStateWithLifecycle()
-
-    LaunchedEffect(revision) { if (revision > 0) salahViewModel.refresh() }
-
-    val byTopic = remember(evidence) { evidence.groupBy { it.topic } }
-
-    var peekItems by remember { mutableStateOf<List<ReferencePeekItem>>(emptyList()) }
-    var peekIndex by remember { mutableStateOf<Int?>(null) }
-    var editing by remember { mutableStateOf<GuideEvidence?>(null) }
-    var deleting by remember { mutableStateOf<GuideEvidence?>(null) }
-
-    val actions = remember(session != null) {
-        EvidenceActions(
-            isAuthorized = session != null,
-            onOpenSource = { item, siblings ->
-                peekItems = siblings.map { ReferencePeekItem.Source(it, isEvidence = !it.isDhikr) }
-                peekIndex = siblings.indexOf(item).takeIf { it >= 0 }
-            },
-            onEdit = { editing = it },
-            onDelete = { deleting = it },
-        )
-    }
-
-    // Mənbəni oxucuda açmaq bələdçini bağlayır — bax `HajjGuideScreen`.
-    val outer = LocalDuaActions.current
-    val guideActions = remember(outer, onBack) {
-        DuaActions(
-            onOpenHadith = outer.onOpenHadith?.let { open -> { id: Long -> onBack(); open(id) } },
-            onOpenVerse = outer.onOpenVerse?.let { open -> { chapter: Int, verse: Int -> onBack(); open(chapter, verse) } },
-        )
-    }
 
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    CompositionLocalProvider(LocalDuaActions provides guideActions) {
+    GuideEvidenceHost(salahViewModel, onBack) { byTopic, actions ->
         when (state.page) {
             SalahPage.ROOT -> RootPage(state, back)
             SalahPage.TAHARAH -> TaharahPage(state, back)
@@ -289,50 +237,6 @@ fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit) {
             SalahPage.TILAWAH -> TilawahPage(byTopic, actions, back)
             SalahPage.JANAZAH -> JanazahPage(byTopic, actions, back)
         }
-
-        ReferencePeek(
-            items = peekItems,
-            index = peekIndex,
-            onIndexChange = { peekIndex = it },
-            hasMore = false,
-            onOpenVerse = { chapterNo, range ->
-                peekIndex = null
-                ReaderUiHooks.openVerseRange?.invoke(chapterNo, range.first, range.last)
-            },
-            onOpenHadith = null,
-            onClose = { peekIndex = null },
-        )
-    }
-
-    editing?.let { item ->
-        HajjEvidenceEditDialog(
-            evidence = item,
-            isSaving = isSaving,
-            onSave = { updated -> salahViewModel.updateEvidence(updated) { editing = null } },
-            onDismiss = { editing = null },
-        )
-    }
-
-    val pendingDelete = deleting
-    AlertDialog(
-        isOpen = pendingDelete != null,
-        onClose = { deleting = null },
-        title = stringResource(Res.string.duaDeleteConfirmTitle),
-        actions = listOf(
-            AlertDialogAction(text = stringResource(Res.string.strLabelCancel)),
-            AlertDialogAction(
-                text = stringResource(Res.string.strLabelDelete),
-                style = AlertDialogActionStyle.Danger,
-                onClick = { pendingDelete?.id?.let { id -> salahViewModel.deleteEvidence(id) } },
-            ),
-        ),
-    ) {
-        Text(
-            text = stringResource(Res.string.duaDeleteEvidenceConfirm),
-            style = typography.bodyMedium.withScriptDirection(arabic = false),
-            color = colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
     }
 }
 

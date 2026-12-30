@@ -46,30 +46,48 @@ import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.components.common.FullScreenSurface
 import com.cafarovceyxun.anamuslim.compose.screens.dua.AsmaScreen
 import com.cafarovceyxun.anamuslim.compose.screens.dua.DuaScreen
+import com.cafarovceyxun.anamuslim.compose.screens.fasting.FastingGuideScreen
+import com.cafarovceyxun.anamuslim.compose.screens.fasting.rememberFastingGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.HajjGuideScreen
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.rememberHajjGuideState
+import com.cafarovceyxun.anamuslim.compose.screens.iman.ImanGuideScreen
+import com.cafarovceyxun.anamuslim.compose.screens.iman.rememberImanGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.salah.SalahGuideScreen
 import com.cafarovceyxun.anamuslim.compose.screens.salah.rememberSalahGuideState
+import com.cafarovceyxun.anamuslim.compose.screens.zakat.ZakatGuideScreen
+import com.cafarovceyxun.anamuslim.compose.screens.zakat.rememberZakatGuideState
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeGuidesStyle
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.asmaSectionTitle
 import com.cafarovceyxun.anamuslim.resources.dr_icon_qibla
 import com.cafarovceyxun.anamuslim.resources.dr_logo_asma
 import com.cafarovceyxun.anamuslim.resources.dr_logo_dua
+import com.cafarovceyxun.anamuslim.resources.dr_logo_fasting
 import com.cafarovceyxun.anamuslim.resources.dr_logo_hajj
+import com.cafarovceyxun.anamuslim.resources.dr_logo_iman
 import com.cafarovceyxun.anamuslim.resources.dr_logo_salah
+import com.cafarovceyxun.anamuslim.resources.dr_logo_zakat
 import com.cafarovceyxun.anamuslim.resources.duaSectionTitle
+import com.cafarovceyxun.anamuslim.resources.fastingEntrySubtitle
+import com.cafarovceyxun.anamuslim.resources.fastingSectionTitle
 import com.cafarovceyxun.anamuslim.resources.hajjEntrySubtitle
 import com.cafarovceyxun.anamuslim.resources.hajjSectionTitle
+import com.cafarovceyxun.anamuslim.resources.imanEntrySubtitle
+import com.cafarovceyxun.anamuslim.resources.imanSectionTitle
 import com.cafarovceyxun.anamuslim.resources.qiblaTitle
 import com.cafarovceyxun.anamuslim.resources.salahEntrySubtitle
 import com.cafarovceyxun.anamuslim.resources.salahSectionTitle
+import com.cafarovceyxun.anamuslim.resources.zakatEntrySubtitle
+import com.cafarovceyxun.anamuslim.resources.zakatSectionTitle
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+/** Səkkiz nişan: iki sırada dörd-dörd. */
+private const val GUIDES_PER_ROW = 4
 
 @Immutable
 internal data class HomeGuide(
@@ -79,7 +97,7 @@ internal data class HomeGuide(
     val onClick: () -> Unit,
 )
 
-/** Dörd məzmun bölməsi və qiblə — görünüşlərin çoxunda qiblə ayrıca yer tutur. */
+/** Yeddi məzmun bölməsi və qiblə — birlikdə səkkiz. «Kafel»də qiblə ortadadır, ona görə yeddinci bölmə bütöv sıranı tutur. */
 @Immutable
 internal data class HomeGuides(val main: List<HomeGuide>, val qibla: HomeGuide) {
     val all: List<HomeGuide> get() = main + qibla
@@ -87,20 +105,21 @@ internal data class HomeGuides(val main: List<HomeGuide>, val qibla: HomeGuide) 
 
 @Composable
 internal fun homeGuides(
+    onIman: () -> Unit = {},
     onDua: () -> Unit = {},
     onAsma: () -> Unit = {},
     onHajj: () -> Unit = {},
     onSalah: () -> Unit = {},
+    onZakat: () -> Unit = {},
+    onFasting: () -> Unit = {},
     onQibla: () -> Unit = {},
 ): HomeGuides = HomeGuides(
     main = listOf(
-        HomeGuide(Res.drawable.dr_logo_dua, stringResource(Res.string.duaSectionTitle), null, onDua),
-        HomeGuide(Res.drawable.dr_logo_asma, stringResource(Res.string.asmaSectionTitle), null, onAsma),
         HomeGuide(
-            Res.drawable.dr_logo_hajj,
-            stringResource(Res.string.hajjSectionTitle),
-            stringResource(Res.string.hajjEntrySubtitle),
-            onHajj,
+            Res.drawable.dr_logo_iman,
+            stringResource(Res.string.imanSectionTitle),
+            stringResource(Res.string.imanEntrySubtitle),
+            onIman,
         ),
         HomeGuide(
             Res.drawable.dr_logo_salah,
@@ -108,12 +127,33 @@ internal fun homeGuides(
             stringResource(Res.string.salahEntrySubtitle),
             onSalah,
         ),
+        HomeGuide(
+            Res.drawable.dr_logo_fasting,
+            stringResource(Res.string.fastingSectionTitle),
+            stringResource(Res.string.fastingEntrySubtitle),
+            onFasting,
+        ),
+        HomeGuide(
+            Res.drawable.dr_logo_hajj,
+            stringResource(Res.string.hajjSectionTitle),
+            stringResource(Res.string.hajjEntrySubtitle),
+            onHajj,
+        ),
+        HomeGuide(
+            Res.drawable.dr_logo_zakat,
+            stringResource(Res.string.zakatSectionTitle),
+            stringResource(Res.string.zakatEntrySubtitle),
+            onZakat,
+        ),
+        HomeGuide(Res.drawable.dr_logo_asma, stringResource(Res.string.asmaSectionTitle), null, onAsma),
+        HomeGuide(Res.drawable.dr_logo_dua, stringResource(Res.string.duaSectionTitle), null, onDua),
     ),
     qibla = HomeGuide(Res.drawable.dr_icon_qibla, stringResource(Res.string.qiblaTitle), null, onQibla),
 )
 
 /**
- * Dua və zikr, Əsmaül Hüsnə, Həcc və Ümrə, Namaz bələdçisi və Qiblə — yeddi görünüşdən biri ilə.
+ * İman, Namaz bələdçisi, Oruc, Həcc və Ümrə, Zəkat, Əsmaül Hüsnə, Dua və zikr, Qiblə — yeddi görünüşdən biri ilə.
+ * Sıranı istifadəçi seçib: əvvəl islamın əsasları.
  *
  * Öz bölməsidir, namaz bölməsinin içində deyil: istifadəçi namaz vaxtlarını gizlədəndə dua və
  * bələdçilər səssizcə yoxa çıxmamalıdır.
@@ -124,28 +164,44 @@ internal fun homeGuides(
 @Composable
 fun HomeSectionGuides(style: HomeGuidesStyle) {
     val openQibla = LocalHomeActions.current.onOpenQibla
+    val openPrayerTimes = LocalHomeActions.current.onOpenPrayerTimes
 
+    var showIman by remember { mutableStateOf(false) }
     var showDuas by remember { mutableStateOf(false) }
     var showAsma by remember { mutableStateOf(false) }
     var showHajj by remember { mutableStateOf(false) }
     var showSalah by remember { mutableStateOf(false) }
+    var showZakat by remember { mutableStateOf(false) }
+    var showFasting by remember { mutableStateOf(false) }
     // Bələdçinin vəziyyəti dialoqdan kənarda saxlanır: hədisi oxucuda açanda bələdçi bağlanır,
-    // qayıdanda seçilmiş növ və işarələnmiş addımlar yerində olmalıdır (bax `HajjGuideState`).
+    // qayıdanda seçilmiş növ, işarələnmiş addımlar və yazılmış rəqəmlər yerində olmalıdır (bax `HajjGuideState`).
+    val imanState = rememberImanGuideState()
     val hajjState = rememberHajjGuideState()
     val salahState = rememberSalahGuideState()
+    val zakatState = rememberZakatGuideState()
+    val fastingState = rememberFastingGuideState()
 
     HomeGuidesContent(
         style = style,
         guides = homeGuides(
+            onIman = { showIman = true },
             onDua = { showDuas = true },
             onAsma = { showAsma = true },
             onHajj = { showHajj = true },
             onSalah = { showSalah = true },
+            onZakat = { showZakat = true },
+            onFasting = { showFasting = true },
             onQibla = openQibla,
         ),
     )
 
     AppColors {
+        if (showIman) {
+            FullScreenSurface(onDismiss = { showIman = false }) {
+                ImanGuideScreen(state = imanState, onBack = { showIman = false })
+            }
+        }
+
         if (showDuas) {
             FullScreenSurface(onDismiss = { showDuas = false }) {
                 DuaScreen(onBack = { showDuas = false })
@@ -167,6 +223,31 @@ fun HomeSectionGuides(style: HomeGuidesStyle) {
         if (showSalah) {
             FullScreenSurface(onDismiss = { showSalah = false }) {
                 SalahGuideScreen(state = salahState, onBack = { showSalah = false })
+            }
+        }
+
+        if (showZakat) {
+            FullScreenSurface(onDismiss = { showZakat = false }) {
+                ZakatGuideScreen(state = zakatState, onBack = { showZakat = false })
+            }
+        }
+
+        if (showFasting) {
+            FullScreenSurface(onDismiss = { showFasting = false }) {
+                FastingGuideScreen(
+                    state = fastingState,
+                    onBack = { showFasting = false },
+                    // Hər ikisi oruc pəncərəsini bağlayıb açılır: yeni ekran dialoqun altında qalmasın.
+                    onChoosePlace = {
+                        showFasting = false
+                        openPrayerTimes()
+                    },
+                    onOpenFitr = {
+                        showFasting = false
+                        zakatState.openFitr()
+                        showZakat = true
+                    },
+                )
             }
         }
     }
@@ -215,67 +296,82 @@ private fun GuideLabel(
     )
 }
 
-/** Beş nişan bir sırada, hərəsi öz kvadratında. */
+/** Nişanlar iki sırada, hərəsi öz kvadratında. */
 @Composable
 private fun GuideShortcuts(guides: HomeGuides) {
     val palette = LocalHomePalette.current
 
-    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp)) {
-        guides.all.forEach { guide ->
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(homeShape())
-                    .clickable(onClick = guide.onClick)
-                    .padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(
-                    modifier = Modifier.size(56.dp).clip(homeShape()).background(palette.card),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    GuideIcon(guide, 32.dp, palette.ink)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        guides.all.chunked(GUIDES_PER_ROW).forEach { row ->
+            Row {
+                row.forEach { guide ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(homeShape())
+                            .clickable(onClick = guide.onClick)
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.size(56.dp).clip(homeShape()).background(palette.card),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            GuideIcon(guide, 32.dp, palette.ink)
+                        }
+                        GuideLabel(guide, palette.ink, Modifier.padding(horizontal = 2.dp))
+                    }
                 }
-                GuideLabel(guide, palette.ink, Modifier.padding(horizontal = 2.dp))
             }
         }
     }
 }
 
-/** Beş nişan bir rəngli zolaqda. */
+/** Nişanlar bir rəngli zolaqda, iki sıra. */
 @Composable
 private fun GuideStrip(guides: HomeGuides) {
     val palette = LocalHomePalette.current
 
     HomeSurfaceBox(color = palette.hero, filledWhenFlat = true) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp)) {
-            guides.all.forEach { guide ->
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(homeShape())
-                        .clickable(onClick = guide.onClick)
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    GuideIcon(guide, 38.dp, palette.onHero)
-                    GuideLabel(guide, palette.onHero, Modifier.padding(horizontal = 2.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            guides.all.chunked(GUIDES_PER_ROW).forEach { row ->
+                Row {
+                    row.forEach { guide ->
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(homeShape())
+                                .clickable(onClick = guide.onClick)
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            GuideIcon(guide, 38.dp, palette.onHero)
+                            GuideLabel(guide, palette.onHero, Modifier.padding(horizontal = 2.dp))
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/** Kartsız 2×2 — hüceyrələri nazik xətlər ayırır, qiblə altda ayrıca sətirdir. */
+/** Kartsız iki sütun — hüceyrələri nazik xətlər ayırır. */
 @Composable
 private fun GuideGrid(guides: HomeGuides) {
     val palette = LocalHomePalette.current
 
     HomeSurfaceBox {
         Column {
-            guides.main.chunked(2).forEach { pair ->
+            guides.all.chunked(2).forEachIndexed { rowIndex, pair ->
+                if (rowIndex > 0) HomeLine()
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     pair.forEachIndexed { index, guide ->
                         if (index > 0) {
@@ -284,26 +380,19 @@ private fun GuideGrid(guides: HomeGuides) {
                         GuideCell(guide, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
-                HomeLine()
             }
-            GuideCell(guides.qibla, Modifier.fillMaxWidth(), minHeight = 56.dp, showsArrow = true)
         }
     }
 }
 
 @Composable
-private fun GuideCell(
-    guide: HomeGuide,
-    modifier: Modifier,
-    minHeight: Dp = 76.dp,
-    showsArrow: Boolean = false,
-) {
+private fun GuideCell(guide: HomeGuide, modifier: Modifier) {
     val palette = LocalHomePalette.current
 
     Row(
         modifier = modifier
             .clickable(onClick = guide.onClick)
-            .heightIn(min = minHeight)
+            .heightIn(min = 76.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -312,11 +401,10 @@ private fun GuideCell(
             GuideIcon(guide, if (guide.icon == Res.drawable.dr_icon_qibla) 26.dp else 34.dp, palette.ink)
         }
         GuideLabel(guide, palette.ink, Modifier.weight(1f), size = 16, align = TextAlign.Start)
-        if (showsArrow) HomeChevron()
     }
 }
 
-/** Dörd ayrı kart və altında qiblə kartı. */
+/** Ayrı kartlar, iki sütun. */
 @Composable
 private fun GuideCards(guides: HomeGuides) {
     val palette = LocalHomePalette.current
@@ -326,7 +414,7 @@ private fun GuideCards(guides: HomeGuides) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = HOME_CARD_MARGIN, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        guides.main.chunked(2).forEach { pair ->
+        guides.all.chunked(2).forEach { pair ->
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -336,7 +424,6 @@ private fun GuideCards(guides: HomeGuides) {
                 }
             }
         }
-        GuideCell(guides.qibla, Modifier.fillMaxWidth().then(card), minHeight = 56.dp, showsArrow = true)
     }
 }
 
@@ -359,8 +446,8 @@ private fun GuideMedallions(guides: HomeGuides) {
     val palette = LocalHomePalette.current
 
     HomeSurfaceBox {
-        Column(Modifier.padding(top = 14.dp)) {
-            guides.main.chunked(2).forEach { pair ->
+        Column(Modifier.padding(vertical = 14.dp)) {
+            guides.all.chunked(2).forEach { pair ->
                 Row(Modifier.padding(horizontal = 10.dp).height(IntrinsicSize.Min)) {
                     pair.forEach { guide ->
                         Row(
@@ -397,13 +484,11 @@ private fun GuideMedallions(guides: HomeGuides) {
                     }
                 }
             }
-            HomeLine(Modifier.padding(top = 12.dp))
-            HomeRow(guides.qibla.icon, guides.qibla.title, null, guides.qibla.onClick)
         }
     }
 }
 
-/** 2×2 kafel divar: hər kafeldə dönən səkkizguşəli ulduz, ortada qiblə dairəsi. */
+/** Kafel divar: 2×2 kvadrat, ortada qiblə dairəsi, altda qalan bölmələr iki-iki. Ulduzlar açılanda dönür. */
 @Composable
 private fun GuideTiles(guides: HomeGuides) {
     val palette = LocalHomePalette.current
@@ -421,47 +506,81 @@ private fun GuideTiles(guides: HomeGuides) {
         TileColors(palette.hero, palette.mark, palette.onMark),
     )
 
-    Box(margin.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column {
-            guides.main.zip(colors).chunked(2).forEach { pair ->
-                Row {
-                    pair.forEach { (guide, tile) ->
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clipToBounds()
-                                .background(tile.ground)
-                                .drawBehind {
-                                    drawPath(starPath(size.minDimension * 0.5f, turn.value), tile.star)
-                                }
-                                .clickable(onClick = guide.onClick)
-                                .padding(horizontal = 44.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-                        ) {
-                            GuideIcon(guide, 44.dp, tile.ink)
-                            GuideLabel(guide, tile.ink, size = 15)
+    Column(margin.fillMaxWidth()) {
+        Box(contentAlignment = Alignment.Center) {
+            Column {
+                guides.main.take(colors.size).zip(colors).chunked(2).forEach { pair ->
+                    Row {
+                        pair.forEach { (guide, tile) ->
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .guideTile(tile, turn.value)
+                                    .clickable(onClick = guide.onClick)
+                                    .padding(horizontal = 44.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                            ) {
+                                GuideIcon(guide, 44.dp, tile.ink)
+                                GuideLabel(guide, tile.ink, size = 15)
+                            }
                         }
                     }
                 }
             }
+
+            Column(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(palette.page)
+                    .clickable(onClick = guides.qibla.onClick),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+            ) {
+                GuideIcon(guides.qibla, 26.dp, palette.accent)
+                GuideLabel(guides.qibla, palette.ink, size = 11)
+            }
         }
 
-        Column(
-            modifier = Modifier
-                .size(72.dp)
-                .clip(CircleShape)
-                .background(palette.page)
-                .clickable(onClick = guides.qibla.onClick),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-        ) {
-            GuideIcon(guides.qibla, 26.dp, palette.accent)
-            GuideLabel(guides.qibla, palette.ink, size = 11)
+        // `zip` artığı səssizcə atır — dörddən sonrakı bölmələr öz sırasını alır.
+        guides.main.drop(colors.size).chunked(2).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min)) {
+                row.forEachIndexed { index, guide ->
+                    val tile = if (index == 0) {
+                        TileColors(palette.soft, palette.card, palette.ink)
+                    } else {
+                        TileColors(palette.card, palette.soft, palette.ink)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .heightIn(min = 88.dp)
+                            .guideTile(tile, turn.value)
+                            .clickable(onClick = guide.onClick)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    ) {
+                        GuideIcon(guide, 40.dp, tile.ink)
+                        GuideLabel(guide, tile.ink, size = 15)
+                    }
+                }
+            }
         }
     }
 }
+
+/** Kafelin döşəməsi və ulduzu; ulduzun ölçüsü enli kafeldə də kvadratdakı kimidir. */
+private fun Modifier.guideTile(tile: TileColors, turn: Float): Modifier = this
+    .clipToBounds()
+    .background(tile.ground)
+    .drawBehind {
+        val side = if (size.width > size.height * 1.5f) size.width / 2 else size.width
+        drawPath(starPath(side * 0.5f, turn), tile.star)
+    }
 
 @Immutable
 private data class TileColors(val ground: Color, val star: Color, val ink: Color)

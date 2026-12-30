@@ -1,6 +1,8 @@
 package com.cafarovceyxun.anamuslim.repository.supabase
 
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.DuaPreferences
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.FastingPreferences
+import com.cafarovceyxun.anamuslim.compose.utils.preferences.ZakatPreferences
 import com.cafarovceyxun.anamuslim.utils.supabase.GuideEvidence
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
@@ -15,7 +17,8 @@ import kotlinx.serialization.json.Json
 /**
  * Bələdçinin dəlilləri və zikrləri — bir cədvəl, bir keş.
  *
- * İki bələdçi eyni formanı işlədir: Həcc və Ümrə (`hajj_evidence`) və Namaz (`salah_evidence`).
+ * Beş bələdçi eyni formanı işlədir: Həcc və Ümrə (`hajj_evidence`), Namaz (`salah_evidence`), Zəkat
+ * (`zakat_evidence`), Oruc (`fasting_evidence`), İman (`iman_evidence`).
  * Hər birinin dəsti kiçikdir (bir neçə onlarla sətir), ona görə hamısı bir keçiddə oxunur və bütöv
  * keşlənir — bələdçi şəbəkəsiz yerdə də (Ərəfat, Mina, səfər) açılmalıdır. Yenə də [fetchAllPages] ilə:
  * PostgREST bir cavabda 1000 sətir verir və limitə dəyən sorğu xəta yox, **qısa cavab** qaytarır.
@@ -116,4 +119,28 @@ fun SalahRepository() = GuideEvidenceRepository(
     table = "salah_evidence",
     readCache = { DuaPreferences.getSalahEvidenceCache() },
     writeCache = { DuaPreferences.setSalahEvidenceCache(it) },
+)
+
+/** Zəkat bələdçisi — `zakat_evidence` (2026-12-30). */
+@Suppress("FunctionName")
+fun ZakatRepository() = GuideEvidenceRepository(
+    table = "zakat_evidence",
+    readCache = { ZakatPreferences.getEvidenceCache() },
+    writeCache = { ZakatPreferences.setEvidenceCache(it) },
+)
+
+/** Oruc bələdçisi — `fasting_evidence` (2026-12-30). */
+@Suppress("FunctionName")
+fun FastingRepository() = GuideEvidenceRepository(
+    table = "fasting_evidence",
+    readCache = { FastingPreferences.getEvidenceCache() },
+    writeCache = { FastingPreferences.setEvidenceCache(it) },
+)
+
+/** İman bələdçisi — `iman_evidence` (2026-12-30). */
+@Suppress("FunctionName")
+fun ImanRepository() = GuideEvidenceRepository(
+    table = "iman_evidence",
+    readCache = { DuaPreferences.getImanEvidenceCache() },
+    writeCache = { DuaPreferences.setImanEvidenceCache(it) },
 )

@@ -65,8 +65,9 @@ Android and iOS. See [NOTICE](NOTICE) for attribution.
   morning and evening reminders.
 - **Prayer times and qibla**, computed on the device. Your location never leaves
   the phone. The qibla screen has both a map and a compass.
-- **Prayer and Hajj guides**: wudu, the steps of the prayer, Friday, Eid and
-  funeral prayers, and Hajj and Umrah day by day, each step tied to its hadith.
+- **Faith, prayer, Hajj, zakat and fasting guides**: the six pillars of faith, wudu, the steps of the prayer, Friday,
+  Eid and funeral prayers, Hajj and Umrah day by day, a zakat calculator, and
+  today's fast with a counter for missed days, each step tied to its hadith.
 - Bookmarks, history, verse of the day, home screen widgets, sharing as text or
   as an image, and five interface languages (Azerbaijani, English, Russian,
   Turkish, Arabic with a right-to-left layout).

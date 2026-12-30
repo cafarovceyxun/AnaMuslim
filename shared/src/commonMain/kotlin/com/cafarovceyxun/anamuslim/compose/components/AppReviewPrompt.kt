@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialog
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogAction
@@ -26,6 +27,8 @@ import com.cafarovceyxun.anamuslim.utils.app.AppStoreReviewProvider
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import com.cafarovceyxun.anamuslim.compose.screens.tour.WhatsNew
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,6 +70,12 @@ fun AppReviewPromptHost() {
         if (!ReviewPromptPolicy.isDue(state, currentEpochMillis())) return@LaunchedEffect
 
         delay(SETTLE_DELAY_MS)
+
+        // Güncəlləmədən sonrakı yeniliklər pəncərəsi açıqdırsa sorğu onun üstünə çıxmır.
+        if (WhatsNew.isShowing) {
+            snapshotFlow { WhatsNew.isShowing }.first { !it }
+            delay(SETTLE_DELAY_MS)
+        }
 
         runCatchingCancellable { ReviewPromptPreferences.recordShown() }
         isOpen = true

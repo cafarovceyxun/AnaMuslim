@@ -23,6 +23,7 @@ import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_prayer_times
 import com.cafarovceyxun.anamuslim.resources.prayerHomeCardEmpty
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
+import com.cafarovceyxun.anamuslim.utils.prayer.DayMarks
 import com.cafarovceyxun.anamuslim.utils.prayer.GeoPoint
 import com.cafarovceyxun.anamuslim.utils.prayer.NextPrayer
 import com.cafarovceyxun.anamuslim.utils.prayer.Prayer
@@ -45,12 +46,17 @@ internal data class HomePrayerCell(
     val isPast: Boolean,
 )
 
+/** Duha, gecə yarısı və ya son üçdə bir — yalnız səma dairəsi göstərir. */
+@Immutable
+internal data class HomeDayMark(val label: String, val clock: String, val atMillis: Long)
+
 @Immutable
 internal data class HomePrayerState(
     val place: String,
     val point: GeoPoint,
     val now: Long,
     val cells: List<HomePrayerCell>,
+    val marks: List<HomeDayMark>,
     /** Növbəti vaxtın adı — «Zuhr (Öğle)». */
     val nextLabel: String,
     val nextClock: String,
@@ -98,6 +104,10 @@ internal fun rememberHomePrayerState(preview: Boolean = false): HomePrayerState?
     } ?: return null
     val today = days.firstOrNull() ?: return null
 
+    val marks = remember(now / 60_000L, today, point, settings.params, settings.duhaMinutes) {
+        DayMarks.around(now, point, settings.params, settings.duhaMinutes, today)
+    }
+
     val left = (upcoming.atMillis - now).coerceAtLeast(0L)
     val leftMinutes = (left / 60_000L).toInt()
 
@@ -119,6 +129,13 @@ internal fun rememberHomePrayerState(preview: Boolean = false): HomePrayerState?
                 atMillis = time.atMillis,
                 isNext = time.prayer == upcoming.prayer,
                 isPast = time.atMillis <= now && time.prayer != upcoming.prayer,
+            )
+        },
+        marks = marks.map {
+            HomeDayMark(
+                label = stringResource(PrayerUiFormat.labelOf(it.mark)),
+                clock = (if (it.source == TimeSource.ASTRONOMICAL) "" else "≈") + PrayerUiFormat.clock(it.atMillis),
+                atMillis = it.atMillis,
             )
         },
         nextLabel = PrayerUiFormat.fullLabel(

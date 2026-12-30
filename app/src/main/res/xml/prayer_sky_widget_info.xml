@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Səma və günəş dairəsi. Şəkil kimi çəkilir (`SkyWidgetReceiver.kt`), ona görə hər ölçüyə uyğunlaşır:
+  ~ kiçiləndə əvvəl duha/gecə adları, sonra namaz adları düşür.
+  -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.cafarovceyxun.anamuslim.activities.ActivityWidgetSettings"
+    android:description="@string/desc_prayer_sky_widget"
+    android:initialKeyguardLayout="@layout/glance_default_loading_layout"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="200dp"
+    android:minResizeHeight="100dp"
+    android:previewLayout="@layout/prayer_sky_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen|keyguard"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

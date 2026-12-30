@@ -65,8 +65,9 @@ faylındadır.
   zikri xatırlatmaları ilə.
 - **Namaz vaxtları və qiblə** — hesablama cihazda gedir, yeriniz telefondan
   çıxmır. Qiblə ekranında həm xəritə, həm kompas var.
-- **Namaz və Həcc bələdçiləri** — dəstəmaz, namazın addımları, Cümə, bayram və
-  cənazə namazları, Həcc və Ümrə gün-gün; hər addım öz hədisi ilə.
+- **İman, Namaz, Həcc, Zəkat və Oruc bələdçiləri** — imanın altı əsası, dəstəmaz, namazın addımları, Cümə,
+  bayram və cənazə namazları, Həcc və Ümrə gün-gün, zəkat hesablayıcısı, bu günün
+  orucu və qəza sayğacı; hər addım öz hədisi ilə.
 - Əlfəcinlər, tarixçə, günün ayəsi, ana ekran vidcetləri, mətn və ya şəkil kimi
   paylaşma, beş interfeys dili (azərbaycanca, ingiliscə, rusca, türkcə və sağdan
   sola düzülüşlə ərəbcə).

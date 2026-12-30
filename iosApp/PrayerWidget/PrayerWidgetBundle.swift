@@ -14,6 +14,7 @@ struct PrayerWidgetBundle: WidgetBundle {
     var body: some Widget {
         PrayerNextWidget()
         PrayerTimesWidget()
+        SkyWidget()
         PlayerWidget()
     }
 }

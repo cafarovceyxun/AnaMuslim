@@ -10,6 +10,9 @@ enum class HomeWidgetKind {
 
     /** Eyni məzmun, başlıqda tətbiq logosu ilə. Ayrıca provider, ayrıca yerləşdirilir. */
     PrayerTimesWithLogo,
+
+    /** Səma və günəş dairəsi — ana ekrandakı standart namaz görünüşünün vidceti. */
+    PrayerSky,
 }
 
 /**
