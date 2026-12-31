@@ -38,6 +38,9 @@ interface AtlasWordShapeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertShapes(rows: List<AtlasWordShapeEntity>)
 
+    @Query("DELETE FROM atlas_bundles WHERE bundle_key = :bundleKey")
+    suspend fun deleteBundle(bundleKey: String)
+
     @Query("DELETE FROM atlas_word_shapes WHERE bundle_key = :bundleKey")
     suspend fun deleteShapesForBundle(bundleKey: String)
 }

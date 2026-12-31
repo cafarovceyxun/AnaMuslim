@@ -29,7 +29,7 @@ class AndroidAtlasBundleLoader(
     ): QuranAtlasBundle? = withContext(Dispatchers.IO) {
         bundleCache[bundleKey]?.let { return@withContext it }
 
-        var ent = db.atlasWordShapeDao().getBundleByKey(bundleKey)
+        var ent = SharedAtlasImporter.findUsableBundle(bundleKey, db)
 
         if (ent == null && bundleKey.isPrebuiltAtlas()) {
             try {
@@ -37,8 +37,9 @@ class AndroidAtlasBundleLoader(
 
                 // The prebuilt archive moved from `app/assets` into shared `composeResources`,
                 // so both platforms now import the very same bytes through the shared importer.
-                val zipBytes = Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
-                ent = SharedAtlasImporter.importFromBytes(zipBytes, bundleKey, db)
+                ent = SharedAtlasImporter.ensureImported(bundleKey, db) {
+                    Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

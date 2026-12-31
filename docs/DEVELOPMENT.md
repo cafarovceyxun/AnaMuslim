@@ -356,6 +356,12 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   vermədən kəsir. «Nişanlar» və «Zolaq»da isə altı nişan bir sıraya sığmır, adlar qırılırdı. Kompilyator və testlər
   susur, seçilmiş görünüş isə telefonda düzgün görünə bilər. Sayı sabit güman edən düzülüşü `chunked` ilə qur, `zip`-in
   artığını ayrıca göstər (`GuideTiles`).
+- **Ortaq müvəqqəti fayl kilidin içində olmalıdır (2026-12-31):** təzə quraşdırmada Quran xəttini (atlas) bir neçə yer
+  eyni anda istəyir. Kilid yalnız arxivin oxunmasını qoruyurdu, `uthmani_import.zip`-in yazılması və silinməsi isə kənarda idi:
+  bir çağırış o birinin faylını silirdi və Quran təcvid rəngləri olmadan, ehtiyat xətt ilə açılırdı. Bazadakı «hazırdır» sətri
+  silinmiş şəklin üstündə də qala bilərdi, onda xətt heç vaxt düzəlmirdi. Debug tətbiqi üstünə qurulduğu üçün sınaqda görünmür.
+  Qayda: «artıq varmı» yoxlaması, müvəqqəti fayl və idxal **eyni kilidin** içindədir (`SharedAtlasImporter.ensureImported`),
+  hazır sayılmaq üçün isə sətir yox, faylın özü də yoxlanılır (`findUsableBundle`).
 - **Hər yeni funksiyanın demosu ilə yayımlanması məcburidir (2026-12-30):** güncəlləmədən sonra ilk açılışda «Yeniliklər»
   pəncərəsi yeni funksiyaların canlı nümunəsini göstərir (`screens/tour/WhatsNew.kt`). O, yalnız tanıtımda səhnəsi olan
   funksiyanı bilir: səhnəsiz buraxılan funksiyadan istifadəçinin xəbəri olmaz və heç nə xəbərdarlıq etməz. Ona görə:

@@ -56,19 +56,57 @@ object SharedAtlasImporter {
         }
     }
 
-    /** Imports zip [bytes] (a bundled asset or a fresh download) via a temporary file. */
-    suspend fun importFromBytes(
-        bytes: ByteArray,
+    /**
+     * The imported bundle under [bundleKey], importing the archive from [readZip] only if there is
+     * no usable one yet.
+     *
+     * Several callers ask at once on a fresh install (reader, widget, sheets). The temporary file
+     * and the "is it already there" check both belong **inside** the lock: when they were outside,
+     * one caller overwrote or deleted the archive another was still reading, and the Quran opened
+     * in the plain fallback font. Callers that waited get the first one's result.
+     */
+    suspend fun ensureImported(
         bundleKey: String,
         db: ExternalQuranDatabase,
+        readZip: suspend () -> ByteArray,
     ): AtlasBundleEntity? = withContext(Dispatchers.IO) {
-        val tempZip = AtlasFiles.tempFile("${bundleKey}_import.zip")
+        lock.withLock {
+            val tempZip = AtlasFiles.tempFile("${bundleKey}_import.zip")
 
-        try {
-            AppFileSystem.write(tempZip) { sink -> sink.write(bytes) }
-            importFromZip(tempZip, bundleKey, db)
-        } finally {
-            AppFileSystem.delete(tempZip)
+            try {
+                findUsableBundle(bundleKey, db)?.let { return@withLock it }
+
+                val bytes = readZip()
+                AppFileSystem.write(tempZip) { sink -> sink.write(bytes) }
+                importLocked(tempZip, bundleKey, db)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLogger.saveError(e, "SharedAtlasImporter.ensureImported($bundleKey)")
+                null
+            } finally {
+                AppFileSystem.delete(tempZip)
+            }
+        }
+    }
+
+    /**
+     * The bundle row, or null when it is missing **or its texture pages are not whole on disk**.
+     * The old import race could leave a published row over a deleted or cut-off texture; treating
+     * that as "not imported" is what lets those installs repair themselves.
+     */
+    suspend fun findUsableBundle(bundleKey: String, db: ExternalQuranDatabase): AtlasBundleEntity? {
+        val row = db.atlasWordShapeDao().getBundleByKey(bundleKey) ?: return null
+
+        val textures = try {
+            atlasJson.decodeFromString<AtlasLayerJson>(row.layerJson).textures
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+
+        return row.takeIf {
+            textures.isNotEmpty() &&
+                textures.all { AtlasFiles.isCompletePng(AtlasFiles.textureFile(bundleKey, it.index)) }
         }
     }
 
@@ -87,6 +125,10 @@ object SharedAtlasImporter {
             if (it.textures.isEmpty()) error("atlas.json missing textures[]")
         }
 
+        // Unpublish first: a re-import that dies halfway must not leave the old row claiming it.
+        val dao = db.atlasWordShapeDao()
+        dao.deleteBundle(bundleKey)
+
         AtlasFiles.deleteTextures(bundleKey)
 
         for (texture in layer.textures.sortedBy { it.index }) {
@@ -98,7 +140,6 @@ object SharedAtlasImporter {
             }
         }
 
-        val dao = db.atlasWordShapeDao()
         dao.deleteShapesForBundle(bundleKey)
 
         val pending = ArrayList<AtlasWordShapeEntity>(INSERT_CHUNK)

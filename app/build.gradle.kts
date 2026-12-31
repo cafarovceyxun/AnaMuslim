@@ -68,7 +68,11 @@ require(Regex("[1-9]").matches(releaseOfDay)) {
 
 android {
     namespace = "com.cafarovceyxun.anamuslim"
-    compileSdk = 36
+    // 37.2: okhttp-android 5.5 (through Ktor) needs 37, Compose 1.13 needs 37.1. Compile-time only;
+    // `targetSdk` is what opts the app into Android 17 behaviour.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         // Production applicationId — must match the Play Store listing. Debug builds get a

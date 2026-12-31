@@ -23,10 +23,17 @@
 </p>
 
 <p align="center">
-  <img src="fastlane/screenshots/ios/6.9/03-reader.png" alt="Oxucu — təcvid rəngləri və azərbaycanca tərcümə" width="190">
-  <img src="fastlane/screenshots/ios/6.9/02-quran-index.png" alt="Surə siyahısı" width="190">
-  <img src="fastlane/screenshots/ios/6.9/04-hadith.png" alt="Hədis kitabxanası" width="190">
-  <img src="fastlane/screenshots/ios/6.9/05-search.png" alt="Quran və hədis üzrə axtarış" width="190">
+  <img src="docs/screenshots/01-home.png" alt="Ana ekran: namaz vaxtları və bələdçilər" width="190">
+  <img src="docs/screenshots/02-reader.png" alt="Oxucu: təcvid rəngləri və azərbaycanca tərcümə" width="190">
+  <img src="docs/screenshots/03-mushaf.png" alt="Müshəf rejimi" width="190">
+  <img src="docs/screenshots/05-hadith.png" alt="Hədis oxucusu" width="190">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/06-search.png" alt="Quran və hədis üzrə axtarış" width="190">
+  <img src="docs/screenshots/07-salah.png" alt="Namaz bələdçisi" width="190">
+  <img src="docs/screenshots/08-hajj.png" alt="Həcc və Ümrə bələdçisi" width="190">
+  <img src="docs/screenshots/10-asma.png" alt="Əsmaül Hüsnə" width="190">
 </p>
 
 ---

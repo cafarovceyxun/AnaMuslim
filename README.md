@@ -23,10 +23,17 @@
 </p>
 
 <p align="center">
-  <img src="fastlane/screenshots/ios/6.9/03-reader.png" alt="Reader with tajweed colouring and the Azerbaijani translation" width="190">
-  <img src="fastlane/screenshots/ios/6.9/02-quran-index.png" alt="Sura index" width="190">
-  <img src="fastlane/screenshots/ios/6.9/04-hadith.png" alt="Hadith library" width="190">
-  <img src="fastlane/screenshots/ios/6.9/05-search.png" alt="Search across the Qur'an and hadith" width="190">
+  <img src="docs/screenshots/01-home.png" alt="Home: prayer times and guides" width="190">
+  <img src="docs/screenshots/02-reader.png" alt="Reader with tajweed colouring and the Azerbaijani translation" width="190">
+  <img src="docs/screenshots/03-mushaf.png" alt="Mushaf mode" width="190">
+  <img src="docs/screenshots/05-hadith.png" alt="Hadith reader" width="190">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/06-search.png" alt="Search across the Qur'an and hadith" width="190">
+  <img src="docs/screenshots/07-salah.png" alt="Prayer guide" width="190">
+  <img src="docs/screenshots/08-hajj.png" alt="Hajj and Umrah guide" width="190">
+  <img src="docs/screenshots/10-asma.png" alt="The names of Allah" width="190">
 </p>
 
 ---

@@ -119,7 +119,7 @@ class SharedAtlasBundleLoader : AtlasBundleLoader {
     ): QuranAtlasBundle? = withContext(Dispatchers.IO) {
         lock.withLock { bundleCache[bundleKey] }?.let { return@withContext it }
 
-        var entity = db.atlasWordShapeDao().getBundleByKey(bundleKey)
+        var entity = SharedAtlasImporter.findUsableBundle(bundleKey, db)
 
         if (entity == null && bundleKey.isPrebuiltAtlas()) {
             entity = importPrebuilt(db, bundleKey)
@@ -168,8 +168,9 @@ class SharedAtlasBundleLoader : AtlasBundleLoader {
     ) = try {
         QuranAtlasLoader.isImporting.value = true
 
-        val zipBytes = Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
-        SharedAtlasImporter.importFromBytes(zipBytes, bundleKey, db)
+        SharedAtlasImporter.ensureImported(bundleKey, db) {
+            Res.readBytes(prebuiltAtlasResourcePath(bundleKey))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
