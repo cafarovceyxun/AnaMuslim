@@ -1,0 +1,11 @@
+// The one place the release version is written. Both apps read this file:
+//   iOS      Xcode project-level configuration, inherited by the app and the widget extension
+//   Android  app/build.gradle.kts builds versionName / versionCode from it
+//
+// MARKETING_VERSION is the release date, YYYY.MM.DD. iOS shows it as is (Apple allows three numbers).
+// ANDROID_RELEASE_OF_DAY is 1-9: Android appends it, so a second release on the same day gets a
+// higher versionCode. 2026.12.31 + 1 -> versionName 2026.12.31.1, versionCode 202612311.
+// The iOS build number is not here: Xcode Cloud sets it (iosApp/ci_scripts/ci_pre_xcodebuild.sh).
+
+MARKETING_VERSION = 2026.12.31
+ANDROID_RELEASE_OF_DAY = 1

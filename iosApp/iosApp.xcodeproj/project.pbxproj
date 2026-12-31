@@ -51,6 +51,7 @@
 		5E0A00000000000000000A01 /* SherpaOnnxC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = SherpaOnnxC.xcframework; path = "../third_party/sherpa-onnx/SherpaOnnxC.xcframework"; sourceTree = "<group>"; };
 		3AE2A0F53004982D00E73073 /* AnaMuslim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnaMuslim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0F1A0000000000000000002 /* PrayerWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PrayerWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E0A00000000000000000B01 /* version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = version.xcconfig; path = ../version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -93,6 +94,7 @@
 		3AE2A0EC3004982D00E73073 = {
 			isa = PBXGroup;
 			children = (
+				5E0A00000000000000000B01 /* version.xcconfig */,
 				3AE2A0F73004982D00E73073 /* iosApp */,
 				B0F1A0000000000000000001 /* PrayerWidget */,
 				C0FFEE0000000000000000A1 /* WidgetIntents */,
@@ -293,6 +295,7 @@
 /* Begin XCBuildConfiguration section */
 		3AE2A0FE3004982E00E73073 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5E0A00000000000000000B01 /* version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -347,7 +350,6 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2026.12.30;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -360,6 +362,7 @@
 		};
 		3AE2A0FF3004982E00E73073 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5E0A00000000000000000B01 /* version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -408,7 +411,6 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2026.12.30;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;

@@ -161,10 +161,15 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   Developer portalında qeydiyyatdan keçməlidir; simulyator bunu tələb etmir.
 - **Vidcet uzantısının versiyası app-la eyni olmalıdır (2026-09-16):** `CFBundleShortVersionString`
   fərqlənsə App Store Connect yükləməni qəbul edir, sonra **ITMS-90473** e-poçtu göndərir — nə Xcode,
-  nə build, nə də yoxlama hədəfləri xəbərdarlıq edir. `MARKETING_VERSION` pbxproj-də **layihə
-  səviyyəsindədir** (hər iki hədəf miras alır); Xcode-un General tab-ında «Version» sahəsini redaktə
-  etmək həmin hədəf üçün yerli yazı yaradır və eyni sürüşmə qayıdır — versiyanı **əl ilə pbxproj-də**
-  dəyiş. `ci_pre_xcodebuild.sh` birdən çox fərqli dəyər görsə build-i başlamazdan əvvəl dayandırır.
+  nə build, nə də yoxlama hədəfləri xəbərdarlıq edir. Xcode-un General tab-ında «Version» sahəsini
+  redaktə etmə: həmin hədəf üçün pbxproj-də yerli yazı yaranır və ortaq faylı üstələyir.
+  `ci_pre_xcodebuild.sh` pbxproj-də `MARKETING_VERSION` görsə build-i başlamazdan əvvəl dayandırır.
+- **Versiya bir yerdə yazılır (2026-12-31):** repo kökündəki `version.xcconfig`. iOS onu layihə
+  səviyyəsindəki konfiqurasiya kimi oxuyur (tətbiq və vidcet miras alır), Android isə
+  `app/build.gradle.kts`-də `versionName`/`versionCode`-u ondan qurur. Buraxılışda yalnız
+  `MARKETING_VERSION`-u (tarix) dəyiş; eyni gün ikinci Android buraxılışı üçün
+  `ANDROID_RELEASE_OF_DAY`-i artır, yeni tarixdə 1-ə qaytar. Rəqəmi `build.gradle.kts`-ə və ya
+  pbxproj-ə yazma.
 - **`appLocale()` bootstrap anında hələ sistem defoltudur:** `setAppLocale` **ilk kompozisiyada**
   çağırılır, ona görə bootstrap-dan işləyən kod (məs. `NSDateFormatter` ilə həftənin günü) səhv
   dildə çıxa bilər — Compose Resources sətirləri düz gəldiyi halda. `appLocaleFlow`-a abunə ol və

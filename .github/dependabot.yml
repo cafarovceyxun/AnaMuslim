@@ -20,3 +20,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # v6+ moved caching into a proprietary component with its own terms of use; v5 is the last
+      # fully open-source line.
+      - dependency-name: "gradle/actions*"
+        versions: [">=6"]

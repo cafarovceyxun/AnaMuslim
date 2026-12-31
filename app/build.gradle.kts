@@ -47,6 +47,25 @@ val hasReleaseSigning = keystorePropertiesFile.exists()
 /** Set only when building the self-update test copy of `direct` (see that build type). */
 val apkTestVersionCode: Int? = providers.gradleProperty("apkTestVersionCode").orNull?.toInt()
 
+// The version lives in `version.xcconfig`, shared with the Xcode project, so the two apps cannot drift.
+// Read through `providers` so that editing it invalidates the configuration cache.
+val versionFile = rootProject.layout.projectDirectory.file("version.xcconfig")
+val versionConfig = Properties().apply {
+    load(
+        providers.fileContents(versionFile).asText.get().lineSequence()
+            .filterNot { it.trimStart().startsWith("//") }
+            .joinToString("\n").reader(),
+    )
+}
+val releaseDate = versionConfig.getProperty("MARKETING_VERSION").orEmpty().trim()
+val releaseOfDay = versionConfig.getProperty("ANDROID_RELEASE_OF_DAY").orEmpty().trim()
+require(Regex("""20\d{2}\.\d{2}\.\d{2}""").matches(releaseDate)) {
+    "version.xcconfig: MARKETING_VERSION must look like 2026.12.31, got '$releaseDate'"
+}
+require(Regex("[1-9]").matches(releaseOfDay)) {
+    "version.xcconfig: ANDROID_RELEASE_OF_DAY must be 1-9, got '$releaseOfDay'"
+}
+
 android {
     namespace = "com.cafarovceyxun.anamuslim"
     compileSdk = 36
@@ -59,8 +78,9 @@ android {
         minSdk = 24
         targetSdk = 36
 
-        versionCode = 202612301
-        versionName = "2026.12.30.1"
+        // Do not write literals here, edit `version.xcconfig`.
+        versionCode = (releaseDate.replace(".", "") + releaseOfDay).toInt()
+        versionName = "$releaseDate.$releaseOfDay"
 
         resValue("string", "app_name", "Ənə Muslim")
 
