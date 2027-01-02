@@ -1,6 +1,9 @@
 package com.cafarovceyxun.anamuslim.search
 
 import androidx.room.Room
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.cafarovceyxun.anamuslim.db.HadithDatabase
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithEntity
@@ -10,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /**
  * [HadithSearchIndex] real SQLite-da (bundled driver): contentless FTS4 cədvəli, dırnaqlı prefiks
@@ -18,19 +22,23 @@ import kotlin.test.assertEquals
  */
 class HadithSearchIndexTest {
 
-    private fun setUp(hadiths: List<HadithEntity>): HadithDatabase = runBlocking {
+    private fun setUp(
+        hadiths: List<HadithEntity>,
+        hadithDriver: SQLiteDriver = BundledSQLiteDriver(),
+        indexDriver: SQLiteDriver = BundledSQLiteDriver(),
+    ): HadithDatabase = runBlocking {
         val hadithDb = Room.inMemoryDatabaseBuilder<HadithDatabase>()
-            .setDriver(BundledSQLiteDriver())
+            .setDriver(hadithDriver)
             .setQueryCoroutineContext(Dispatchers.Default)
             .build()
         val indexDb = Room.inMemoryDatabaseBuilder<SearchIndexDatabase>()
-            .setDriver(BundledSQLiteDriver())
+            .setDriver(indexDriver)
             .setQueryCoroutineContext(Dispatchers.Default)
             .build()
 
-        hadithDb.hadithDao().replaceAll(emptyList(), emptyList(), emptyList(), emptyList(), hadiths)
         RepositoryProvider.setHadithDatabaseProvider { hadithDb }
         RepositoryProvider.setSearchIndexDatabaseProvider { indexDb }
+        hadithDb.hadithDao().replaceAll(emptyList(), emptyList(), emptyList(), emptyList(), hadiths)
         HadithSearchIndex.invalidate()
         hadithDb
     }
@@ -65,6 +73,79 @@ class HadithSearchIndexTest {
 
         assertEquals(listOf(1L), search("الاعمال بالنيات"))
         assertEquals(listOf(1L), search("إِنَّمَا"))
+    }
+
+    /** Ekranda `\uFDFF` sözlə yazılır (`displayArabic`): görünən söz axtarışda da tapılmalıdır. */
+    @Test
+    fun ligatureSignsAreFoundByTheirWords() {
+        setUp(
+            listOf(
+                hadith(1, "1. Bab", ar = "قَالَ اللَّهُ \uFDFF: الصَّوْمُ لِي"),
+                hadith(2, "2. Bab", ar = "سَمِعْتُ الْبَرَاءَ، \uFD41، يَقُولُ"),
+            ),
+        )
+
+        assertEquals(listOf(1L), search("الله عز وجل"))
+        assertEquals(listOf(2L), search("رضي الله عنه"))
+        // Kitabdan işarəsi ilə kopyalanıb yapışdırılan parça.
+        assertEquals(listOf(2L), search("الْبَرَاءَ، \uFD41، يَقُولُ"))
+    }
+
+    /** `ﷺ` sorğuda NFKC ilə sözlərə açılır. İndeksdə açılmasa, ondan ibarət parça öz hədisini tapmır. */
+    @Test
+    fun copiedTextWithTheSalawatSignIsFound() {
+        setUp(
+            listOf(
+                hadith(1, "1. Bab", ar = "قَالَ رَسُولُ اللَّهِ ﷺ: بُنِيَ الإِسْلَامُ"),
+                hadith(2, "2. Bab", ar = "عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ"),
+            ),
+        )
+
+        assertEquals(listOf(1L), search("رَسُولُ اللَّهِ ﷺ: بُنِيَ"))
+        assertEquals(listOf(1L, 2L), search("صلى الله عليه وسلم"))
+    }
+
+    /** İcra olunan hər sorğunun mətnini [onRun]-a bildirir. Room sorğuları keşləyir: `prepare` təkrar çağırılmır, `step` isə hər dəfə. */
+    private class WatchedDriver(private val onRun: (sql: String) -> Unit) : SQLiteDriver {
+        private val delegate = BundledSQLiteDriver()
+
+        override fun open(fileName: String): SQLiteConnection {
+            val connection = delegate.open(fileName)
+            return object : SQLiteConnection by connection {
+                override fun prepare(sql: String): SQLiteStatement {
+                    val statement = connection.prepare(sql)
+                    return object : SQLiteStatement by statement {
+                        override fun step(): Boolean {
+                            onRun(sql)
+                            return statement.step()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Android-də Room açıq bağlantını bütün bazalar üçün eyni açarla saxlayır: indeksin tranzaksiyası içində oxunan hədis
+     * sorğusu indeks bazasına gedirdi («no such table: hadiths»). İndeks orada heç vaxt qurulmurdu, axtarış səssizcə köhnə
+     * `LIKE`-a düşürdü. iOS-da belə iç-içə oxuma işləyir, ona görə burada nəticəyə yox, qaydanın özünə baxılır: indeks
+     * yazılarkən hədis bazasına sorğu getməməlidir.
+     */
+    @Test
+    fun hadithsAreNotReadInsideTheIndexTransaction() {
+        var isIndexBeingWritten = false
+        var isReadInside = false
+        setUp(
+            listOf(hadith(1, "1. İman nədir?"), hadith(2, "2. Namaz")),
+            hadithDriver = WatchedDriver { sql -> if (isIndexBeingWritten && "FROM hadiths" in sql) isReadInside = true },
+            indexDriver = WatchedDriver { sql ->
+                if ("hadith_search_fts" in sql && !sql.startsWith("SELECT")) isIndexBeingWritten = true
+                if (sql.startsWith("END") || sql.startsWith("ROLLBACK")) isIndexBeingWritten = false
+            },
+        )
+
+        assertEquals(listOf(1L), search("iman nədir"))
+        assertFalse(isReadInside, "Hədislər indeksin tranzaksiyası içində oxunur: Android-də indeks qurulmayacaq")
     }
 
     @Test

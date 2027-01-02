@@ -66,6 +66,13 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   olunurdu, ondan sonrakı mövzu/ayarlar isə yox). Belə axını proses-ömürlü scope-da işlət və
   platformanı yenidən yaradan addımı **sonuncu** qoy. Toast/etiket mətnlərini də `getString`
   (suspend) ilə sonradan yox, `stringResource` ilə əvvəlcədən oxu.
+- **Ekranın içindəki səhifə dəyişəndə `remember` itir (2027-01-02):** bələdçilər səhifələrini `when (state.page)` ilə dəyişir.
+  Bölmə açılanda siyahı kompozisiyadan çıxır, onun `rememberScrollState()`-i də silinir: istifadəçi geri qayıdanda siyahının
+  başına düşürdü. Eyni şey bir pillə yuxarıda da var: bələdçi ana ekranın üstündəki dialoqdur, oxucu isə eyni `NavHost`-un
+  route-udur, ona görə mənbəni açanda ana ekranın bütün `remember`-ləri gedir və geri qayıdan bələdçini yox, ana ekranı
+  görürdü. Kompilyator və testlər susur. Bələdçi səhifəsində `rememberGuideScroll()`/`rememberGuideListState()` işlət
+  (`GuidePlaces.kt`), açıq bələdçi və onun vəziyyəti isə `HomeGuidesViewModel`-də qalsın; başqa ekrana keçəndə bələdçini
+  `onBack` yox, `onLeave` ilə bağla.
 - **Jest kadrında DataStore-a yazma (2026-10-18):** hər yazı **bütün** ayarlar faylını yenidən
   serializasiya edir, fayl isə məzmun keşləri ucbatından ~1 MB-dır (dua, namaz/həcc dəlilləri). Qiblə
   xəritəsi sancağı hər sürüşdürmə kadrında 3 yazı ilə saxlayırdı → yazılar `DataStoreImpl` növbəsində
@@ -106,6 +113,7 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   `%%`-i escape kimi açmır — ekranda hərfi `%%` görünür (`similarVerseRowMeta` buna düşmüşdü). Faiz
   işarəsi lazımdırsa `composeResources/values*/strings.xml`-də tək `%` yaz. Bu fayllar Android
   `R.string` tərəfindən oxunmur, ona görə təhlükəsizdir.
+  Eyni səbəbdən apostrofu da qoruma: `\'` ekranda tərs xətlə çıxır («Couldn\'t», 2027-01-01-də 12 sətir belə idi), sadəcə `'` yaz.
 - **Əskik lokalizə sətri səssizcə ingiliscəyə düşür:** Compose Resources açar `values-xx`-də yoxdursa
   `values`-a fallback edir — nə kompilyator, nə test, nə də ekran görüntüsü bunu xəbər verir, sadəcə
   həmin sətir ingiliscə görünür. 2026-08-08-də `values-ru` **169**, `values-tr` **10** sətir geridə
@@ -311,6 +319,13 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   (2) `VERSION` sabitini artır (`DatabaseMigrationChainTest` boşluğu tutur); (3) build `shared/schemas/`-a
   yeni JSON yazır — onu commit et, növbəti miqrasiyanın testi ona söykənəcək; (4) `DatabaseUpgradeTest`
   köhnə faylı Room-un öz yolu ilə açır — yeni versiyada orada da sətrin qorunduğunu yoxla.
+- **Bir bazanın tranzaksiyası içindən başqa bazanın DAO-sunu çağırma (Android, 2027-01-01):** Android-də Room bazaları drayversiz
+  açılır və açıq bağlantı korutin kontekstində **bütün bazalar üçün eyni açarla** saxlanılır (`PassthroughConnectionPool`).
+  `indexDb.useWriterConnection { hadithDao.… }` sorğusu ona görə **indeks bazasına** gedir: «no such table: hadiths». iOS-da açar hovuzun
+  özünə bağlıdır və eyni kod işləyir. Hədis axtarışının indeksi buna görə Android-də yazıldığı gündən (2026-10-29) heç vaxt
+  qurulmamışdı, axtarış səssizcə köhnə `LIKE`-a düşürdü: kompilyator, testlər və ekran susurdu, iz yalnız logcat-da idi. Məlumatı
+  tranzaksiyadan **kənarda** oxu, içəridə yalnız yaz. Qaydanı `HadithSearchIndexTest` qoruyur: indeks yazılarkən hədis
+  bazasına sorğu gedirsə, test keçmir (iOS-da nəticə düzgün çıxdığı üçün adi axtarış testi bunu tutmur).
 - **`catch (e: Exception)` coroutine ləğvini udur (2026-12-15):** `CancellationException` `Exception`-dır,
   ona görə suspend kodda geniş `catch` (və ya nəticəsi atılan `runCatching`) ləğvi «xəta» kimi tutur: ekran
   bağlandıqdan sonra iş davam edir, xəta mesajı/log yazılır, `finally`-dən sonrakı vəziyyət «uğursuz» qalır.
@@ -351,6 +366,17 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   blokları paralel işləyir. Hədis bab keşi `LinkedHashMap` idi, qonşu bablar eyni anda isinəndə
   `ConcurrentModificationException` tətbiqi çökdürürdü — nadir, sınaqda görünmür. Belə keşi dəyişməz xəritə kimi
   `MutableStateFlow`-da saxla və `update { }` ilə dəyiş (`HadithViewModel.hadithCache`).
+- **Ayənin və hədisin iki çəkilişi var: kart və kitab (2026-12-31).** Kitab görünüşü kartın variantı deyil, ayrıca funksiyadır:
+  ayədə `VerseView` və `BookVerseBlock` (`BookPageReader.kt`), hədisdə `HadithCard` və `HadithBookEntry` (`HadithBookMode.kt`).
+  «Hədislər» çipi yalnız karta qoyulmuşdu: testlər, demo və kart görünüşü düzgün idi, kitab görünüşünü seçmiş istifadəçi isə
+  heç nə görmürdü. Ayənin və ya hədisin altına element qoyanda onu ayrıca composable et və **hər iki** yerdən çağır.
+- **Hədisin ərəbcəsini ekrana `text_ar`-dan yox, `displayArabic`-dən ver (2027-01-01).** Səbilur-Rəşadda «رضي الله عنه» kimi ifadələr
+  tək simvoldur (`﵁`, `﷿`, Unicode 14). Osman Taha və Ayət şriftlərində o yoxdur, sistem şriftləri də tanımır (iOS və Samsung-da,
+  Android 17, yoxlanılıb): yerində «?» və ya boş qutu çıxır. Kompilyator və testlər susur, bazada və redaktorda mətn düzgündür.
+  Bab adları `hadithDisplayName`-dən keçir, dəlillər və günün hədisi də öz `display…` xassəsindən. **Bazaya yazan** ekran
+  (redaktor, moderasiya, günün hədisini seçmək, duaya əlavə) isə `text_ar`-ın özünü işlədir: açılmış yazılış ora düşsə, admin
+  başqa bir düzəlişi saxlayanda kitabın mətni dəyişər. Orada işarəni `honorificSignFontFamily` göstərir. Axtarış indeksi və sorğu isə bir
+  funksiyadan keçməlidir (`HadithSearchIndex.reduced`): `ﷺ` yalnız sorğuda sözə açılırdı və kopyalanmış parça öz hədisini tapmırdı.
 - **Ana ekrana bölmə əlavə edəndə yeddi görünüşün hamısına bax (2026-12-30):** `homeGuides()`-ə beşinci bələdçi
   əlavə olunanda «Kafel» görünüşü onu **səssizcə atdı** — `main.zip(colors)` dörd rəngdə bitirdi, `zip` isə artığı xəta
   vermədən kəsir. «Nişanlar» və «Zolaq»da isə altı nişan bir sıraya sığmır, adlar qırılırdı. Kompilyator və testlər
@@ -382,6 +408,18 @@ Kodda «bax docs/DEVELOPMENT.md» yazılan şərhlər bu sənədin uyğun bəndi
   buraxılışı adi toxunuş sayır — ana ekranda bölməni basılı saxlayanda həm «Dəyişdir» düyməsi çıxar,
   həm də namaz vaxtları ekranı açılardı. Valideyn buraxılışı `PointerEventPass.Initial`-da udmalıdır
   (`ReorderableHomeSection`); Main keçidində artıq gecdir, uşaq hadisəni valideyndən əvvəl alır.
+- **Fayl səviyyəsində Compose qrafika obyekti yaratma (iOS, 2026-12-31):** Compose 1.13-dən
+  `PathEffect`, `Path()`, `Paint()`, `ImageBitmap()`, `ColorFilter` və şeyderlər iOS-da qeydiyyatdan keçmiş
+  qrafika mühərriki tələb edir, o isə yalnız ilk Compose ekranı qurulanda qoşulur. `private val X =
+  PathEffect…` həmin fayldan istənilən funksiya çağırılanda işə düşür: ekrandan əvvəl çağırılsa
+  `ExceptionInInitializerError` verir. Kompilyator və Android susur. `by lazy` işlət və ya çəkilişin
+  içində yarat. `Color`/`Dp`/`Stroke` təhlükəsizdir.
+- **AppCompat ekranında `NavHost` çökür (Android, 2027-01-01):** navigation-compose 2.10 geri hadisələrinin dispatcher-ini
+  pəncərənin kök görünüşündən götürür, tapmasa `No NavigationEventDispatcher was provided…` atır. Adi `ComponentActivity` onu
+  özü yazır, AppCompat 1.7.0 isə yalnız öz dörd sahibini yazır. Ona görə `MainActivity`-dəki Ayarlar sekməsi işləyir, eyni
+  ekran `ActivitySettings`-də (vərəqlərdən, qısayoldan açılanda) açılan kimi çökür. Kompilyator, testlər və iOS susur.
+  `BaseActivity.onCreate` buna görə `initializeViewTreeOwners()` çağırır, silmə; yeni AppCompat ekranını da `BaseActivity`-dən
+  törət. Cihaz testi: `NavigationDispatcherTest`.
 - **AppBar-lar:** geri ikonu həmişə `dr_icon_chevron_left`; mətn başlıqları sola; landscape-də bar
   48dp-ə daralır amma **həmişə görünür**. Yeni bar yazanda
   `compose/components/common/AppBarDefaults.kt` və `CollapsingAppBar.kt`-dən istifadə et, yeni magic

@@ -10,6 +10,7 @@ import com.cafarovceyxun.anamuslim.resources.strLabelBab
 import com.cafarovceyxun.anamuslim.resources.strLabelBook
 import com.cafarovceyxun.anamuslim.resources.strLabelSubBab
 import com.cafarovceyxun.anamuslim.resources.strLabelVolume
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithBook
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithChapter
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithSubChapter
@@ -123,7 +124,7 @@ object HadithSearch {
                         source = hadithLabel,
                     ),
                     SearchResultMatch.HadithMatch(
-                        preview = highlightMatches(row.text_ar, query),
+                        preview = highlightMatches(spellOutHonorifics(row.text_ar), query),
                         source = arabicLabel,
                         isArabic = true,
                     ),

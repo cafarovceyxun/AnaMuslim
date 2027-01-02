@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.components.reader.ChapterVersePair
+import com.cafarovceyxun.anamuslim.compose.components.reference.VerseHadithsChip
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cafarovceyxun.anamuslim.compose.utils.ThemeUtils
@@ -338,6 +339,8 @@ private fun BookVerseBlock(verseUi: ReaderLayoutItem.VerseUI) {
         }
 
         TranslationText(verseUi = verseUi)
+
+        VerseHadithsChip(verse, Modifier.padding(start = 6.dp, top = 6.dp, bottom = 6.dp))
 
         if (verseUi.showDivider) {
             HorizontalDivider(

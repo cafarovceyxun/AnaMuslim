@@ -96,3 +96,24 @@ data class HadithEntity(
     val source_tr: String? = null,
     val note_tr: String? = null,
 )
+
+/**
+ * Hədisin Quranla bağlantısı: hədisdə keçən ayə, müəllifin baba qoyduğu ayə və ya hədisin danışdığı surə.
+ *
+ * Serverdəki `hadith_verse_link` cədvəlinin güzgüsüdür, siyahını `tools/hadith-links` qurur. [verse_no] boşdursa
+ * bağlantı bütöv surəyədir ([HadithVerseLinkKind.SURAH]).
+ */
+@Entity(
+    tableName = "hadith_verse_links",
+    indices = [Index(value = ["chapter_no", "verse_no"]), Index(value = ["hadith_id"])]
+)
+data class HadithVerseLinkEntity(
+    @PrimaryKey val id: Long,
+    val hadith_id: Long,
+    val chapter_no: Int,
+    val verse_no: Int? = null,
+    val verse_end: Int? = null,
+    val kind: String,
+    /** Muheymin eyni hədisi bir neçə babda verir: ayənin siyahısında yalnız biri görünür, hədisdə isə hamısı bağlıdır. */
+    val is_repeat: Boolean = false,
+)

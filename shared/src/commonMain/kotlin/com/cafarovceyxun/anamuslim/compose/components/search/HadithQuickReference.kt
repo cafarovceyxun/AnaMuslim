@@ -40,6 +40,7 @@ import com.cafarovceyxun.anamuslim.resources.strLabelHadithNo
 import com.cafarovceyxun.anamuslim.resources.strLabelOpen
 import com.cafarovceyxun.anamuslim.resources.strLabelShare
 import com.cafarovceyxun.anamuslim.resources.strTitleNote
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.Hadith
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickReferencePosition
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithBook
@@ -300,7 +301,7 @@ private fun HadithQuickReferenceBody(
     }
 
     val arabicText = remember(data, currentSlot, currentIndexInSlot) {
-        data.hadith.text_ar.withSearchHighlight(
+        data.hadith.displayArabic.withSearchHighlight(
             data.query,
             currentIndexInSlot.takeIf { currentSlot == SLOT_ARABIC },
         )

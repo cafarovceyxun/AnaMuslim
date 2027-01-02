@@ -54,7 +54,7 @@ import java.io.File
  * kiçildilib JPEG kimi yazılır.
  */
 @Composable
-internal actual fun rememberPlatformMediaPicker(onResult: (PlatformMediaPick) -> Unit): (() -> Unit)? {
+internal actual fun rememberPlatformMediaPicker(imagesOnly: Boolean, onResult: (PlatformMediaPick) -> Unit): (() -> Unit)? {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -66,10 +66,16 @@ internal actual fun rememberPlatformMediaPicker(onResult: (PlatformMediaPick) ->
         }
     }
 
-    return remember(launcher) {
+    return remember(launcher, imagesOnly) {
         {
             launcher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
+                PickVisualMediaRequest(
+                    if (imagesOnly) {
+                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                    } else {
+                        ActivityResultContracts.PickVisualMedia.ImageAndVideo
+                    },
+                ),
             )
         }
     }
@@ -210,7 +216,7 @@ private class AndroidPickedVideo(
     override val playbackUrl: String = uri.toString()
 
     override suspend fun thumbnails(count: Int, maxHeightPx: Int): List<ByteArray> =
-        withContext(Dispatchers.IO) { context.videoThumbnails(uri, durationMillis, count, maxHeightPx) }
+        withContext(Dispatchers.IO) { readVideoFrames(count, maxHeightPx) { setDataSource(context, uri) } }
 
     override suspend fun export(edit: VideoEdit, onProgress: (Float) -> Unit): MediaPickResult {
         // Sıxışdırma alınmasa xam faylı yükləmirik: səssizcə 20-30 MB göndərmək məhz bizi kvotadan
@@ -226,40 +232,6 @@ private class AndroidPickedVideo(
 
     override fun discard() = Unit
 }
-
-private fun Context.videoThumbnails(
-    uri: Uri,
-    durationMillis: Long,
-    count: Int,
-    maxHeightPx: Int,
-): List<ByteArray> = runCatching {
-    val retriever = MediaMetadataRetriever()
-    try {
-        retriever.setDataSource(this, uri)
-        (0 until count).mapNotNull { index ->
-            val timeUs = durationMillis * 1000 * (2 * index + 1) / (2 * count)
-            val frame = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                ?: return@mapNotNull null
-            val scale = (maxHeightPx.toFloat() / frame.height).coerceAtMost(1f)
-            val scaled = Bitmap.createScaledBitmap(
-                frame,
-                (frame.width * scale).toInt().coerceAtLeast(1),
-                (frame.height * scale).toInt().coerceAtLeast(1),
-                true,
-            )
-            if (scaled !== frame) frame.recycle()
-            ByteArrayOutputStream().use { stream ->
-                scaled.compress(Bitmap.CompressFormat.JPEG, THUMBNAIL_QUALITY, stream)
-                scaled.recycle()
-                stream.toByteArray()
-            }
-        }
-    } finally {
-        retriever.release()
-    }
-}.onFailure {
-    AppLogger.d(TAG, "Thumbnails failed: ${it.message}")
-}.getOrDefault(emptyList())
 
 private suspend fun Context.compressVideo(
     uri: Uri,
@@ -432,6 +404,5 @@ private fun Context.videoInfo(uri: Uri): VideoInfo? = runCatching {
     AppLogger.d(TAG, "Metadata read failed: ${it.message}")
 }.getOrNull()
 
-private const val THUMBNAIL_QUALITY = 80
 private const val PROGRESS_POLL_MILLIS = 200L
 private const val TAG = "MediaPicker"

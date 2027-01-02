@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.az.md">Azərbaycanca</a>
+  <a href="https://cafarovceyxun.com/anamuslim/">Website</a> · <b>English</b> · <a href="README.az.md">Azərbaycanca</a>
 </p>
 
 <p align="center">

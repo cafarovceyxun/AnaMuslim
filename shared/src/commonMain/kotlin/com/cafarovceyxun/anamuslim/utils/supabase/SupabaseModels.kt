@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.utils.supabase
 
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentSchedule
 import kotlinx.serialization.Serializable
 
@@ -52,7 +53,7 @@ data class DailyContent(
     val displayTextAz: String get() = excerpt_az?.takeIf { it.isNotBlank() } ?: text_az
 
     /** Ekranda və bildirişdə göstəriləcək ərəb mətni. */
-    val displayTextAr: String get() = excerpt_ar?.takeIf { it.isNotBlank() } ?: text_ar
+    val displayTextAr: String get() = spellOutHonorifics(excerpt_ar?.takeIf { it.isNotBlank() } ?: text_ar)
 
     val isHadith: Boolean get() = content_type == CONTENT_TYPE_HADITH
 

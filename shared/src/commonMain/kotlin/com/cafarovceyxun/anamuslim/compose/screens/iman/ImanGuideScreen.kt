@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -28,6 +27,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideEvidenceHost
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePage
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePlaces
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
 import com.cafarovceyxun.anamuslim.compose.screens.salah.NotInBook
 import com.cafarovceyxun.anamuslim.compose.screens.salah.TopicQuotes
@@ -123,11 +123,11 @@ private val knowPages =
  */
 @Stable
 class ImanGuideState {
+    internal val places = GuidePlaces()
     internal var page by mutableStateOf(ImanPage.ROOT)
-}
 
-@Composable
-fun rememberImanGuideState(): ImanGuideState = remember { ImanGuideState() }
+    internal val path: List<ImanPage> get() = listOf(ImanPage.ROOT, page).distinct()
+}
 
 /**
  * İman bələdçisi — ana ekrandakı kartdan tam ekran səthdə açılır (Oruc bələdçisi ilə eyni qurğu, yeni
@@ -138,7 +138,7 @@ fun rememberImanGuideState(): ImanGuideState = remember { ImanGuideState() }
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun ImanGuideScreen(state: ImanGuideState, onBack: () -> Unit) {
+fun ImanGuideScreen(state: ImanGuideState, onBack: () -> Unit, onLeave: () -> Unit) {
     // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
     val imanViewModel = viewModel { ImanViewModel() }
 
@@ -146,7 +146,7 @@ fun ImanGuideScreen(state: ImanGuideState, onBack: () -> Unit) {
     BackHandler(enabled = inPage) { state.page = ImanPage.ROOT }
     val back: () -> Unit = { if (inPage) state.page = ImanPage.ROOT else onBack() }
 
-    GuideEvidenceHost(imanViewModel, onBack) { byTopic, actions ->
+    GuideEvidenceHost(imanViewModel, state.places, state.path, onLeave) { byTopic, actions ->
         when (val page = state.page) {
             ImanPage.ROOT -> RootPage(state, byTopic, actions, back)
             else -> RulesPage(page, byTopic, actions, back)

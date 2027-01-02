@@ -11,6 +11,7 @@ import com.cafarovceyxun.anamuslim.resources.quran_common
 import com.cafarovceyxun.anamuslim.resources.scheherazadenew_regular
 import com.cafarovceyxun.anamuslim.resources.suracon
 import com.cafarovceyxun.anamuslim.resources.uthmanic_hafs
+import com.cafarovceyxun.anamuslim.utils.hadith.hasHonorificSigns
 import com.cafarovceyxun.anamuslim.utils.reader.QuranScriptUtils
 import org.jetbrains.compose.resources.Font
 
@@ -57,3 +58,12 @@ fun hadithArabicFontFamily(script: String): FontFamily {
     }
     return FontFamily(Font(font, FontWeight.Normal))
 }
+
+/**
+ * Hədisin xam mətnini göstərən admin ekranları üçün (redaktor, moderasiya, toplu əlavə, günün hədisi): [text]-də bitişik
+ * işarə (﵁, ﷿) varsa onu tanıyan şrift, yoxdursa `null` — ekran öz şriftində qalır. Oxucu ekranlarına lazım deyil:
+ * orada işarə sözlə yazılır ([com.cafarovceyxun.anamuslim.utils.hadith.displayArabic]).
+ */
+@Composable
+fun honorificSignFontFamily(text: String): FontFamily? =
+    if (hasHonorificSigns(text)) arabicFontFamily() else null

@@ -72,6 +72,7 @@ import com.cafarovceyxun.anamuslim.compose.components.homepage.rememberHomePrevi
 import com.cafarovceyxun.anamuslim.compose.components.homepage.rememberPreviewVerse
 import com.cafarovceyxun.anamuslim.compose.components.prayer.LunarMonthGrid
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat
+import com.cafarovceyxun.anamuslim.compose.components.reader.surahSpanText
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.ThemeUtils
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeAppearance
@@ -103,10 +104,11 @@ internal fun TourStageState.NavigateStage() {
     val list = if (after(1)) 0 else if (touched(1)) 3 else if (touched(0)) 1 else 0
     val filterWord = names[18].orEmpty()
     val typed by remember(this, filterWord) {
-        derivedStateOf { filterWord.take((during(1, 1300, 2300) * filterWord.length).toInt()) }
+        derivedStateOf { filterWord.take((during(2, 1300, 2300) * filterWord.length).toInt()) }
     }
-    val reader = after(2)
-    val navigator = touched(3)
+    val spanShown = touched(2) && !after(2)
+    val reader = after(3)
+    val navigator = touched(4)
 
     AnimatedContent(reader, transitionSpec = { fade }) { inReader ->
         if (inReader) {
@@ -142,7 +144,7 @@ internal fun TourStageState.NavigateStage() {
                         .height(44.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(colorScheme.surface)
-                        .border(1.dp, if (touched(2)) colorScheme.primary else colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                        .border(1.dp, if (touched(3)) colorScheme.primary else colorScheme.outlineVariant, RoundedCornerShape(14.dp))
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -152,7 +154,12 @@ internal fun TourStageState.NavigateStage() {
                 }
                 Crossfade(list) { shown ->
                     when (shown) {
-                        0 -> SurahRows(names, if (after(1, 2400)) listOf(18) else listOf(1, 2, 3, 18))
+                        0 -> SurahRows(
+                            names,
+                            if (after(2, 2400)) listOf(18) else listOf(1, 2, 3, 18),
+                            held = if (spanShown) 2 else null,
+                            rowModifier = { if (it == 2) Modifier.tourTarget("surah2") else Modifier },
+                        )
                         1 -> NumberRows(Res.string.strLabelJuzNo, listOf(1, 2, 3, 4))
                         else -> NumberRows(Res.string.strLabelPageNo, listOf(1, 2, 3, 4))
                     }
@@ -191,9 +198,31 @@ private fun ListTabs(selected: Int, modifier: Modifier = Modifier, tabModifier: 
 }
 
 @Composable
-private fun SurahRows(names: Map<Int, String>, numbers: List<Int>) {
+private fun SurahRows(
+    names: Map<Int, String>,
+    numbers: List<Int>,
+    held: Int? = null,
+    rowModifier: @Composable (Int) -> Modifier = { Modifier },
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        numbers.forEach { NumberedRow(it, names[it].orEmpty()) }
+        numbers.forEach { number ->
+            Box(contentAlignment = Alignment.TopCenter) {
+                NumberedRow(number, names[number].orEmpty(), rowModifier(number), lit = number == held)
+                // Tətbiqdəki kimi sətrin üstündə açılır.
+                if (number == held) {
+                    Text(
+                        surahSpanText(number).orEmpty(),
+                        Modifier
+                            .offset(y = (-34).dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colorScheme.inverseSurface)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = typography.labelLarge,
+                        color = colorScheme.inverseOnSurface,
+                    )
+                }
+            }
+        }
     }
 }
 

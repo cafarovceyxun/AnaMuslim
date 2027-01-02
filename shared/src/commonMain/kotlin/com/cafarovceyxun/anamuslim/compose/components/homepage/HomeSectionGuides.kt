@@ -24,10 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,19 +40,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.FullScreenSurface
 import com.cafarovceyxun.anamuslim.compose.screens.dua.AsmaScreen
 import com.cafarovceyxun.anamuslim.compose.screens.dua.DuaScreen
 import com.cafarovceyxun.anamuslim.compose.screens.fasting.FastingGuideScreen
-import com.cafarovceyxun.anamuslim.compose.screens.fasting.rememberFastingGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.HajjGuideScreen
-import com.cafarovceyxun.anamuslim.compose.screens.hajj.rememberHajjGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.iman.ImanGuideScreen
-import com.cafarovceyxun.anamuslim.compose.screens.iman.rememberImanGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.salah.SalahGuideScreen
-import com.cafarovceyxun.anamuslim.compose.screens.salah.rememberSalahGuideState
 import com.cafarovceyxun.anamuslim.compose.screens.zakat.ZakatGuideScreen
-import com.cafarovceyxun.anamuslim.compose.screens.zakat.rememberZakatGuideState
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeGuidesStyle
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.asmaSectionTitle
@@ -79,6 +73,8 @@ import com.cafarovceyxun.anamuslim.resources.salahEntrySubtitle
 import com.cafarovceyxun.anamuslim.resources.salahSectionTitle
 import com.cafarovceyxun.anamuslim.resources.zakatEntrySubtitle
 import com.cafarovceyxun.anamuslim.resources.zakatSectionTitle
+import com.cafarovceyxun.anamuslim.viewModels.HomeGuideScreen
+import com.cafarovceyxun.anamuslim.viewModels.HomeGuidesViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -166,87 +162,47 @@ fun HomeSectionGuides(style: HomeGuidesStyle) {
     val openQibla = LocalHomeActions.current.onOpenQibla
     val openPrayerTimes = LocalHomeActions.current.onOpenPrayerTimes
 
-    var showIman by remember { mutableStateOf(false) }
-    var showDuas by remember { mutableStateOf(false) }
-    var showAsma by remember { mutableStateOf(false) }
-    var showHajj by remember { mutableStateOf(false) }
-    var showSalah by remember { mutableStateOf(false) }
-    var showZakat by remember { mutableStateOf(false) }
-    var showFasting by remember { mutableStateOf(false) }
-    // Bələdçinin vəziyyəti dialoqdan kənarda saxlanır: hədisi oxucuda açanda bələdçi bağlanır,
-    // qayıdanda seçilmiş növ, işarələnmiş addımlar və yazılmış rəqəmlər yerində olmalıdır (bax `HajjGuideState`).
-    val imanState = rememberImanGuideState()
-    val hajjState = rememberHajjGuideState()
-    val salahState = rememberSalahGuideState()
-    val zakatState = rememberZakatGuideState()
-    val fastingState = rememberFastingGuideState()
+    val guides = viewModel { HomeGuidesViewModel() }
+
+    // Oxucudan, namaz vaxtlarından və ya qiblədən qayıdan istifadəçi bələdçini qoyduğu yerdə tapır.
+    LifecycleResumeEffect(guides) {
+        guides.returnToLeft()
+        onPauseOrDispose {}
+    }
 
     HomeGuidesContent(
         style = style,
         guides = homeGuides(
-            onIman = { showIman = true },
-            onDua = { showDuas = true },
-            onAsma = { showAsma = true },
-            onHajj = { showHajj = true },
-            onSalah = { showSalah = true },
-            onZakat = { showZakat = true },
-            onFasting = { showFasting = true },
+            onIman = { guides.open(HomeGuideScreen.IMAN) },
+            onDua = { guides.open(HomeGuideScreen.DUA) },
+            onAsma = { guides.open(HomeGuideScreen.ASMA) },
+            onHajj = { guides.open(HomeGuideScreen.HAJJ) },
+            onSalah = { guides.open(HomeGuideScreen.SALAH) },
+            onZakat = { guides.open(HomeGuideScreen.ZAKAT) },
+            onFasting = { guides.open(HomeGuideScreen.FASTING) },
             onQibla = openQibla,
         ),
     )
 
+    val opened = guides.opened ?: return
     AppColors {
-        if (showIman) {
-            FullScreenSurface(onDismiss = { showIman = false }) {
-                ImanGuideScreen(state = imanState, onBack = { showIman = false })
-            }
-        }
-
-        if (showDuas) {
-            FullScreenSurface(onDismiss = { showDuas = false }) {
-                DuaScreen(onBack = { showDuas = false })
-            }
-        }
-
-        if (showAsma) {
-            FullScreenSurface(onDismiss = { showAsma = false }) {
-                AsmaScreen(onBack = { showAsma = false })
-            }
-        }
-
-        if (showHajj) {
-            FullScreenSurface(onDismiss = { showHajj = false }) {
-                HajjGuideScreen(state = hajjState, onBack = { showHajj = false })
-            }
-        }
-
-        if (showSalah) {
-            FullScreenSurface(onDismiss = { showSalah = false }) {
-                SalahGuideScreen(state = salahState, onBack = { showSalah = false })
-            }
-        }
-
-        if (showZakat) {
-            FullScreenSurface(onDismiss = { showZakat = false }) {
-                ZakatGuideScreen(state = zakatState, onBack = { showZakat = false })
-            }
-        }
-
-        if (showFasting) {
-            FullScreenSurface(onDismiss = { showFasting = false }) {
-                FastingGuideScreen(
-                    state = fastingState,
-                    onBack = { showFasting = false },
-                    // Hər ikisi oruc pəncərəsini bağlayıb açılır: yeni ekran dialoqun altında qalmasın.
+        FullScreenSurface(onDismiss = guides::close) {
+            when (opened) {
+                HomeGuideScreen.IMAN -> ImanGuideScreen(guides.iman, onBack = guides::close, onLeave = guides::leave)
+                HomeGuideScreen.DUA -> DuaScreen(onBack = guides::close, state = guides.dua)
+                HomeGuideScreen.ASMA -> AsmaScreen(onBack = guides::close, state = guides.asma)
+                HomeGuideScreen.HAJJ -> HajjGuideScreen(guides.hajj, onBack = guides::close, onLeave = guides::leave)
+                HomeGuideScreen.SALAH -> SalahGuideScreen(guides.salah, onBack = guides::close, onLeave = guides::leave)
+                HomeGuideScreen.ZAKAT -> ZakatGuideScreen(guides.zakat, onBack = guides::close, onLeave = guides::leave)
+                HomeGuideScreen.FASTING -> FastingGuideScreen(
+                    state = guides.fasting,
+                    onBack = guides::close,
+                    onLeave = guides::leave,
                     onChoosePlace = {
-                        showFasting = false
+                        guides.leave()
                         openPrayerTimes()
                     },
-                    onOpenFitr = {
-                        showFasting = false
-                        zakatState.openFitr()
-                        showZakat = true
-                    },
+                    onOpenFitr = guides::openFitrFromFasting,
                 )
             }
         }

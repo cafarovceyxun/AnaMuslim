@@ -194,6 +194,7 @@ fun DuaScreen(
      * daha pisdir.
      */
     initialDuaId: Long? = null,
+    state: DuaScreenState = remember { DuaScreenState() },
 ) {
     // ⚠️ Ad qəsdən `viewModel` deyil: yerli dəyişən `viewModel { … }` funksiyasını kölgələyir və
     // ondan sonrakı hər ViewModel qurğusu kompilyasiya olunmur.
@@ -216,10 +217,9 @@ fun DuaScreen(
     // bax `DuaViewModel`-in yanındakı sayğac.
     LaunchedEffect(revision) { if (revision > 0) duaViewModel.refresh() }
 
-    var openedCategorySlug by remember { mutableStateOf<String?>(null) }
-    var openedSubcategorySlug by remember { mutableStateOf<String?>(null) }
-    /** `true` → başlığın **birbaşa** altındakı dualar açılıb (alt başlıqsızlar). */
-    var openedDirect by remember { mutableStateOf(false) }
+    var openedCategorySlug by state::openedCategorySlug
+    var openedSubcategorySlug by state::openedSubcategorySlug
+    var openedDirect by state::openedDirect
 
     /**
      * Siyahıda açıq duran kartlar (başlıq slug-ları).
@@ -228,13 +228,13 @@ fun DuaScreen(
      * çıxır və geri qayıdanda istifadəçi **açdığı kartı** açıq tapmalıdır — yoxsa hər dəfə yenidən
      * axtarmalı olur.
      */
-    var expandedCategories by remember { mutableStateOf(emptySet<String>()) }
+    var expandedCategories by state::expandedCategories
 
     /**
      * Siyahının sürüşmə yeri — kart kimi ekranın başındadır: vərəqləyicidən qayıdanda istifadəçi
      * açıq başlığı **olduğu yerdə** tapmalıdır, siyahının əvvəlində yox.
      */
-    val listState = rememberLazyListState()
+    val listState = state.listState
 
     /** Yenicə açılan başlıq — siyahı onun yapışqan başlığını yuxarı gətirir, sonra sıfırlanır. */
     var focusCategory by remember { mutableStateOf<String?>(null) }
@@ -244,6 +244,7 @@ fun DuaScreen(
         openedCategorySlug = null
         openedSubcategorySlug = null
         openedDirect = false
+        state.pageIndex = null
     }
 
     /**
@@ -436,13 +437,14 @@ fun DuaScreen(
                 // Əlfəcindən gələndə açılış səhifəsi **həmin duadır**, qrupun ilk səhifəsi yox.
                 // Hissə id-si də tapılır: əlfəcin/dərin link duanın **hər hansı** hissəsini
                 // göstərə bilər, səhifə isə bütöv duadır.
-                initialIndex = pendingDuaId
+                initialIndex = state.pageIndex ?: pendingDuaId
                     ?.let { id ->
                         flatEntries
                             .indexOfFirst { entry -> entry.parts.any { it.id == id } }
                             .takeIf { it >= 0 }
                     }
                     ?: indexOfGroup(flatEntries, openedGroupKey),
+                onIndexChange = { state.pageIndex = it },
                 isAuthorized = isAuthorized,
                 isSaving = isSaving,
                 // Sıralamağa bir dua bəs etmir; düymə görünüb heç nə etməməkdənsə ümumiyyətlə
@@ -1142,6 +1144,7 @@ private fun CompletedMark() {
 private fun DuaPagerScreen(
     entries: List<DuaFlatEntry>,
     initialIndex: Int,
+    onIndexChange: (Int) -> Unit,
     isAuthorized: Boolean,
     isSaving: Boolean,
     onSort: ((groupKey: String) -> Unit)?,
@@ -1180,6 +1183,8 @@ private fun DuaPagerScreen(
             if (isFlowing) listState.firstVisibleItemIndex else pagerState.currentPage
         }
     }
+
+    LaunchedEffect(currentIndex) { onIndexChange(currentIndex) }
 
     // Rejim dəyişəndə mövqe o biri vəziyyətə köçürülür.
     LaunchedEffect(isFlowing) {

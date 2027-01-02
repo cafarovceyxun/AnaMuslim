@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cafarovceyxun.anamuslim.compose.screens.hadith.withScriptDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
+import com.cafarovceyxun.anamuslim.compose.theme.honorificSignFontFamily
 import com.cafarovceyxun.anamuslim.utils.text.DiffSpan
 import com.cafarovceyxun.anamuslim.utils.text.TextHighlightYellow
 import com.cafarovceyxun.anamuslim.utils.text.diffText
@@ -75,7 +76,7 @@ private fun DiffField(
         )
         Text(
             text = highlightSpans(text, spans),
-            style = typography.bodyMedium.withScriptDirection(arabic),
+            style = typography.bodyMedium.withScriptDirection(arabic, honorificSignFontFamily(text)),
             color = if (arabic) colorScheme.primary else colorScheme.onSurface.alpha(0.85f),
         )
     }

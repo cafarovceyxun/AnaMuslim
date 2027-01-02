@@ -62,6 +62,7 @@ import com.cafarovceyxun.anamuslim.compose.components.mainBottomNavigationOuterH
 import com.cafarovceyxun.anamuslim.compose.components.settings.ListItemCategoryLabel
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.theme.hadithArabicFontFamily
+import com.cafarovceyxun.anamuslim.compose.theme.honorificSignFontFamily
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HadithPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -1118,7 +1119,7 @@ private fun BulkPreviewRow(
                     text = arabic,
                     style = MaterialTheme.typography.bodySmall.copy(
                         textDirection = TextDirection.Rtl,
-                        fontFamily = arabicFontFamily,
+                        fontFamily = honorificSignFontFamily(arabic) ?: arabicFontFamily,
                         fontSize = 13.sp,
                     ),
                     color = colorScheme.onSurface.alpha(0.75f),

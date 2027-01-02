@@ -332,7 +332,11 @@ private val HeadingLine = Color(0xFF1E88E5)
 /** Telefon qibləyə düzələndə kompas xəttinin rəngi. */
 private val HeadingAlignedLine = Color(0xFF00C853)
 
-private val HeadingDash = PathEffect.dashPathEffect(floatArrayOf(18f, 10f))
+/**
+ * `lazy` məcburidir: iOS-da Compose qrafikası yalnız ilk ekran qurulanda qeydiyyatdan keçir, fayl
+ * səviyyəsindəki obyekt isə bu fayldan **istənilən** funksiya çağırılanda yaranır.
+ */
+private val HeadingDash by lazy { PathEffect.dashPathEffect(floatArrayOf(18f, 10f)) }
 
 /**
  * Telefonun baxdığı istiqamət — xəritədə ikinci xətt.

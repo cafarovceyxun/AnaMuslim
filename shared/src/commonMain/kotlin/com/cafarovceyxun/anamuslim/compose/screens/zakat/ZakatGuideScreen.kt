@@ -23,7 +23,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -37,6 +36,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideEvidenceHost
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePage
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePlaces
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.NumberBadge
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.arabicStyle
@@ -90,6 +90,7 @@ internal data class LotInput(val purity: Int, val grams: String = "")
  */
 @Stable
 class ZakatGuideState {
+    internal val places = GuidePlaces()
     internal var stack by mutableStateOf(listOf(ZakatPage.ROOT))
 
     internal var cash by mutableStateOf("")
@@ -118,9 +119,13 @@ class ZakatGuideState {
         stack = stack + page
     }
 
-    /** Oruc bələdçisindən birbaşa fitrəyə; geri düyməsi zəkatın kökünə qayıdır. */
+    /** Oruc bələdçisindən birbaşa fitrəyə: altında zəkatın kökü yoxdur, geri düyməsi Oruca qaytarır. */
     fun openFitr() {
-        stack = listOf(ZakatPage.ROOT, ZakatPage.FITR)
+        stack = listOf(ZakatPage.FITR)
+    }
+
+    fun openRoot() {
+        stack = listOf(ZakatPage.ROOT)
     }
 
     internal fun pop() {
@@ -154,9 +159,6 @@ class ZakatGuideState {
     }
 }
 
-@Composable
-fun rememberZakatGuideState(): ZakatGuideState = remember { ZakatGuideState() }
-
 /**
  * Zəkat bələdçisi və hesablayıcısı — ana ekrandakı kartdan tam ekran səthdə açılır (Həcc və Namaz bələdçiləri ilə
  * eyni qurğu, yeni `AppDestination` yoxdur).
@@ -166,7 +168,7 @@ fun rememberZakatGuideState(): ZakatGuideState = remember { ZakatGuideState() }
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun ZakatGuideScreen(state: ZakatGuideState, onBack: () -> Unit) {
+fun ZakatGuideScreen(state: ZakatGuideState, onBack: () -> Unit, onLeave: () -> Unit) {
     // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
     val zakatViewModel = viewModel { ZakatViewModel() }
     val rates by zakatViewModel.rates.collectAsStateWithLifecycle()
@@ -177,7 +179,7 @@ fun ZakatGuideScreen(state: ZakatGuideState, onBack: () -> Unit) {
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    GuideEvidenceHost(zakatViewModel, onBack) { byTopic, actions ->
+    GuideEvidenceHost(zakatViewModel, state.places, state.stack, onLeave) { byTopic, actions ->
         when (state.page) {
             ZakatPage.ROOT -> RootPage(state, rates, currency, back)
             ZakatPage.MONEY -> MoneyPage(state, rates, currency, byTopic, actions, back)

@@ -5,6 +5,7 @@ import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.supabase.LunarAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
+import com.cafarovceyxun.anamuslim.utils.supabase.toMediaJson
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -15,7 +16,6 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -116,7 +116,7 @@ class LunarAnnouncementRepository {
                 set("start_date", startDate)
                 set("length_days", lengthDays)
                 set("sighted_at", sightedAt)
-                set("media", encodeMedia(media))
+                set("media", media.toMediaJson())
                 set("note", note)
             }) {
                 select()
@@ -135,7 +135,7 @@ class LunarAnnouncementRepository {
             put("start_date", startDate)
             put("length_days", lengthDays)
             put("sighted_at", sightedAt)
-            put("media", encodeMedia(media))
+            put("media", media.toMediaJson())
             put("note", note)
         }
 
@@ -153,7 +153,7 @@ class LunarAnnouncementRepository {
     suspend fun updateMedia(id: Long, media: List<SuggestionMedia>): Int =
         withContext(Dispatchers.IO) {
             SupabaseProvider.client.from(TABLE)
-                .update({ set("media", encodeMedia(media)) }) {
+                .update({ set("media", media.toMediaJson()) }) {
                     select()
                     filter { eq("id", id) }
                 }
@@ -182,15 +182,6 @@ class LunarAnnouncementRepository {
                 .decodeAs<Int>()
         }.onFailure { AppLogger.d(TAG, "Prune failed: ${it.message}") }
     }
-
-    private fun encodeMedia(media: List<SuggestionMedia>) = JsonArray(
-        media.map { item ->
-            buildJsonObject {
-                put("url", item.url)
-                put("type", item.type)
-            }
-        },
-    )
 
     companion object {
         /** Hekayədə göstərilən və serverdə saxlanılan ay sayı. */

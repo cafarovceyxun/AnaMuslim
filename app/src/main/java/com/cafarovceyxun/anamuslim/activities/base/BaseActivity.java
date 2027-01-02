@@ -70,6 +70,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
 
+        // AppCompat 1.7.0 öz `initViewTreeOwners()`-i ilə naviqasiya dispatcher-ini pəncərəyə yazmır,
+        // navigation-compose 2.10-un `NavHost`-u isə onsuz çökür (bax docs/DEVELOPMENT.md).
+        initializeViewTreeOwners();
+
         initCreate(savedInstanceState);
     }
 

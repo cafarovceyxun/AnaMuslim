@@ -24,6 +24,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/** Surənin həcmi və mushafdakı yeri. */
+data class SurahSpan(val verses: Int, val pages: IntRange?, val juzs: IntRange?)
+
 class QuranRepository(
     private val database: QuranDatabase,
     private val extDatabase: ExternalQuranDatabase
@@ -807,6 +810,20 @@ class QuranRepository(
         if (mushafId <= 0 || chapterNo <= 0) return null
 
         return mushafDao.getFirstPageOfChapter(mushafId, chapterNo)
+    }
+
+    /** Surənin ayə sayı, səhifələri ([mushafId] üzrə; mushaf bilinmirsə `null`) və cüzləri. */
+    suspend fun getSurahSpan(chapterNo: Int, mushafId: Int): SurahSpan? {
+        val verses = surahDao.getSurah(chapterNo)?.ayahCount ?: return null
+        val firstPage = mushafDao.getFirstPageOfChapter(mushafId, chapterNo)
+        val lastPage = mushafDao.getLastPageOfVerse(mushafId, QuranMeta.getAyahId(chapterNo, verses))
+        val juzs = ayahDao.getDistinctJuzNosForSurah(chapterNo)
+
+        return SurahSpan(
+            verses = verses,
+            pages = if (firstPage != null && lastPage != null) firstPage..lastPage else null,
+            juzs = if (juzs.isEmpty()) null else juzs.first()..juzs.last(),
+        )
     }
 
     suspend fun getPageForVerse(surahNo: Int, ayahNo: Int, mushafId: Int): Int? {

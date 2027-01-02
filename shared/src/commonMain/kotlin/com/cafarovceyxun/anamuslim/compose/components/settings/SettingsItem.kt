@@ -25,7 +25,6 @@ fun SettingsItem(
     subtitle: StringResource? = null,
     subtitleStr: String? = null,
     icon: DrawableResource? = null,
-    iconImage: (@Composable () -> Unit)? = null,
     /** Sətrin sağında, oxun solunda qırmızı say nişanı. `null`/0 — nişan çəkilmir. */
     badgeCount: Int? = null,
     enabled: Boolean = true,
@@ -40,7 +39,6 @@ fun SettingsItem(
                 icon = icon,
                 contentDescription = titleStr ?: (if (title != null) stringResource(title) else "")
             )
-            else if (iconImage != null) iconImage()
         },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {

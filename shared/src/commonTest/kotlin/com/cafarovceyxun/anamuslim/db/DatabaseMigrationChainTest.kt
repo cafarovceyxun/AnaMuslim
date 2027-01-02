@@ -30,4 +30,11 @@ class DatabaseMigrationChainTest {
         ExternalQuranDatabaseMigrations.ALL,
         ExternalQuranDatabase.VERSION,
     )
+
+    /** Hədis bazası serverdən yenidən qurulur, amma boşluq olsa istifadəçinin hədis bölməsi yeniləmədən sonra boşalar. */
+    @Test
+    fun hadithDatabaseChainReachesItsVersion() = assertEquals(
+        (4 until HadithDatabase.VERSION).map { it to it + 1 },
+        HadithDatabase.MIGRATIONS.map { it.startVersion to it.endVersion },
+    )
 }

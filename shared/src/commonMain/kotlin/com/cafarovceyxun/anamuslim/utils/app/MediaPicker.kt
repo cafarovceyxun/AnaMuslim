@@ -204,12 +204,12 @@ object MediaPickLimits {
  * imtina ediləndə heç çağırılmır, seçicinin özündən imtina kimi.
  */
 @Composable
-fun rememberMediaPicker(onResult: (MediaPickResult) -> Unit): (() -> Unit)? {
+fun rememberMediaPicker(imagesOnly: Boolean = false, onResult: (MediaPickResult) -> Unit): (() -> Unit)? {
     val currentOnResult by rememberUpdatedState(onResult)
     var editing by remember { mutableStateOf<PickedVideo?>(null) }
     var editingImage by remember { mutableStateOf<PickedMedia?>(null) }
 
-    val launch = rememberPlatformMediaPicker { pick ->
+    val launch = rememberPlatformMediaPicker(imagesOnly) { pick ->
         when (pick) {
             is PlatformMediaPick.Done -> currentOnResult(pick.result)
             is PlatformMediaPick.Video -> {
@@ -268,7 +268,7 @@ fun rememberMediaPicker(onResult: (MediaPickResult) -> Unit): (() -> Unit)? {
  * görünməsin.
  */
 @Composable
-internal expect fun rememberPlatformMediaPicker(onResult: (PlatformMediaPick) -> Unit): (() -> Unit)?
+internal expect fun rememberPlatformMediaPicker(imagesOnly: Boolean, onResult: (PlatformMediaPick) -> Unit): (() -> Unit)?
 
 /** Dialoq pəncərəsinin sökülməsinə vaxt — bir-iki kadr bəs edir, ehtiyatla bir az artıq. */
 private const val RESULT_DELIVERY_DELAY_MILLIS = 300L

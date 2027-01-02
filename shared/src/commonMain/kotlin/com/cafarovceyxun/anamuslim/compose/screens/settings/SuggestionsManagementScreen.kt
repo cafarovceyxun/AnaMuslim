@@ -5,11 +5,8 @@ import com.cafarovceyxun.anamuslim.resources.dr_icon_eye
 import com.cafarovceyxun.anamuslim.resources.suggestionsEditNote
 import com.cafarovceyxun.anamuslim.resources.suggestionsNoteLabel
 import com.cafarovceyxun.anamuslim.resources.suggestionsViews
-import com.cafarovceyxun.anamuslim.resources.dr_icon_feature
 import com.cafarovceyxun.anamuslim.resources.suggestionsImageFailed
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
-import com.cafarovceyxun.anamuslim.resources.ic_play
-import com.cafarovceyxun.anamuslim.resources.dr_icon_close
 import com.cafarovceyxun.anamuslim.resources.suggestionsAddMedia
 import com.cafarovceyxun.anamuslim.resources.suggestionsMediaHint
 import com.cafarovceyxun.anamuslim.resources.mediaStillTooLarge
@@ -21,12 +18,8 @@ import com.cafarovceyxun.anamuslim.utils.app.rememberMediaPicker
 import com.cafarovceyxun.anamuslim.api.NetworkConfig
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionPlatform
-import androidx.compose.foundation.Image
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.ui.layout.ContentScale
-import com.cafarovceyxun.anamuslim.utils.app.rememberRemoteImage
 import com.cafarovceyxun.anamuslim.resources.suggestionsImageUploading
-import com.cafarovceyxun.anamuslim.resources.suggestionsRemoveImage
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,6 +70,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.Chip
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
+import com.cafarovceyxun.anamuslim.compose.components.media.StoryMediaThumbnail
 import com.cafarovceyxun.anamuslim.compose.components.common.Loader
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCard
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCardAction
@@ -348,6 +342,7 @@ fun SuggestionsManagementScreen() {
                                     viewModel.setVisibility(suggestion, platform, minVersion)
                                 },
                                 onRemoveMedia = { viewModel.removeMedia(suggestion, it) },
+                                onSetCover = { item, cover -> viewModel.setCover(suggestion, item, cover) },
                                 onDismissReports = { viewModel.dismissReports(suggestion) },
                                 onDelete = { viewModel.deletePublished(suggestion) },
                             )
@@ -373,6 +368,7 @@ fun SuggestionsManagementScreen() {
                                         viewModel.setVisibility(suggestion, platform, minVersion)
                                     },
                                     onRemoveMedia = { viewModel.removeMedia(suggestion, it) },
+                                    onSetCover = { item, cover -> viewModel.setCover(suggestion, item, cover) },
                                     onDismissReports = { viewModel.dismissReports(suggestion) },
                                     onDelete = { viewModel.deletePublished(suggestion) },
                                 )
@@ -650,6 +646,7 @@ private fun PublishedCard(
     onStatusChange: (String) -> Unit,
     onPickMedia: (PickedMedia) -> Unit,
     onRemoveMedia: (SuggestionMedia) -> Unit,
+    onSetCover: (SuggestionMedia, PickedMedia?) -> Unit,
     onSaveNote: (String?) -> Unit,
     onSaveVisibility: (String, String?) -> Unit,
     onDismissReports: () -> Unit,
@@ -767,7 +764,7 @@ private fun PublishedCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 suggestion.media.forEach { item ->
-                    MediaThumbnail(item = item, onRemove = { onRemoveMedia(item) })
+                    StoryMediaThumbnail(item, onRemove = { onRemoveMedia(item) }, onSetCover = { onSetCover(item, it) })
                 }
             }
 
@@ -1025,52 +1022,6 @@ private fun StoryNoteDialog(
             )
         },
     )
-}
-
-/** Paneldəki kiçik slayd önizləməsi — videoda kadr yox, nişan göstərilir. */
-@Composable
-private fun MediaThumbnail(item: SuggestionMedia, onRemove: () -> Unit) {
-    val preview = if (item.isVideo) null else rememberRemoteImage(item.url)
-
-    Box(
-        modifier = Modifier
-            .size(88.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (preview != null) {
-            Image(
-                bitmap = preview,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Icon(
-                painter = painterResource(
-                    if (item.isVideo) Res.drawable.ic_play else Res.drawable.dr_icon_feature
-                ),
-                contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-
-        // Ortaq IconButton `modifier` qəbul etmir, ona görə yerləşdirmə Box-dadır.
-        Box(modifier = Modifier.align(Alignment.TopEnd).padding(2.dp)) {
-            IconButton(
-                painter = painterResource(Res.drawable.dr_icon_close),
-                contentDescription = stringResource(Res.string.suggestionsRemoveImage),
-                tint = colorScheme.onError,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorScheme.error,
-                    contentColor = colorScheme.onError,
-                ),
-                small = true,
-            ) { onRemove() }
-        }
-    }
 }
 
 @Composable

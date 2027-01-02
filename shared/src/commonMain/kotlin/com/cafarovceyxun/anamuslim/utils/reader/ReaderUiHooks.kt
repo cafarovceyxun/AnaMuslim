@@ -76,6 +76,9 @@ object ReaderUiHooks {
      */
     var openReaderFromHistory: ((history: ReadHistoryEntity) -> Unit)? = null
 
+    /** Hədisi öz oxucusunda açır (Android: `ActivityHadith`, paylaşılan qraf: `HadithDetail`). Hər iki platformada qeydiyyatdadır. */
+    var openHadith: ((hadithId: Long) -> Unit)? = null
+
     /** Opens the reader at a whole chapter (Android: `ReaderFactory.startChapter`). */
     var openChapter: ((chapterNo: Int) -> Unit)? = null
 

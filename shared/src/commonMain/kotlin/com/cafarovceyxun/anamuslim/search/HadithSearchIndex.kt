@@ -1,11 +1,14 @@
 package com.cafarovceyxun.anamuslim.search
 
-import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
 import androidx.room.execSQL
 import androidx.room.immediateTransaction
 import androidx.room.useReaderConnection
 import androidx.room.useWriterConnection
+import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithEntity
+import com.cafarovceyxun.anamuslim.db.searchindex.TranslationIndexMetaEntity
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
+import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +32,8 @@ import kotlinx.coroutines.withContext
  * Cədvəl **contentless**-dir (`content=""`): mətn onsuz da `hadith_db`-dədir, ikinci nüsxə diskdə
  * ~15 MB tutardı. Room bu növü elan edə bilmir, ona görə cədvəl xam SQL ilə qurulur (Room tanımadığı
  * cədvələ toxunmur; destructive miqrasiya onu da atır və növbəti axtarış yenidən qurur). Contentless
- * cədvəldə sətir silinə bilmir — dəyişiklikdə indeks bütövlükdə yenidən qurulur, 4 min hədis üçün bu
- * bir-iki saniyədir və yalnız məzmun dəyişəndə olur.
+ * cədvəldə sətir silinə bilmir — dəyişiklikdə indeks bütövlükdə yenidən qurulur. 7 min hədisdə bu, orta
+ * telefonda bir neçə saniyədir (Galaxy A55, debug: 6.7 s) və yalnız məzmun dəyişəndə olur.
  *
  * Təzəlik barmaq izi ilə yoxlanılır ([com.cafarovceyxun.anamuslim.db.dao.HadithDao.searchFingerprint]),
  * proses başına bir dəfə və hər [invalidate]-dən sonra: sinxron və redaktor yazısı onu çağırır.
@@ -67,8 +70,7 @@ object HadithSearchIndex {
         offset: Int,
         numberedFirst: List<Long> = emptyList(),
     ): List<Long> = withContext(Dispatchers.IO) {
-        val normalized = SearchNormalizer.arabicNormalize(SearchNormalizer.normalize(query))
-        val terms = FtsQueryBuilder.searchTerms(normalized)
+        val terms = FtsQueryBuilder.searchTerms(reduced(query))
         if (terms.isEmpty()) return@withContext emptyList()
 
         ensureFresh()
@@ -95,6 +97,14 @@ object HadithSearchIndex {
         }
     }
 
+    /**
+     * Ərəbcə mətn də, sorğu da **eyni** yoldan keçir: hərəkələr atılır (mətn tam hərəkəli saxlanılır, sorğu adətən
+     * hərəkəsiz gəlir), bitişik işarələr (`﵁`, `﷿`, `ﷺ`) sözə açılır. Yollar ayrılsa, oxucudan kopyalanan parça öz
+     * hədisini tapmır: 2027-01-01-ə qədər `ﷺ` yalnız sorğuda açılırdı, indeksdə yox.
+     */
+    private fun reduced(text: String): String =
+        SearchNormalizer.arabicNormalize(SearchNormalizer.normalize(spellOutHonorifics(text)))
+
     private suspend fun ensureFresh() {
         val wanted = generation.value
         mutex.withLock {
@@ -110,8 +120,18 @@ object HadithSearchIndex {
         }
     }
 
+    /**
+     * İndeksi sıfırdan qurur. Barmaq izi əvvəldə silinir, **ən sonda** yazılır: iş yarıda kəsilsə (ləğv, proses öldü),
+     * növbəti axtarış yenidən qurur.
+     *
+     * ⚠️ Hədislər indeksin bağlantısından **kənarda** oxunur. Android-də Room açıq bağlantını korutin kontekstində bütün
+     * bazalar üçün eyni açarla saxlayır: tranzaksiyanın içindən çağırılan `hadithDao` sorğusu indeks bazasına gedirdi
+     * («no such table: hadiths») və indeks orada heç vaxt qurulmurdu. Bax docs/DEVELOPMENT.md.
+     */
     private suspend fun rebuild(fingerprint: String) = withContext(Dispatchers.IO) {
         val turkish = HadithContentLanguage.isTurkishNow()
+
+        db.searchIndexDao().deleteMeta(META_KEY)
         db.useWriterConnection { connection ->
             connection.immediateTransaction {
                 execSQL("DROP TABLE IF EXISTS $TABLE")
@@ -119,35 +139,34 @@ object HadithSearchIndex {
                     "CREATE VIRTUAL TABLE $TABLE USING fts4(content=\"\", text_az, text_ar, " +
                         "tokenize=unicode61 \"remove_diacritics=1\")"
                 )
+            }
+        }
 
-                var afterId = Long.MIN_VALUE
-                while (true) {
-                    val batch = hadithDao.getHadithsAfter(afterId, BATCH_SIZE)
-                    if (batch.isEmpty()) break
+        var afterId = Long.MIN_VALUE
+        while (true) {
+            val batch = hadithDao.getHadithsAfter(afterId, BATCH_SIZE)
+            if (batch.isEmpty()) break
+            insert(batch, turkish)
+            afterId = batch.last().id
+        }
 
-                    usePrepared("INSERT INTO $TABLE(docid, text_az, text_ar) VALUES (?, ?, ?)") { stmt ->
-                        for (hadith in batch) {
-                            stmt.bindLong(1, hadith.id)
-                            val translation = if (turkish) hadith.text_tr?.takeIf { it.isNotBlank() } ?: hadith.text_az else hadith.text_az
-                            stmt.bindText(2, SearchNormalizer.normalize(translation))
-                            // `text_ar` tam hərəkəli saxlanılır, sorğu isə hərəkəsiz gəlir — indeks
-                            // sorğu ilə eyni reduksiyadan keçir ([SearchNormalizer.arabicNormalize]).
-                            stmt.bindText(3, SearchNormalizer.arabicNormalize(hadith.text_ar))
-                            stmt.step()
-                            stmt.reset()
-                        }
+        // Barmaq izi tərcümə indeksinin meta cədvəlində saxlanılır: `#` heç bir tərcümə
+        // slug-ında olmur, `syncAll` isə yalnız kitab siyahısını gəzir.
+        db.searchIndexDao().upsertMeta(TranslationIndexMetaEntity(slug = META_KEY, fingerprint = fingerprint))
+    }
+
+    private suspend fun insert(batch: List<HadithEntity>, turkish: Boolean) {
+        db.useWriterConnection { connection ->
+            connection.immediateTransaction {
+                usePrepared("INSERT INTO $TABLE(docid, text_az, text_ar) VALUES (?, ?, ?)") { stmt ->
+                    for (hadith in batch) {
+                        val translation = if (turkish) hadith.text_tr?.takeIf { it.isNotBlank() } ?: hadith.text_az else hadith.text_az
+                        stmt.bindLong(1, hadith.id)
+                        stmt.bindText(2, SearchNormalizer.normalize(translation))
+                        stmt.bindText(3, reduced(hadith.text_ar))
+                        stmt.step()
+                        stmt.reset()
                     }
-                    afterId = batch.last().id
-                }
-
-                // Barmaq izi tərcümə indeksinin meta cədvəlində saxlanılır: `#` heç bir tərcümə
-                // slug-ında olmur, `syncAll` isə yalnız kitab siyahısını gəzir.
-                usePrepared(
-                    "INSERT OR REPLACE INTO translation_index_meta(slug, fingerprint) VALUES (?, ?)"
-                ) { stmt ->
-                    stmt.bindText(1, META_KEY)
-                    stmt.bindText(2, fingerprint)
-                    stmt.step()
                 }
             }
         }
@@ -158,5 +177,5 @@ object HadithSearchIndex {
     private const val BATCH_SIZE = 400
 
     /** İndeksə nəyin necə yazıldığı dəyişəndə artır — köhnə indeks atılır. */
-    private const val INDEX_FORMAT = 1
+    private const val INDEX_FORMAT = 2
 }

@@ -8,12 +8,12 @@ import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.lunarPruned
 import com.cafarovceyxun.anamuslim.resources.lunarPublishFailed
 import com.cafarovceyxun.anamuslim.resources.lunarPublished
+import com.cafarovceyxun.anamuslim.resources.suggestionsImageFailed
 import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
 import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.LunarAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.LunarMediaStorage
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
-import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,9 +106,8 @@ class LunarAnnouncementManagementViewModel : ViewModel() {
         viewModelScope.launch {
             _uploadingFor.value = announcement.id
 
-            LunarMediaStorage.upload(picked.bytes, picked.mimeType).onSuccess { url ->
-                val type = if (picked.isVideo) SuggestionMediaType.VIDEO else SuggestionMediaType.IMAGE
-                val updated = announcement.media + SuggestionMedia(url = url, type = type)
+            LunarMediaStorage.uploadMedia(picked).onSuccess { item ->
+                val updated = announcement.media + item
 
                 if (repository.updateMedia(announcement.id, updated) > 0) {
                     replace(announcement.copy(media = updated))
@@ -131,8 +130,23 @@ class LunarAnnouncementManagementViewModel : ViewModel() {
 
             if (repository.updateMedia(announcement.id, updated) > 0) {
                 replace(announcement.copy(media = updated))
-                LunarMediaStorage.delete(item.url)
+                LunarMediaStorage.deleteMedia(item)
             }
+        }
+    }
+
+    /** [cover] `null`-dursa qapaq yenidən videodan götürülür. */
+    fun setCover(announcement: LunarAnnouncement, item: SuggestionMedia, cover: PickedMedia?) {
+        viewModelScope.launch {
+            _uploadingFor.value = announcement.id
+            val saved = LunarMediaStorage.replaceCover(item, cover) { updated ->
+                val media = announcement.media.map { if (it.url == item.url) updated else it }
+                val written = runCatchingCancellable { repository.updateMedia(announcement.id, media) }.getOrDefault(0) > 0
+                if (written) replace(announcement.copy(media = media))
+                written
+            }
+            if (!saved) PlatformUtils.showLongToast(getString(Res.string.suggestionsImageFailed))
+            _uploadingFor.value = null
         }
     }
 
@@ -142,7 +156,7 @@ class LunarAnnouncementManagementViewModel : ViewModel() {
 
             // Sətir gedəndən sonra fayllar heç nəyə bağlı deyil — 12 aylıq təmizləmə də onları
             // artıq tapa bilməzdi (o, mövcud sətirlərin media siyahısından gedir).
-            announcement.media.forEach { LunarMediaStorage.delete(it.url) }
+            announcement.media.forEach { LunarMediaStorage.deleteMedia(it) }
 
             val items = repository.fetchRecent()
             _announcements.value = items

@@ -9,6 +9,7 @@ typealias OnBookmarkRequest = (chapterNo: Int, verseRange: IntRange) -> Unit
 typealias OnShareRequest = (verse: VerseWithDetails) -> Unit
 typealias OnReportRequest = (verse: VerseWithDetails) -> Unit
 typealias OnSimilarVersesRequest = (verse: VerseWithDetails) -> Unit
+typealias OnVerseHadithsRequest = (verse: VerseWithDetails) -> Unit
 
 data class VerseActions(
     val onReferenceClick: OnReferenceClick,
@@ -17,6 +18,7 @@ data class VerseActions(
     val onShareRequest: OnShareRequest? = null,
     val onReportRequest: OnReportRequest? = null,
     val onSimilarVerses: OnSimilarVersesRequest? = null,
+    val onVerseHadiths: OnVerseHadithsRequest? = null,
 )
 
 val LocalVerseActions = staticCompositionLocalOf<VerseActions> {

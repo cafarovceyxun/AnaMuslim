@@ -79,6 +79,7 @@ import com.cafarovceyxun.anamuslim.components.reader.ChapterVersePair
 import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeek
 import com.cafarovceyxun.anamuslim.compose.components.reference.ReferencePeekItem
 import com.cafarovceyxun.anamuslim.compose.components.reference.verseReferenceItem
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.reader.VerseHighlight
 import com.cafarovceyxun.anamuslim.compose.components.reader.pageTurnEffect
 import com.cafarovceyxun.anamuslim.compose.components.reader.readerTextZoom
@@ -163,6 +164,7 @@ fun AsmaScreen(
      * ada düşə bilər, boş ekran isə linkin özündən pis olardı (bax [DuaScreen]-dəki eyni qayda).
      */
     initialNameNo: Int? = null,
+    state: AsmaScreenState = remember { AsmaScreenState() },
 ) {
     val asmaViewModel = viewModel { AsmaViewModel() }
     val authViewModel = viewModel { AuthViewModel() }
@@ -190,7 +192,7 @@ fun AsmaScreen(
 
     LaunchedEffect(revision) { if (revision > 0) asmaViewModel.refresh() }
 
-    var openedNo by remember { mutableStateOf<Int?>(null) }
+    var openedNo by state::openedNo
 
     // Adlar şəbəkədən/keşdən sonra gəlir, ona görə hədəf ilk kompozisiyada tapılmaya bilər.
     LaunchedEffect(names, initialNameNo) {
@@ -207,9 +209,14 @@ fun AsmaScreen(
     // `rememberLazyListState()`) həmin anda unudulardı və geri qayıdanda siyahı **başdan**
     // açılırdı — 99 adlıq siyahıda istifadəçi hər dəfə yerini itirirdi. Burada isə vəziyyət
     // ekranın ömrü boyu yaşayır.
-    val listState = rememberLazyListState()
+    val listState = state.listState
 
-    BackHandler(enabled = openedNo != null && !sorting) { openedNo = null }
+    fun closeName() {
+        openedNo = null
+        state.currentNo = null
+    }
+
+    BackHandler(enabled = openedNo != null && !sorting) { closeName() }
 
     // Sıralama rejimində geri jesti **yalnız** rejimi bağlayır — `DuaScreen`-dəki eyni qayda.
     BackHandler(enabled = sorting) { sorting = false }
@@ -257,7 +264,8 @@ fun AsmaScreen(
                 asmaViewModel.toggleAutoHidden(nameNo, match.chapterNo, match.verseNo, hide = true)
             },
             names = available,
-            initialNo = opened,
+            initialNo = state.currentNo ?: opened,
+            onNameChange = { state.currentNo = it },
             // Dəlillər ada görə yüklənir — bax `AsmaViewModel`. Səhifə açılanda `onEnsure`
             // çağırılır; `HorizontalPager` qonşu səhifələri də kompozisiya etdiyi üçün növbəti ad
             // qabaqcadan gəlir.
@@ -269,7 +277,7 @@ fun AsmaScreen(
             onDelete = { id, nameNo -> asmaViewModel.deleteEvidence(id, nameNo) },
             onEditEvidence = { updated -> asmaViewModel.updateEvidence(updated) },
             onEditName = { updated -> asmaViewModel.updateName(updated) },
-            onBack = { openedNo = null },
+            onBack = ::closeName,
         )
         return
     }
@@ -611,6 +619,7 @@ private fun AsmaDetailPager(
     onHideAuto: (nameNo: Int, match: AutoVerseMatch) -> Unit,
     names: List<AsmaName>,
     initialNo: Int,
+    onNameChange: (Int) -> Unit,
     evidenceOf: (Int) -> List<AsmaEvidence>,
     isLoadingEvidence: (Int) -> Boolean,
     onEnsure: (Int) -> Unit,
@@ -626,6 +635,8 @@ private fun AsmaDetailPager(
     }
     val pagerState = rememberPagerState(initialPage = initialPage) { names.size }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) { names.getOrNull(pagerState.currentPage)?.let { onNameChange(it.no) } }
 
     // Oxuma səthi — bax [DuaPagerScreen]-dəki eyni çağırış.
     KeepScreenOnIfEnabled()
@@ -1354,8 +1365,8 @@ private fun AsmaEvidenceCard(
     }
 
     val arabic = remember(source, evidence) {
-        source?.arabic?.takeIf { it.isNotBlank() }?.withExcerptHighlight(evidence.text_ar)
-            ?: AnnotatedString(evidence.text_ar)
+        source?.arabic?.takeIf { it.isNotBlank() }?.withExcerptHighlight(evidence.displayArabic)
+            ?: AnnotatedString(evidence.displayArabic)
     }
 
     val translation = remember(source, evidence) {

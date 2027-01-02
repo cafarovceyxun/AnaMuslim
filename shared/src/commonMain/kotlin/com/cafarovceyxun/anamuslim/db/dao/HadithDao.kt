@@ -10,18 +10,24 @@ import com.cafarovceyxun.anamuslim.db.relations.HadithChildCount
 
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Cildlərin göstərilmə sırası. Səbilur-Rəşad (`sr1`) həmişə birincidir — istifadəçinin qərarı, 2027-01-01.
+ *
+ * Qalanlarının nömrə sahəsi yoxdur (bax HadithVolumeEntity / SCHEMA.md), amma slug `c1`, `c2`, … formatındadır, ona görə
+ * slug üzrə sıralama onları düzgün ardıcıllıqla verir. `ORDER BY` olmadan siyahı DB sətir sırası ilə (məs. 1, 3, 2, 4)
+ * gəlirdi.
+ */
+private const val VOLUMES_IN_ORDER = "SELECT * FROM hadith_volumes ORDER BY slug = 'sr1' DESC, slug ASC"
+
 @Dao
 interface HadithDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVolumes(volumes: List<HadithVolumeEntity>)
 
-    // Cildin nömrə sahəsi yoxdur (bax HadithVolumeEntity / SCHEMA.md), amma slug `c1`, `c2`, …
-    // formatındadır, ona görə slug üzrə sıralama cildləri düzgün ardıcıllıqla verir. `ORDER BY`
-    // olmadan siyahı DB sətir sırası ilə (məs. 1, 3, 2, 4) gəlirdi.
-    @Query("SELECT * FROM hadith_volumes ORDER BY slug ASC")
+    @Query(VOLUMES_IN_ORDER)
     suspend fun getAllVolumes(): List<HadithVolumeEntity>
 
-    @Query("SELECT * FROM hadith_volumes ORDER BY slug ASC")
+    @Query(VOLUMES_IN_ORDER)
     fun getAllVolumesFlow(): Flow<List<HadithVolumeEntity>>
 
     @Query("SELECT * FROM hadith_volumes WHERE slug = :slug")
@@ -80,6 +86,28 @@ interface HadithDao {
 
     @Query("SELECT * FROM hadiths WHERE id = :id")
     suspend fun getHadithById(id: Long): HadithEntity?
+
+    /**
+     * Bütün bağlantılar, yalnız hədisi telefonda olanlar: hədislər endirilməyibsə siyahı boşdur və ekranda nə say,
+     * nə də düymə görünür.
+     */
+    @Query("SELECT l.* FROM hadith_verse_links l INNER JOIN hadiths h ON h.id = l.hadith_id")
+    suspend fun getVerseLinks(): List<HadithVerseLinkEntity>
+
+    @Query("SELECT COUNT(*) FROM hadith_verse_links")
+    suspend fun countVerseLinks(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertVerseLinks(links: List<HadithVerseLinkEntity>)
+
+    @Query("DELETE FROM hadith_verse_links")
+    suspend fun clearVerseLinks()
+
+    @Transaction
+    suspend fun replaceVerseLinks(links: List<HadithVerseLinkEntity>) {
+        clearVerseLinks()
+        insertVerseLinks(links)
+    }
 
     @Query("DELETE FROM hadith_volumes")
     suspend fun clearVolumes()

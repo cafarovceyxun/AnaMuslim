@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.BottomSheetHeader
 import com.cafarovceyxun.anamuslim.compose.components.reader.IsVotd
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedVerseChips
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.hadithSpeechListen
 import com.cafarovceyxun.anamuslim.resources.ic_volume_up
@@ -82,6 +83,7 @@ import com.cafarovceyxun.anamuslim.resources.strLabelShare
 import com.cafarovceyxun.anamuslim.resources.strTitleNote
 import com.cafarovceyxun.anamuslim.resources.strTitleVOTD
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HadithPreferences
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.text.withSearchHighlight
 import com.cafarovceyxun.anamuslim.utils.verse.HadithExcerpt
 import com.cafarovceyxun.anamuslim.utils.supabase.DailyContent
@@ -286,7 +288,7 @@ fun HadithBookEntry(
             withStyle(SpanStyle(color = markerColor, fontWeight = FontWeight.Bold)) {
                 append("‏﴿${hadith.hadith_no}﴾‏ ")
             }
-            append(hadith.text_ar)
+            append(hadith.displayArabic)
         }.withSearchHighlight(highlightQuery)
     }
 
@@ -318,7 +320,7 @@ fun HadithBookEntry(
     ) {
         if (!pairNarrations || !showArabic || !showAzerbaijani) return@remember null
 
-        HadithExcerpt.pairedNarrations(hadith.text_ar, hadith.text_az)
+        HadithExcerpt.pairedNarrations(hadith.displayArabic, hadith.text_az)
             ?.mapIndexed { index, (arabicPart, translationPart) ->
                 val arabic = if (index == 0) {
                     buildAnnotatedString {
@@ -416,6 +418,8 @@ fun HadithBookEntry(
                 )
             }
         }
+
+        LinkedVerseChips(hadith.id, modifier = Modifier.padding(top = 14.dp))
     }
 }
 

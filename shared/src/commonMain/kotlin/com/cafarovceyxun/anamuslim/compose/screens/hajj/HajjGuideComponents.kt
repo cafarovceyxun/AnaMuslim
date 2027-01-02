@@ -63,6 +63,7 @@ import com.cafarovceyxun.anamuslim.resources.icon_copy
 import com.cafarovceyxun.anamuslim.resources.strLabelCopy
 import com.cafarovceyxun.anamuslim.resources.strLabelDelete
 import com.cafarovceyxun.anamuslim.resources.strLabelEdit
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.HajjEvidence
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -248,7 +249,7 @@ private fun DhikrBlock(item: HajjEvidence, siblings: List<HajjEvidence>, actions
     GuideCard(onClick = { actions.onOpenSource(item, siblings) }) {
         Column(modifier = Modifier.padding(top = 16.dp)) {
             Text(
-                item.text_ar,
+                item.displayArabic,
                 style = arabicStyle(24),
                 color = colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
@@ -302,7 +303,7 @@ private fun DhikrBlock(item: HajjEvidence, siblings: List<HajjEvidence>, actions
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = {
-                    val text = listOfNotNull(item.text_ar, item.transliteration, item.text_az.takeIf { it.isNotBlank() })
+                    val text = listOfNotNull(item.displayArabic, item.transliteration, item.text_az.takeIf { it.isNotBlank() })
                         .joinToString("\n\n")
                     PlatformUtils.copyToClipboard(text)
                     PlatformUtils.showClipboardMessage(copiedMsg)
@@ -331,7 +332,7 @@ private fun HajjEvidenceCard(item: HajjEvidence, siblings: List<HajjEvidence>, a
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                item.text_ar,
+                item.displayArabic,
                 style = arabicStyle(20),
                 color = colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth().padding(end = 10.dp),

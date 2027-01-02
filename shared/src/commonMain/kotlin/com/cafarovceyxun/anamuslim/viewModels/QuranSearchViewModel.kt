@@ -101,7 +101,7 @@ class QuranSearchViewModel : ViewModel() {
     init {
         loadAvailableTranslations()
         recordSettledQueries()
-        // Hədis indeksi məzmun dəyişəndən sonra bir-iki saniyəyə qurulur — ekran açılan kimi
+        // Hədis indeksi məzmun dəyişəndən sonra bir neçə saniyəyə qurulur — ekran açılan kimi
         // başlasın ki, ilk sorğu onu gözləməsin. Alınmasa axtarış özü `LIKE`-a düşür.
         viewModelScope.launch {
             runCatching { HadithSearchIndex.warmUp() }

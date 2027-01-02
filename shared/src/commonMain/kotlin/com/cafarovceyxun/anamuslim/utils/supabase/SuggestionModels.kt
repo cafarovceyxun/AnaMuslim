@@ -2,6 +2,9 @@ package com.cafarovceyxun.anamuslim.utils.supabase
 
 import com.cafarovceyxun.anamuslim.utils.app.AppVersionName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * İstifadəçi təklifləri iki cədvəldədir və modellər də ona görə ikiyə bölünür:
@@ -166,9 +169,48 @@ object SuggestionReportReason {
 data class SuggestionMedia(
     val url: String,
     val type: String = SuggestionMediaType.IMAGE,
+    /** Videonun qapağı (Storage linki). Köhnə videolarda yoxdur, onda kadr cihazda çıxarılır. */
+    val poster: String? = null,
+    /** Qapağı admin seçməyib, videodan götürülüb. */
+    val poster_auto: Boolean = false,
 ) {
     val isVideo: Boolean get() = type == SuggestionMediaType.VIDEO
 }
+
+/** Zolaqdakı qapaq hansı slaydındır: əvvəl adminin seçdiyi, sonra ilk şəkil, sonra ilk video. */
+fun List<SuggestionMedia>.coverItem(): SuggestionMedia? =
+    firstOrNull { it.poster != null && !it.poster_auto } ?: firstOrNull { !it.isVideo } ?: firstOrNull()
+
+/** Hekayənin mətni qapağın üstündə yazılsınmı: seçilmiş qapağın və şəklin üstünə yazılmır. */
+fun SuggestionMedia?.showsTextOnCover(): Boolean = this == null || (isVideo && (poster == null || poster_auto))
+
+/**
+ * Qapaqda görünən mətn: qeyd salamla başlayırsa o atılır. Dairəyə dörd qısa sətir sığır və təkliflərə
+ * cavablar salamla başladığı üçün bütün qapaqlar eyni görünürdü. Qeyd yalnız salamdırsa olduğu kimi qalır.
+ */
+fun storyCoverText(note: String): String = note.trim().let { text ->
+    text.replace(LEADING_GREETING, "").ifEmpty { text }
+}
+
+private val LEADING_GREETING = Regex(
+    """^((v[əe]\s+)?[əea]leyk[uü]m[uü]?\s*[əe]?s?[\s-]*s[əae]l[əae]m|([əe]s[\s-]*)?s[əae]l[əae]mu?n?\s+[əea]leyk[uü]m)""" +
+        """(\s+v[əe]\s+r[əa]hm[əa]tull?ah\S*?(?=[\s!.,:]|$))?(\s+v[əe]\s+b[əae]r[əae]k\S*?(?=[\s!.,:]|$))?[\s!.,:]*""",
+    RegexOption.IGNORE_CASE,
+)
+
+/** `media` sütununun yazılan forması — üç cədvəldə də eynidir. */
+fun List<SuggestionMedia>.toMediaJson(): JsonArray = JsonArray(
+    map { item ->
+        buildJsonObject {
+            put("url", item.url)
+            put("type", item.type)
+            item.poster?.let {
+                put("poster", it)
+                put("poster_auto", item.poster_auto)
+            }
+        }
+    },
+)
 
 object SuggestionMediaType {
     const val IMAGE = "image"

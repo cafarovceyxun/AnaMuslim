@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -57,6 +56,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.HajjEvidenceSection
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.arabicStyle
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.contentStyle
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.rememberGuideScroll
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.translationStyle
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -268,10 +268,10 @@ internal fun PrayerHubPage(state: SalahGuideState, onBack: () -> Unit) {
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-internal fun TimesPage(byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions, onBack: () -> Unit, onCloseGuide: () -> Unit) {
+internal fun TimesPage(byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions, onBack: () -> Unit, onLeave: () -> Unit) {
     val home = LocalHomeActions.current
     GuidePage(title = "Vaxtlar", onBack = onBack) {
-        LinkRow("Bu günün namaz vaxtları", "Tətbiqin namaz vaxtları ekranı") { onCloseGuide(); home.onOpenPrayerTimes() }
+        LinkRow("Bu günün namaz vaxtları", "Tətbiqin namaz vaxtları ekranı") { onLeave(); home.onOpenPrayerTimes() }
         GuideSectionTitle("Cibril iki gün göstərdi · № 255")
         GuideCard {
             Column {
@@ -319,12 +319,12 @@ private fun TimesRow(name: String, first: String, second: String, header: Boolea
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-internal fun QiblaPage(byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions, onBack: () -> Unit, onCloseGuide: () -> Unit) {
+internal fun QiblaPage(byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions, onBack: () -> Unit, onLeave: () -> Unit) {
     val home = LocalHomeActions.current
     GuidePage(title = "Qiblə", onBack = onBack) {
         val ayah = byTopic.of(SalahTopic.QIBLA_AYAH)
         Callout("Bəqərə 144 · № 291", ayah.firstOrNull(), ayah, actions)
-        LinkRow("Qiblə istiqaməti", "Tətbiqin qiblə kompası") { onCloseGuide(); home.onOpenQibla() }
+        LinkRow("Qiblə istiqaməti", "Tətbiqin qiblə kompası") { onLeave(); home.onOpenQibla() }
         RulesOf(SalahPrayerContent.qiblaRules, byTopic, actions)
     }
 }
@@ -521,7 +521,7 @@ internal fun PrayerStepPager(state: SalahGuideState, byTopic: Map<String, List<G
 
 @Composable
 private fun PrayerStepContent(step: PrayerStep, items: List<GuideEvidence>, actions: EvidenceActions) {
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberGuideScroll(step))) {
         ReadableWidthColumn {
             Column(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),

@@ -62,15 +62,22 @@ Long-press or tap a verse marker for:
 - Copy, share (text or image)
 - Add or edit a **bookmark note**
 - **Similar verses** — find other verses with matching or near-matching text
+- **Hadiths about this verse** — also opens from the "Hadiths" button under the verse: hadiths
+  on its revelation, hadiths that mention it, and those in the book chapter on this verse,
+  each readable right there
 - **Verse information** — the verse's page, juz, hizb and revelation data
 - Set the verse as the **Verse of the Day**
 - **Report a mistake** in the Arabic text or the translation
 
 ### Chapter info
 
-A dedicated page for each surah — revelation place, verse count, the meaning of
-the name and background — rendered from bundled HTML, available in all four app
-languages.
+Press and hold a surah in the list to see its verse count, pages and juz; the same line stands
+at the top of the surah in the reader.
+
+A dedicated page for each surah — its themes, place and circumstances of revelation,
+order, names, verse count and a short overview 🌐; tapping a verse number in the overview
+opens that verse. Available in all five app languages. The bar at the bottom lists the
+**hadiths about the surah**, grouped by verse.
 
 ---
 
@@ -136,6 +143,9 @@ Additional text controls:
   from the index
 - **Volume outline sheet** — the whole tree of books, chapters and sub-chapters,
   with expand-all / collapse-all and an introduction entry
+- **Source notice** — the Sabil ar-Rashad volume states that its translation was
+  made by AI, which edition was translated, and links to the book's PDF and the
+  evidence 🌐
 - **Navigator sheet** for moving between books and chapters without going back
   to the index
 - **Listen to hadith** — read aloud in Azerbaijani by a voice that runs on the
@@ -144,6 +154,7 @@ Additional text controls:
 - **Search** across the hadith collection, both from the global search screen and
   in-collection
 - **Qur'an reference picker** — attach or open the Qur'an verse a hadith cites
+- **Linked verses** — the verses a hadith belongs to are listed under it; tap one to open it
 - **Share** a hadith as text or as a rendered image through the image editor
 - **In-app editor** for correcting a hadith's Arabic, translation, source or
   notes — submissions go to moderation (see §10)

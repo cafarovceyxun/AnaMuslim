@@ -43,11 +43,11 @@ import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_right
 import com.cafarovceyxun.anamuslim.resources.dr_icon_info
 import com.cafarovceyxun.anamuslim.resources.dr_madina_old
 import com.cafarovceyxun.anamuslim.resources.dr_makkah_old
+import com.cafarovceyxun.anamuslim.resources.hadithLinksChip
 import com.cafarovceyxun.anamuslim.resources.strChapInfoSeeMore
 import com.cafarovceyxun.anamuslim.resources.strLabelOrder
 import com.cafarovceyxun.anamuslim.resources.strLabelSurah
 import com.cafarovceyxun.anamuslim.resources.strTitleChapInfoRukus
-import com.cafarovceyxun.anamuslim.resources.strTitleChapInfoVerses
 import com.cafarovceyxun.anamuslim.resources.strTitleMadani
 import com.cafarovceyxun.anamuslim.resources.strTitleMakki
 import com.cafarovceyxun.anamuslim.compose.theme.LegacyColors
@@ -57,6 +57,7 @@ import com.cafarovceyxun.anamuslim.compose.utils.formatNumber
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.db.entities.quran.RevelationType
 import com.cafarovceyxun.anamuslim.db.relations.SurahWithLocalizations
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithVerseLinks
 import com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -78,6 +79,7 @@ fun ChapterInfoCard(chapterNo: Int) {
     val swl = _swl ?: return
 
     var expanded by remember(chapterNo) { mutableStateOf(false) }
+    val hadithCount = rememberHadithVerseLinks().countForChapter(chapterNo)
 
     val isMeccan = swl.surah.revelationType == RevelationType.meccan
     val title = stringResource(Res.string.strLabelSurah, swl.getCurrentName())
@@ -116,12 +118,18 @@ fun ChapterInfoCard(chapterNo: Int) {
                         tint = colorScheme.primary,
                         modifier = Modifier.size(22.dp),
                     )
-                    Text(
-                        text = title,
-                        style = typography.titleSmall,
-                        color = colorScheme.onSurface,
+                    Column(
                         modifier = Modifier.weight(1f, fill = false),
-                    )
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(text = title, style = typography.titleSmall, color = colorScheme.onSurface)
+                        // Boş sətir yerini saxlayır: məlumat gələndə altdakı ayələr tərpənməsin.
+                        Text(
+                            text = surahSpanText(chapterNo).orEmpty(),
+                            style = typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Icon(
                     painter = painterResource(Res.drawable.dr_icon_chevron_right),
@@ -170,10 +178,6 @@ fun ChapterInfoCard(chapterNo: Int) {
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             ChapterInfoStatChip(
-                                text = stringResource(Res.string.strTitleChapInfoVerses) + ": " +
-                                        appLocale.numeralSystem.formatNumber(swl.surah.ayahCount),
-                            )
-                            ChapterInfoStatChip(
                                 text = stringResource(Res.string.strTitleChapInfoRukus) + ": " +
                                         appLocale.numeralSystem.formatNumber(swl.surah.rukusCount),
                             )
@@ -181,6 +185,14 @@ fun ChapterInfoCard(chapterNo: Int) {
                                 text = stringResource(Res.string.strLabelOrder) + ": " +
                                         appLocale.numeralSystem.formatNumber(swl.surah.revelationOrder),
                             )
+                            if (hadithCount > 0) {
+                                ChapterInfoStatChip(
+                                    text = stringResource(
+                                        Res.string.hadithLinksChip,
+                                        appLocale.numeralSystem.formatNumber(hadithCount),
+                                    ),
+                                )
+                            }
                         }
 
                         Text(

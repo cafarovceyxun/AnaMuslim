@@ -112,6 +112,9 @@ fun TextSearchResults(
                         Res.string.noResults
                 ),
                 style = typography.labelLarge,
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
             )
         }
 

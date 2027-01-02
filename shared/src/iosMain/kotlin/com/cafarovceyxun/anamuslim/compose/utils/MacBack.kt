@@ -5,13 +5,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.backhandler.LocalCompatNavigationEventDispatcherOwner
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.cafarovceyxun.anamuslim.compose.navigation.AppDestination
 
 /**
@@ -56,17 +55,15 @@ object MacBack {
 /**
  * Publishes the composition's back action to [MacBack] for as long as the nav host is alive.
  *
- * [LocalCompatNavigationEventDispatcherOwner] is the dispatcher Compose Multiplatform's own
+ * [LocalNavigationEventDispatcherOwner] is the dispatcher Compose Multiplatform's own
  * `BackHandler` registers on, which is why feeding it a [DirectNavigationEventInput] — the API
  * androidx.navigationevent publishes for custom back inputs — reproduces a system back press rather
- * than only popping the graph. It is marked internal to compose-ui, so the binding keeps a
- * `popBackStack` fallback: if a future Compose version drops the local, back still works, it just
- * stops respecting the handlers in front of it.
+ * than only popping the graph. Where nothing provides an owner the binding falls back to
+ * `popBackStack`: back still works, it just stops respecting the handlers in front of it.
  */
-@OptIn(InternalComposeUiApi::class)
 @Composable
 fun BindMacBackGestures(navController: NavHostController) {
-    val dispatcher = LocalCompatNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     val input = remember { DirectNavigationEventInput() }
 
     DisposableEffect(dispatcher, navController) {

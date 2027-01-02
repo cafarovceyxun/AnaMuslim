@@ -22,12 +22,12 @@ object Log {
         FileUtils.createPath(AppUtils.BASE_APP_LOG_DATA_DIR, "suppressed_errors")
     )
 
-    fun getLastCrashLog(ctx: Context): String? {
+    fun getLastCrashLog(ctx: Context): CrashLog? {
         val filename = SPLog.getLastCrashLogFilename(ctx) ?: return null
         val file = File(CRASH_LOGS_DIR, filename)
         if (file.length() == 0L) return null
 
-        return file.readText()
+        return CrashLog(stackTrace = file.readText(), atMillis = file.lastModified())
     }
 
     @JvmStatic

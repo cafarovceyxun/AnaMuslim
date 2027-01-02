@@ -57,6 +57,7 @@ kotlin {
             // Alt panelin bulanıq fonu. `api`: hər iki host `HazeState`-i özü yaradıb ekran qrafına
             // (`hazeSource`) və panelə verir.
             api(libs.haze)
+            implementation(libs.haze.blur)
             // Lottie (yalnız `LottieIcon` arxasında).
             implementation(libs.compottie)
             // DataStore KMP
@@ -119,6 +120,7 @@ kotlin {
             // Custom back input for the Mac build (see MacBack.kt); transitive through
             // compose-ui-backhandler, declared explicitly because iosMain compiles against it.
             implementation(libs.androidx.navigationevent)
+            implementation(libs.androidx.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

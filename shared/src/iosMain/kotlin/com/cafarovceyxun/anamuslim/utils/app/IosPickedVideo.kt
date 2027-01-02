@@ -3,11 +3,7 @@ package com.cafarovceyxun.anamuslim.utils.app
 import com.cafarovceyxun.anamuslim.utils.AppLogger
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import platform.AVFoundation.AVAssetImageGenerator
 import platform.AVFoundation.AVAssetTrack
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVURLAsset
@@ -15,20 +11,15 @@ import platform.AVFoundation.duration
 import platform.AVFoundation.naturalSize
 import platform.AVFoundation.preferredTransform
 import platform.AVFoundation.tracksWithMediaType
-import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectApplyAffineTransform
 import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGSizeMake
 import platform.CoreMedia.CMTimeGetSeconds
-import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
 import platform.Foundation.dataWithContentsOfURL
-import platform.UIKit.UIImage
-import platform.UIKit.UIImageJPEGRepresentation
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
@@ -47,24 +38,7 @@ internal class IosPickedVideo private constructor(
     override val playbackUrl: String = file.absoluteString.orEmpty()
 
     override suspend fun thumbnails(count: Int, maxHeightPx: Int): List<ByteArray> =
-        withContext(Dispatchers.IO) {
-            val generator = AVAssetImageGenerator(asset = AVURLAsset(uRL = file, options = null)).apply {
-                appliesPreferredTrackTransform = true
-                maximumSize = CGSizeMake(maxHeightPx * 2.0, maxHeightPx.toDouble())
-            }
-            (0 until count).mapNotNull { index ->
-                val seconds = durationMillis / 1000.0 * (2 * index + 1) / (2 * count)
-                val image = generator.copyCGImageAtTime(
-                    requestedTime = CMTimeMakeWithSeconds(seconds, preferredTimescale = 600),
-                    actualTime = null,
-                    error = null,
-                ) ?: return@mapNotNull null
-                // `copy…` +1 qaytarır.
-                val jpeg = UIImageJPEGRepresentation(UIImage.imageWithCGImage(image), THUMBNAIL_QUALITY)
-                CGImageRelease(image)
-                jpeg?.toByteArray()
-            }
-        }
+        videoFrames(playbackUrl, count, maxHeightPx)
 
     override suspend fun export(edit: VideoEdit, onProgress: (Float) -> Unit): MediaPickResult {
         val output = NSURL.fileURLWithPath(
@@ -116,7 +90,6 @@ internal class IosPickedVideo private constructor(
             return IosPickedVideo(file, (seconds * 1000).toLong(), width, height)
         }
 
-        private const val THUMBNAIL_QUALITY = 0.8
         private const val TAG = "IosPickedVideo"
     }
 }

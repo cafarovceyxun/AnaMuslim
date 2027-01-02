@@ -51,7 +51,12 @@ Cənnət kitabında Əbu Bəkr/Ömər/Osman ortaq hədisləri bir alt-babda saxl
 `text_ar`-ın əvvəlindən çıxarıldı, `c7ce5` bab nömrələri ardıcıl oldu (3997 sətir).
 Hesabat və açıq qalanlar: `docs/hadith/HADITH_AUDIT_2026-11-13.md`.
 
-**Son dəyişiklik: 2026-12-30 (İman bələdçisi, Oracle + ehtiyat)** — `iman_evidence` cədvəli, `fasting_evidence`-in eynisi.
+**Son dəyişiklik: 2026-12-31 (hədis–ayə bağları, Oracle + ehtiyat)** — `hadith_verse_link` cədvəli: hədisin hansı ayəyə və ya surəyə
+aid olduğu. Dolğu 1394 sətir, 835 hədis, 756 ayə, 94 surə; bağ yalnız mətnin özündən çıxır (istinad, ayə sitatı, müəllifin babı).
+Ehtiyata yalnız cədvəl tətbiq olundu, sətirləri gecəlik köçürmə aparır. Eyni gün `chapter-info` bucket-inə az, ru və tr mətnləri (342 fayl) yükləndi.
+Skriptlər: `tools/hadith-links/`, `tools/chapter-info/`.
+
+**2026-12-30 (İman bələdçisi, Oracle + ehtiyat)** — `iman_evidence` cədvəli, `fasting_evidence`-in eynisi.
 Dolğu 157 sətir (81 hədis, 76 ayə parçası), 105 mövzu (`ImanTopic`): Muheymin 1-ci cild «İman kitabı», Səbilur-Rəşad «İman
 kitabı», Muheyminin ayrıca «Tövhid kitabı»nın hədisləri (tətbiqdə yoxdur, dəlillər eyni hədisin cildlərdəki sətrinə bağlıdır)
 və Quran. Ehtiyata yalnız cədvəl tətbiq olundu. Skriptlər və yoxlama: `tools/iman-content/`.
@@ -86,6 +91,13 @@ yalnız bu ikisini oxuyur (`AppUpdateChecker` → `decideUpdate`); admin onları
   al → Google Play-dən qur» ekranını göstərir, çünki quraşdırılmış APK-ların düyməsi Play-i aça bilmir. Play imzası
   fərqlidir, ona görə istifadəçi APK-nı silməlidir. `apk` bucket-indəki `anamuslim-202612154.apk`-nı silmə.
   Eyni gün iOS-da 2026.12.15 (build 99) dərc olundu, minimum 99.
+- ⚠️ **`android`-də yeni build dərc edəndə köhnə sətri geri qaytar (2026-12-31):** 2026.11.15 APK-sı endirəcəyi faylın
+  adını `app_releases.android.latest_version`-dən qurur, bucket-dəki son APK isə 202612154-dür. Trigger sətri yeni Play
+  nömrəsinə qaldırsa həmin istifadəçi 404 alır və məcburi ekranda qalır. Ona görə 202612301 dərc olunanda sətir eyni
+  tranzaksiyada 202612154-də saxlanıldı. `android`-in build və ya siyasət sətrinə hər yazı (paneldən də) trigger-i yenidən
+  işlədir — sonra yoxla. iOS-da belə bağ yoxdur.
+- **2026-12-31:** 2026.12.30 dərc olundu (`android` 202612301, `ios` 102), beş dildə yeniliklər mətni ilə, **istəyə bağlı**:
+  minimumlar dəyişmədi (202612154 / 99).
 - Ehtiyata köçürmə `session_replication_role = replica` ilə gedir — trigger-lər orada işləmir, `app_releases`
   Oracle-dan hazır gəlir. `apk` bucket-indən `.sha256` sidecar və `text/plain` mime-i götürüldü (SHA sətirdədir).
 
@@ -286,14 +298,16 @@ yeganə qeydidir.
 | Miqrasiya | Nə etdi |
 |---|---|
 | `zakat_evidence` + `zakat_evidence_seed` (2026-12-30) | Zəkat bələdçisinin dəlil cədvəli: `salah_evidence` ilə eyni forma, CHECK, indeks, trigger, grant və iki RLS siyasəti (admin şərti `salah_evidence_write_admin`-dən `pg_get_expr` ilə); `kind` yalnız `evidence`/`dhikr`. Dolğu: 72 sətir, 42 mövzu. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
+| `hadith_verse_link` + seed (2026-12-31) | hədis ↔ ayə/surə bağları (`tools/hadith-links/migration.sql`). `hadith(id)`-ə `on delete cascade`; forma CHECK-i `case` ilə (`surah`-da ayə boşdur, qalanında məcburidir); unikal indeks `(hadith_id, chapter_no, coalesce(verse_no,0), coalesce(verse_end,0))`; oxu hamıya, yazma admin (şərt `salah_evidence_write_admin`-dən). Dolğu 1394 sətir, `created_by is null`. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
 | `iman_evidence` + seed (2026-12-30) | İman bələdçisinin dəlil cədvəli: `fasting_evidence` ilə eyni forma və hüquqlar. Dolğu: 157 sətir, 105 mövzu, md5 157/157. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
 | `fasting_evidence` + seed (2026-12-30) | Oruc bələdçisinin dəlil cədvəli: `zakat_evidence` ilə eyni forma və hüquqlar. Dolğu: 95 sətir, 61 mövzu, md5 95/95. Cədvəl Oracle + Frankfurt, seed yalnız Oracle |
 | `apk_bucket_sha256` (2026-12-15) | `apk` bucket-inin `allowed_mime_types`-ına `text/plain` əlavə olundu: hər APK-nın yanında `anamuslim-<versionCode>.apk.sha256` (64 hex) durur — `ApkStorage.upload` yazır, `SelfUpdater` endirmədən sonra yoxlayır, `deleteAllExcept` cütlükdə saxlayır/silir. Yalnız Oracle. **Eyni gün geri alındı** — SHA `app_builds.apk_sha256`-ya köçdü, sidecar silindi, mime yenə yalnız APK |
 | `db_backup_paging` (2026-12-15) | `db-backup` Edge Function: `offset`/`limit` sonlu rəqəm deyilsə default-a düşür (`pageNumber`); əvvəl `"abc"`/`null` SQL-ə NaN/null kimi gedirdi, `limit null` isə bütün cədvəl deməkdir. Repo nüsxəsi `supabase/functions/db-backup/index.ts` serverdəki ilə eynidir. Yalnız Oracle |
 | `inventory_bucket` (2026-12-14) | public `inventory` Storage bucket-i (siyasətsiz, 50 MB). Üçüncü tərəf yükləmələrinin güzgüsü: `alfaazplus/atlas/<skript>/6x.zip` + `alfaazplus/wbw_timings/wbw_a1.json.gz` (`AlfaazPlus/QuranAppInventory` GitHub reposundan, ≈5.5 MB) və `wbw_a1/v1/<NNN>.webm` (sözbəsöz surə səsləri, `dabatase/wbw_a1` release-indən, 114 fayl, ≈504 MB). Tətbiq əvvəl buradan oxuyur, alınmasa orijinala keçir (`InventoryMirror`). Tək söz klipləri (`audio.qurancdn.com`) güzgülənmir. Doldurmaq: `tools/inventory/mirror.py bucket|publish|verify`. Yalnız Oracle |
-| `chapter_info_bucket` (2026-12-14) | public `chapter-info` Storage bucket-i (siyasətsiz, `wbw`/`tts` kimi; 1 MB, yalnız `application/json`). İçində `api.alfaazplus.com`-un surə məlumatının güzgüsü: `v1/<en|ar>/<1..114>.json` (228 fayl, upstream cavabı ilə eyni forma, `language_code` doldurulub). Səbəb: upstream Azərbaycandan TLS anında kəsilir. Tətbiq əvvəl buradan oxuyur, alınmasa upstream-ə düşür (`ChapterInfoApi`). Doldurmaq/yeniləmək: `tools/chapter-info/mirror.py bucket|publish|verify` (upstream serverdən çəkilir). Yalnız Oracle |
+| `chapter_info_bucket` (2026-12-14) | public `chapter-info` Storage bucket-i (siyasətsiz, `wbw`/`tts` kimi; 1 MB, yalnız `application/json`). İçində `api.alfaazplus.com`-un surə məlumatının güzgüsü: `v1/<en|ar>/<1..114>.json` (228 fayl, upstream cavabı ilə eyni forma, `language_code` doldurulub) və öz tərcümələrimiz `v1/<az|ru|tr>/<1..114>.json` (342 fayl, 2026-12-31; mətnlər `tools/chapter-info/text/`, qurulması `translate.py`, yüklənməsi `mirror.py translations`). Səbəb: upstream Azərbaycandan TLS anında kəsilir. Tətbiq əvvəl buradan oxuyur, alınmasa upstream-ə düşür (`ChapterInfoApi`). Doldurmaq/yeniləmək: `tools/chapter-info/mirror.py bucket|publish|verify` (upstream serverdən çəkilir). Yalnız Oracle |
 | `tts_bucket` (2026-11-13) | public `tts` Storage bucket-i (siyasətsiz — oxu public URL ilə hamıya, yazma yalnız service_role, `wbw` kimi), `insert into storage.buckets (id, name, public) values ('tts','tts',true)`. İçində hədisləri cihazda səsləndirən Piper modeli: `az-v1/` (11 fayl, ≈64 MB). Serverin `FILE_SIZE_LIMIT`-i 50 MB-dır, ona görə `model.onnx` 32 MiB-lıq hissələrlə (`az-v1.onnx.000/.001`) saxlanır, tətbiq birləşdirir (`OfflineVoiceModel`). Yükləmə: `tools/tts/voice/export_sherpa.py upload`. Yalnız Oracle — Frankfurt ehtiyatında yoxdur |
 | `suggestion_images_story_second_admin` (2026-11-11) | `story_announcement` iki adminə açıqdır (şərt `lunar_announcement_write_admin`-dən kopyalanıb), mediasının getdiyi `suggestion-images` bucket-i isə yalnız birinə — ikinci admin hekayə sətrini yaza bilir, şəkil/videonu yox. `suggestion_images_insert/update/delete_admin` siyasətlərinə ikinci qol əlavə olundu: `name like 'story-%'` **və** `story_announcement_write_admin` şərti. Təklif şəkilləri (`feature-…`) əvvəlki kimi yalnız birinci adminindir. Şərtlər `pg_get_expr` ilə mövcud siyasətlərdən yığılır (e-poçt miqrasiyada yoxdur). Oracle-da psql ilə, Frankfurt ehtiyatında `apply_migration` ilə. Sınaq (`begin; … rollback;`): ikinci admin `story-…` yükləyir və silir, `feature-…` 42501 alır; birinci admin hər ikisini; yad hesab heç birini. ⚠️ Prefiks `StoryMediaStorage`-ın `namePrefix = "story"`-sinə bağlıdır — onu dəyişsən siyasəti də dəyiş |
+| `prune_lunar_story_posters` (2027-01-02) | `prune_lunar_announcements()` videonun qapağını (`media[].poster`) da silir; əvvəl yalnız `url`-ə baxırdı və qapaq bucket-də sahibsiz qalardı. Gövdə mövcud funksiyadan oxunub bir sətri əvəz olunur (e-poçt miqrasiyada yoxdur). Sınaq (`begin; … rollback;`): 13 aylıq elanın videosu, qapağı və şəkli silinir, 11 aylığınkı qalır. Oracle-da psql ilə, Frankfurt ehtiyatında `apply_migration` ilə. |
 | `prune_lunar_allow_storage_delete` (2026-11-11) | `prune_lunar_announcements()` self-host-da **hər çağırışda 403** verirdi: Storage-ın `protect_objects_delete` trigger-i SQL ilə `storage.objects` silməsini bloklayır (42501) və **statement səviyyəlidir** — silinəsi sətir olmasa da işə düşür, ona görə 12 aydan köhnə elan olmadığı halda da funksiya yıxılırdı (admin elan yayımlayanda 3 dəfədən 3-ü). İndi funksiya silmədən əvvəl `set_config('storage.allow_delete_query', 'true', true)` qoyur, sonra bağlayır. Admin siyahısı köhnə gövdədən oxunur (e-poçt miqrasiyada yoxdur). Oracle-da psql ilə, Frankfurt ehtiyatında `apply_migration` ilə. Sınaq: `begin; … rollback;` içində elan «köhnəldilib» admin kimi çağırıldı → 1 elan + 1 fayl sətri silindi, yad hesab `forbidden` aldı. ⚠️ SQL silməsi yalnız **metadata sətrini** götürür — fayl diskdə (`/opt/supabase/volumes/storage`) yetim qalır; ildə ~12 şəkil olduğu üçün qəbul edilib |
 | `suggestion_reports` (2026-10-17) | ictimai təklifə anonim **şikayət** (App Review 1.2 — «təhqiramiz məzmunu bildirmə yolu»): `suggestion_reports` cədvəli (FK `suggestions.id` **`on delete cascade`**, `reason ∈ offensive/spam/other`, `status ∈ pending/dismissed`), admin-only RLS (şərt `suggestions_write_admin`-dən `pg_get_expr` ilə kopyalanır), aqreqat view `suggestion_report_summary` (`security_invoker`, yalnız `authenticated`) və `report_suggestion(p_suggestion_id, p_reason)` RPC-si (`SECURITY DEFINER`, anon+authenticated). Əvvəl `begin; … rollback;` içində anon/redaktor/admin rolları ilə sınandı. Oracle + Frankfurt (ehtiyatda SQL Editor ilə; grant, RLS şərti və RPC Oracle ilə tutuşduruldu) |
 | `quran_wbw_az` (2026-10-15) | azərbaycanca sözbəsöz: `quran_wbw_az` (surə, ayə, `word_index` PK; `arabic`, `gloss`, `transliteration`, `status ∈ ok/stale`, `source_md5`), oxu hamıya, yeniləmə admin, insert/delete yalnız `postgres`; `mark_wbw_az_stale()` trigger-i (`SECURITY DEFINER`, execute geri alınıb) və public `wbw` bucket-i (paket + öz manifest). Yalnız Oracle — tətbiq paketi storage-dan endirir, cədvəli oxumur. Skript: `tools/wbw-az/migration.sql` |
@@ -379,7 +393,8 @@ yeganə qeydidir.
 | `hadith_chapter` | 99 | bab |
 | `hadith_edits` | 1635 | redaktor təklifləri (moderasiya); 2026-12-07: hamısı `muheymin-audit` gözləyən təklifləri |
 | `hadith_sub_chapter` | 61 | alt-bab |
-| `hadith_volume` | 2 | cild |
+| `hadith_verse_link` | 1394 | **hədis ↔ ayə/surə bağları**; `kind`: `revelation` (nazil olması) / `quote` (ayə keçir) / `chapter` (müəllifin babı) / `surah` (bütöv surə, `verse_no` boş). `is_repeat` = başqa yerdəki təkrar, siyahıda göstərilmir. `created_by is null` = generatorun sətri. Oxu hamıya, yazma yalnız admin |
+| `hadith_volume` | 2 | cild; sıra sütunu yoxdur, tətbiq slug ilə düzür, Səbilur-Rəşad (`sr1`) həmişə birincidir (`HadithDao.VOLUMES_IN_ORDER`) |
 | `quran_edits` | 0 | tərcümə təklifləri — **2026-08-01-də boşdur** (07-27-dəki 34 gözləyən təklifi admin özü emal edib) |
 | `quran_translations_data` | 6236 | **əsas tərcümə cədvəli** — bir sətirdə iki tərcümə (`text` və `text_alt`) |
 | `quran_translation_books` | 2 | **tərcümə kataloqu** — hansı kitab var, hansı sütundadır, hamıya açıqdırmı; oxu hamıya, yazma admin |
@@ -443,6 +458,11 @@ hadith_chapter          slug text NN (PK) · book_slug text · chapter_no int NN
                         updated_at timestamptz = now() · name_ar text · name_tr text
 hadith_sub_chapter      slug text NN (PK) · chapter_slug text · sub_chapter_no int NN · name text NN
                         updated_at timestamptz = now() · name_ar text · name_tr text
+
+hadith_verse_link       id bigint NN identity (PK) · hadith_id bigint NN (FK → hadith.id, CASCADE)
+                        chapter_no int NN · verse_no int · verse_end int · kind text NN
+                        is_repeat bool NN = false · created_by uuid = auth.uid() (FK → auth.users.id, SET NULL)
+                        created_at timestamptz NN = now()
 
 hadith_edits            id bigint NN = nextval('hadith_edits_id_seq') · hadith_id bigint
                         chapter_slug text · sub_chapter_slug text · hadith_no int
@@ -558,6 +578,10 @@ suggestions             id bigint NN (identity) · body text NN · category text
                         platform text NN = 'all' · min_app_version text
                         created_at timestamptz NN = now() · updated_at timestamptz NN = now()
                         ℹ️ `media` = `[{"url": "...", "type": "image"|"video"}]`, sıra hekayədəki sıradır.
+                           Videoda əlavə olaraq `poster` (qapağın linki, eyni bucket) və `poster_auto`
+                           (`false` = admin seçib) ola bilər (2027-01-02). Köhnə videolarda yoxdur, onda
+                           kadrı cihaz özü çıxarır. Üç cədvəldə də eynidir. Klient slaydı siləndə
+                           qapağı da silir, `prune_lunar_announcements()` da (2027-01-02).
                            Linklər `suggestion-images` bucket-indəndir. CHECK: massiv olmalıdır.
                            Yalnız admin yazır; istifadəçi təklifinə media qoşma yolu qəsdən yoxdur.
                         ℹ️ `note` hekayədə mətnin üstündə görünən **ictimai** admin qeydidir —
@@ -1019,13 +1043,14 @@ lunar_announcement      SELECT anon,authenticated: true
 suggestions             SELECT anon,authenticated: true
                         ALL authenticated: email = admin        ← yazma yalnız admin
 dua_category,           SELECT anon,authenticated: true
-dua_subcategory, dua,   ALL authenticated: email = admin     ← `<cədvəl>_write_admin` (yeddisində eyni)
+dua_subcategory, dua,   ALL authenticated: email = admin     ← `<cədvəl>_write_admin` (hamısında eyni)
 asma_evidence,          ⚠️ 2026-10-07-yə qədər burada «sahibkarlıq» modeli idi (`created_by = auth.uid()
 hajj_evidence,             OR admin`): istənilən daxil olmuş hesab öz sətrini moderasiyasız yayımlaya
 salah_evidence,            bilirdi. Dini məzmun üçün bu, hədis/tərcümə moderasiyasını yan keçən yol idi —
 zakat_evidence,            yazma admin-only edildi. `created_by` sütunu qalır (`default auth.uid()`).
 fasting_evidence,
-iman_evidence
+iman_evidence,
+hadith_verse_link
 asma_auto_hidden        SELECT anon,authenticated: true
                         ALL authenticated: admin (asma_name ilə eyni predikat)
 asma_name               SELECT anon,authenticated: true
@@ -1408,6 +1433,20 @@ sıfırdırsa istifadəçiyə bildiriş göstərilir (`strMsgEditActionBlocked`)
 - **İzahlar kodda (`FastingGuideContent`), dəlillər bazada** — `FastingTopic.key` dəyişsə dəlillər qopar.
 - Qəza sayğacı (`fasting.qada_days`) yalnız cihazdadır, serverə getmir; ehtiyat nüsxə faylına düşür.
 - Fitrə ayrıca yazılmayıb: sətir Zəkat bələdçisinin fitrə səhifəsini açır.
+
+### Hədis–ayə bağları (2026-12-31)
+
+| | |
+|---|---|
+| Yüklənməsi | hədis kitabxanası ilə birlikdə (`HadithSyncEngine`); hədislər var, bağlar yoxdursa bir dəfə ayrıca (`HadithVerseLinks.ensureLoaded`) |
+| Yaddaş | `HadithDatabase` v6 → `hadith_verse_links`; yalnız cihazda olan hədislərin bağları oxunur (JOIN) |
+| Ayədə | tərcümənin altındakı «Hədislər: N» çipi (`VerseHadithsChip`, kart və kitab görünüşündə eyni) və ayə menyusu → `LinkedHadithsSheet` |
+| Surədə | surə kartındakı say, «Surə haqqında» səhifəsinin aşağı zolağı |
+| Hədisdə | hədisin altındakı ayə çipləri (`LinkedVerseChips`, kart və kitab görünüşündə) |
+
+- **Bağ bazada əl ilə düzəldilmir** — generatorun siyahısında düzəlir (`tools/hadith-links/README.md`), yoxsa növbəti seed onu geri
+  qaytarar. Adminin öz sətri `created_by` ilə fərqlənir və seed ona toxunmur.
+- Resurs versiyası artırılmayanda köhnə istifadəçidə bağlar ilk açılışda ayrıca yüklənir, hədislərin özü yenidən endirilmir.
 
 ### İman bələdçisi (2026-12-30)
 

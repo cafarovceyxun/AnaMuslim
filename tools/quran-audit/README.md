@@ -78,10 +78,4 @@ az nömrə yoxdur; 6:104-ün səbəbindən də «yetim rəqəm» ifadəsi çıxa
 
 ## Sayt (duzelis.cafarovceyxun.com)
 
-`python3 site_from_db.py deploy` — gözləyən təklifləri birbaşa `quran_edits`-dən çəkir (bir ayə = bir kart: hazırkı
-mətn ↔ təklif, səbəb, ərəbcə), `site/template.html` şablonu ilə qurur, serverdəki səhifəni yedəkləyib əvəzləyir.
-**Avtomatikdir (2026-10-24):** serverdə `duzelis-refresh.timer` hər 5 dəqiqədən bir `/opt/duzelis/site_from_db.py
-refresh` işlədir — təkliflər dəyişməyibsə heç nə yazmır, dəyişibsə səhifəni yenidən qurur. Brauzer cədvəli birbaşa
-oxuya bilmir (`quran_edits` yalnız daxil olmuşlara açıqdır). Skripti və ya şablonu dəyişəndə `python3 site_from_db.py
-install` ilə serverdəki nüsxəni yenilə. `build` yalnız `site/out/index.html` yazır. Söndürmək:
-`sudo systemctl disable --now duzelis-refresh.timer`.
+Saytın generatoru və şablonu bu repoda deyil (2027-01-02-dən).

@@ -17,15 +17,17 @@ import kotlinx.coroutines.CancellationException
  * `v1/<lang>/<surah>.json`, same shape as the upstream response) is filled from the server by
  * `tools/chapter-info/mirror.py`.
  *
- * Upstream only has [MIRRORED_LANGUAGES] — anything else returns English there too — so other app
- * languages map to English here rather than asking for a file that does not exist.
+ * Upstream has only [UPSTREAM_LANGUAGES] and answers any other language in English. The remaining app
+ * languages are our own translations of that text (`tools/chapter-info/translate.py`) and live in the mirror
+ * alone, so for them a failed download is an error, never a silent English copy cached under the wrong language.
  */
 object ChapterInfoApi {
     private const val TAG = "ChapterInfoApi"
     private const val BUCKET = "chapter-info"
     private const val VERSION = "v1"
 
-    val MIRRORED_LANGUAGES = setOf("en", "ar")
+    private val UPSTREAM_LANGUAGES = setOf("en", "ar")
+    val MIRRORED_LANGUAGES = UPSTREAM_LANGUAGES + setOf("az", "ru", "tr")
 
     fun mirroredLanguage(language: String): String =
         if (language in MIRRORED_LANGUAGES) language else "en"
@@ -37,6 +39,7 @@ object ChapterInfoApi {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (lang !in UPSTREAM_LANGUAGES) throw e
             AppLogger.d(TAG, "mirror unavailable for $lang/$chapterNo, trying upstream: ${e.message}")
             val upstream = AlfaazPlusApi.getChapterInfo(chapterNo, lang, null)
             // Upstream always leaves `language_code` null; the page takes its text direction from it.

@@ -48,7 +48,7 @@ import platform.posix.memcpy
  */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun rememberPlatformMediaPicker(onResult: (PlatformMediaPick) -> Unit): (() -> Unit)? {
+internal actual fun rememberPlatformMediaPicker(imagesOnly: Boolean, onResult: (PlatformMediaPick) -> Unit): (() -> Unit)? {
     val currentOnResult by rememberUpdatedState(onResult)
 
     // PHPickerViewController.delegate zəif referansdır: delegate-i burada saxlamasaq seçici
@@ -61,16 +61,20 @@ internal actual fun rememberPlatformMediaPicker(onResult: (PlatformMediaPick) ->
         onDispose { delegate.detach() }
     }
 
-    return remember(delegate) {
+    return remember(delegate, imagesOnly) {
         {
             val root = UIApplication.sharedApplication.keyWindow?.rootViewController
             if (root == null) {
                 AppLogger.d(TAG, "No root view controller to present from")
             } else {
                 val configuration = PHPickerConfiguration().apply {
-                    filter = PHPickerFilter.anyFilterMatchingSubfilters(
-                        listOf(PHPickerFilter.imagesFilter(), PHPickerFilter.videosFilter()),
-                    )
+                    filter = if (imagesOnly) {
+                        PHPickerFilter.imagesFilter()
+                    } else {
+                        PHPickerFilter.anyFilterMatchingSubfilters(
+                            listOf(PHPickerFilter.imagesFilter(), PHPickerFilter.videosFilter()),
+                        )
+                    }
                     selectionLimit = 1
                 }
 

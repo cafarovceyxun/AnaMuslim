@@ -39,6 +39,7 @@ import com.cafarovceyxun.anamuslim.resources.dr_icon_info
 import com.cafarovceyxun.anamuslim.resources.salahFromHadith
 import com.cafarovceyxun.anamuslim.resources.salahNoEvidence
 import com.cafarovceyxun.anamuslim.resources.salahWomenNote
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.salah.RuleMark
 import com.cafarovceyxun.anamuslim.utils.salah.RuleRow
 import com.cafarovceyxun.anamuslim.utils.salah.SalahTopic
@@ -124,7 +125,7 @@ internal fun EvidenceQuote(
                 modifier = Modifier.padding(end = 10.dp),
             )
             Text(
-                item.text_ar,
+                item.displayArabic,
                 style = arabicStyle(if (compact) 17 else 19),
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(end = 10.dp),

@@ -457,6 +457,18 @@
     <string name="tajweedColors">Tecvid renkleri</string>
     <string name="similarVerses">Benzer ayetler</string>
     <string name="noSimilarVerses">Bu ayet için benzer ayet yok.</string>
+    <string name="hadithLinksOption">Hadisler</string>
+    <string name="hadithLinksNone">Bu ayetle ilgili hadis yok.</string>
+    <string name="hadithLinksVerseTitle">Bu ayetle ilgili hadisler</string>
+    <string name="hadithLinksSurahTitle">Bu sureyle ilgili hadisler</string>
+    <string name="hadithLinksCount">%1$s · %2$s hadis</string>
+    <string name="hadithLinksChip">Hadisler: %1$s</string>
+    <string name="hadithLinkRevelation">Nüzulü hakkında</string>
+    <string name="hadithLinkQuote">Ayetin geçtiği hadisler</string>
+    <string name="hadithLinkChapter">Kitapta bu ayetin babında</string>
+    <string name="hadithLinkSurah">Sure hakkında</string>
+    <string name="hadithLinksByVerse">Ayetlere göre</string>
+    <string name="hadithLinkedVerses">İlgili ayetler</string>
     <string name="countSimilarVerses">%1$s için %2$d benzer ayet var</string>
     <string name="similarVerseRowMeta">%1$d% eşleşme · skor %2$d</string>
     <string name="moreOptions">Daha fazla seçenek</string>
@@ -1142,7 +1154,7 @@
     <string name="dayMarkLastThird">Son üçte bir</string>
     <string name="dayMarkMidnightFull">Gecenin yarısı</string>
     <string name="dayMarkLastThirdFull">Gecenin son üçte biri</string>
-    <string name="dayMarkDuhaBody">Nebi, Ebu Hureyre\'ye iki rekât Duha namazını vasiyet etti (No: 527)</string>
+    <string name="dayMarkDuhaBody">Nebi, Ebu Hureyre'ye iki rekât Duha namazını vasiyet etti (No: 527)</string>
     <string name="dayMarkMidnightBody">Davud gecenin yarısını uyur, üçte birini namaz kılar, altıda birini uyurdu (No: 543)</string>
     <string name="dayMarkLastThirdBody">Rabbimiz her gece, gecenin son üçte biri kaldığında dünya semasına iner ve der ki: «Bana dua eden kim var, kabul edeyim?» (No: 2850)</string>
     <string name="duhaStartTitle">Başlangıç</string>
@@ -1155,21 +1167,21 @@
     <string name="fajrAlertNearBody">Fecir vakti: %1$s</string>
     <string name="fajrAlertMinutesTitle">Fecre kala</string>
     <string name="hijriAtSunsetTitle">Hicri gün güneş batınca değişsin</string>
-    <string name="hijriAtSunsetSubtitle">Kapalıyken tarih gece 00:00\'da değişir</string>
+    <string name="hijriAtSunsetSubtitle">Kapalıyken tarih gece 00:00'da değişir</string>
     <string name="lunarCalendarTitle">Kameri takvim</string>
     <string name="lunarWeekdays">Pzt,Sal,Çar,Per,Cum,Cmt,Paz</string>
     <string name="lunarOffsetTitle">Gün düzeltmesi</string>
     <string name="lunarOffsetSubtitle">Kameri tarihi ülkene uyacak şekilde ±2 güne kadar kaydır</string>
     <string name="lunarOffsetValue">%1$s gün</string>
     <!-- Kameri ay duyurusu (yönetici) ve hikâyesi -->
-    <string name="lunarStoryStart">Ayın 1\'i: %1$s</string>
+    <string name="lunarStoryStart">Ayın 1'i: %1$s</string>
     <string name="lunarStoryLength">%1$d günlük ay</string>
     <string name="lunarStorySighted">Ay görüldü: %1$s</string>
     <string name="lunarAnnouncementTitle">Kameri ay duyurusu</string>
     <string name="lunarAnnouncementSubtitle">Ayın başlangıcı, uzunluğu ve görülme videosu</string>
     <string name="lunarFieldHijriMonth">Kameri ay</string>
     <string name="lunarFieldHijriYear">Hicri yıl</string>
-    <string name="lunarFieldStartDate">Ayın 1\'i (miladi)</string>
+    <string name="lunarFieldStartDate">Ayın 1'i (miladi)</string>
     <string name="lunarFieldLength">Ay uzunluğu</string>
     <string name="lunarFieldSighted">Görülme zamanı</string>
     <string name="lunarFieldNote">Not (hikâyede görünür)</string>
@@ -1650,6 +1662,19 @@
     <string name="hadithContentLangTurkish">Türkçe</string>
     <string name="hadithContentLangAzerbaijani">Azerbaycanca</string>
 
+    <string name="hadithSourceTitle">Sebîlü'r-Reşâd Hakkında</string>
+    <string name="hadithSourceTranslation">Kitabı Arapçadan Azerbaycancaya yapay zekâ çevirmiş, ardından çeviriyi Arapça metinle karşılaştırarak ikinci kez kontrol etmiştir. Yine de hatalar olabilir. Çeviriden doğabilecek hatalar için hiçbir sorumluluk kabul etmiyoruz. Her hadisin Arapça aslı çevirinin yanında verilmiştir.</string>
+    <string name="hadithSourceTextTitle">Çevirdiğimiz metin</string>
+    <string name="hadithSourceTextBody">İkinci baskı, H. 1441 / M. 2020. Şâmile kütüphanesindeki nota göre kâğıda yalnızca birinci baskı basılmıştır, ikinci baskı ise elektroniktir. Bu yüzden bu baskının basılı PDF'i yoktur. Metni usul.ai sitesinden aldık; 2790 hadisin tamamı sitedeki metinle yeniden karşılaştırılmıştır.</string>
+    <string name="hadithSourcePdfTitle">Kitabın PDF'i</string>
+    <string name="hadithSourcePdfBody">Birinci baskının taramasıdır: Âlemü'l-Kütüb, Beyrut, H. 1413 / M. 1993, üç cilt. PDF, İnternet Arşivi'ndedir; oraya 22 Ocak 2020'de yüklenmiştir. İkinci baskı gözden geçirildiği için PDF'teki hadislerin seçimi ve numaraları uygulamadakinden farklıdır.</string>
+    <string name="hadithSourceOpenPdf">PDF'i aç</string>
+    <string name="hadithSourceEvidence">Kanıtlar</string>
+    <string name="hadithSourceCover">Kapak: kitabın adı ve yazarları</string>
+    <string name="hadithSourceEdition">Künye sayfası: birinci baskı, 1993</string>
+    <string name="hadithSourceShamela">Şâmile'nin ikinci baskı hakkındaki notu</string>
+    <string name="hadithSourceText">Aldığımız metin</string>
+
     <!-- Home screen looks -->
     <string name="homePresetsTitle">Hazır görünümler</string>
     <string name="homePresetStandard">Standart</string>
@@ -1809,6 +1834,11 @@
     <string name="tourVersePlay">Oynat düğmesi tilaveti bu ayetten başlatır</string>
     <string name="tourVerseBookmark">Yer imi ayeti kaydeder, ona not da yazabilirsiniz</string>
     <string name="tourVerseOptions">Üç noktada benzer ayetler ve hata bildirme bulunur</string>
+    <string name="tourLinksTitle">Ayet ve hadis bir arada</string>
+    <string name="tourLinksVerse">Ayetin altındaki «Hadisler» düğmesi onunla ilgili hadisleri gösterir</string>
+    <string name="tourLinksOpen">Hadise dokunun, tamamını orada okuyun</string>
+    <string name="tourLinksBack">Hadis bölümünde hadisin altında ayeti yazar: dokununca ayet açılır</string>
+    <string name="tourLinksSurah">«Sure hakkında» sayfası sureyi seçtiğiniz dilde tanıtır, altında hadisleri vardır</string>
     <string name="tourWordTitle">Her kelimenin anlamı</string>
     <string name="tourWordTap">Arapça kelimeye dokunun: anlamı üstünde açılır. Önce kelime kelime paketini indirin</string>
     <string name="tourWordSheet">Açılan anlama dokunun: kelime ayrıntılı açılır</string>
@@ -1865,6 +1895,7 @@
     <string name="tourChapterHome">Ana ekran</string>
     <string name="tourNavigateTitle">Sureye ve ayete geçiş</string>
     <string name="tourNavigateTabs">Sure, cüz, hizb ve sayfalar ayrı listelerdedir</string>
+    <string name="tourNavigateHold">Sureye basılı tutun: ayet sayısı, sayfaları ve cüzü görünür</string>
     <string name="tourNavigateFilter">Listeyi ad veya numarayla daraltın</string>
     <string name="tourNavigateReader">Okurken üstteki sure adına dokunun: başka sureye veya ayete geçin</string>
     <string name="tourBookTitle">Kitap modu</string>
@@ -1906,4 +1937,12 @@
     <string name="tourTurkishTitle">Hadislerin Türkçe çevirisi</string>
     <string name="tourTurkishChoose">Hadis bölümünün başında dili seçin: Türkçe veya Azerbaycanca</string>
     <string name="tourTurkishNotice">Çeviri yapay zekâ ile yapıldı, hata olabilir. Arapça aslı her hadisin yanındadır</string>
+    <string name="storyCoverTitle">Kapak</string>
+    <string name="storyCoverHint">Videodan bir kare veya bir resim seçin. Kapak seçilmediyse ve hikâyenin metni varsa kapakta metin görünür.</string>
+    <string name="storyCoverFromGallery">Galeriden resim</string>
+    <string name="storyCoverAuto">Videodan otomatik al</string>
+    <string name="storyCoverNoFrames">Videodan kare okunamadı</string>
+    <string name="surahSpanVerses">%1$s ayet</string>
+    <string name="surahSpanPages">Sayfa %1$s</string>
+    <string name="surahSpanJuz">Cüz %1$s</string>
 </resources>

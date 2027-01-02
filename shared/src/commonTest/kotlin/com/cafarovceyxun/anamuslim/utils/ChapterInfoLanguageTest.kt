@@ -30,11 +30,12 @@ class ChapterInfoLanguageTest {
     }
 
     @Test
-    fun onlyMirroredLanguagesAreRequested() {
-        // Upstream (and our mirror) hold only English and Arabic; az/tr/ru read English.
-        assertEquals("ar", ChapterInfoApi.mirroredLanguage("ar"))
-        assertEquals("en", ChapterInfoApi.mirroredLanguage("en"))
-        listOf("az", "tr", "ru", "pt-br").forEach {
+    fun everyAppLanguageHasItsOwnText() {
+        listOf("az", "en", "ar", "ru", "tr").forEach {
+            assertEquals(it, ChapterInfoApi.mirroredLanguage(it))
+        }
+        // An old quran.com link may carry a language the app does not have.
+        listOf("pt-br", "fr").forEach {
             assertEquals("en", ChapterInfoApi.mirroredLanguage(it), "input: $it")
         }
     }

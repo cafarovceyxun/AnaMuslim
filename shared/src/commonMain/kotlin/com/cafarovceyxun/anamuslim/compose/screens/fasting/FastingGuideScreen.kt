@@ -25,6 +25,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideEvidenceHost
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePage
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePlaces
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
 import com.cafarovceyxun.anamuslim.compose.screens.salah.NotInBook
 import com.cafarovceyxun.anamuslim.compose.screens.salah.TopicQuotes
@@ -92,6 +93,7 @@ internal enum class FastingPage(val title: StringResource, val line: String = ""
  */
 @Stable
 class FastingGuideState {
+    internal val places = GuidePlaces()
     internal var stack by mutableStateOf(listOf(FastingPage.ROOT))
 
     internal val page: FastingPage get() = stack.last()
@@ -104,9 +106,6 @@ class FastingGuideState {
         if (stack.size > 1) stack = stack.dropLast(1)
     }
 }
-
-@Composable
-fun rememberFastingGuideState(): FastingGuideState = remember { FastingGuideState() }
 
 /**
  * Oruc bələdçisi — ana ekrandakı kartdan tam ekran səthdə açılır (Zəkat bələdçisi ilə eyni qurğu, yeni
@@ -121,6 +120,7 @@ fun rememberFastingGuideState(): FastingGuideState = remember { FastingGuideStat
 fun FastingGuideScreen(
     state: FastingGuideState,
     onBack: () -> Unit,
+    onLeave: () -> Unit,
     onChoosePlace: () -> Unit,
     onOpenFitr: () -> Unit,
 ) {
@@ -130,7 +130,7 @@ fun FastingGuideScreen(
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    GuideEvidenceHost(fastingViewModel, onBack) { byTopic, actions ->
+    GuideEvidenceHost(fastingViewModel, state.places, state.stack, onLeave) { byTopic, actions ->
         when (val page = state.page) {
             FastingPage.ROOT -> RootPage(state, back, onChoosePlace, onOpenFitr)
             FastingPage.QADA -> QadaPage(fastingViewModel::setQadaDays, byTopic, actions, back)

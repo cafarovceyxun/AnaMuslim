@@ -2,10 +2,12 @@ package com.cafarovceyxun.anamuslim.db
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithBookEntity
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithChapterEntity
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithEntity
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithSubChapterEntity
+import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithVerseLinkEntity
 import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithVolumeEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -13,6 +15,8 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSUUID
 
 /**
  * Runtime proof that the real HadithDatabase works on iOS/native: the full
@@ -87,6 +91,20 @@ class HadithDatabaseTest {
      * leans on `char()` codepoint arguments — the kind of SQL that compiles anywhere and can still
      * behave differently on the bundled SQLite driver.
      */
+    /** Səbilur-Rəşad siyahıda birincidir, qalan cildlər öz sırası ilə gəlir; hər iki sorğu eyni sıranı verir. */
+    @Test
+    fun sabilurRashadLeadsTheVolumes() = runBlocking {
+        val db = db()
+        val dao = db.hadithDao()
+        dao.insertVolumes(listOf("c3", "my1", "c1", "sr1", "c2").map { HadithVolumeEntity(slug = it, name = it) })
+
+        val expected = listOf("sr1", "c1", "c2", "c3", "my1")
+        assertEquals(expected, dao.getAllVolumes().map { it.slug })
+        assertEquals(expected, dao.getAllVolumesFlow().first().map { it.slug })
+
+        db.close()
+    }
+
     @Test
     fun arabicSearchIgnoresDiacriticsAndAlifVariants() = runBlocking {
         val db = db()
@@ -126,5 +144,55 @@ class HadithDatabaseTest {
         assertEquals(0, dao.searchHadiths(noAzMatch, arabicQuery = "", limit = 10, offset = 0).size)
 
         db.close()
+    }
+
+    /** Bağlantı yalnız hədisi telefonda olanda görünür: ekrandakı say boş siyahı açmamalıdır. */
+    @Test
+    fun verseLinksAreReadOnlyForStoredHadiths() = runBlocking {
+        val db = db()
+        val dao = db.hadithDao()
+        dao.insertHadiths(listOf(HadithEntity(id = 1L, chapter_slug = "c1", hadith_no = 1, text_ar = "نية", text_az = "Bir")))
+        dao.replaceVerseLinks(
+            listOf(
+                HadithVerseLinkEntity(id = 1, hadith_id = 1, chapter_no = 2, verse_no = 255, kind = "quote"),
+                HadithVerseLinkEntity(id = 2, hadith_id = 99, chapter_no = 2, verse_no = 255, kind = "quote"),
+            ),
+        )
+        assertEquals(2, dao.countVerseLinks())
+        assertEquals(listOf(1L), dao.getVerseLinks().map { it.id })
+
+        dao.replaceVerseLinks(listOf(HadithVerseLinkEntity(id = 3, hadith_id = 1, chapter_no = 18, kind = "surah")))
+        assertEquals(listOf(null), dao.getVerseLinks().map { it.verse_no })
+        db.close()
+    }
+
+    /**
+     * v5 faylını Room-un öz yolu ilə açır: miqrasiyanın yaratdığı cədvəl entity ilə sütun-sütun uyğun gəlməsə Room ilk
+     * sorğuda atır, bütün hədislər isə yerində qalmalıdır (docs/DEVELOPMENT.md → «Miqrasiya SQL-i keçir…»).
+     */
+    @Test
+    fun version5FileUpgradesAndKeepsItsHadiths() = runBlocking {
+        val path = NSTemporaryDirectory() + "hadith_upgrade_${NSUUID().UUIDString}.db"
+        fun open() = Room.databaseBuilder<HadithDatabase>(name = path)
+            .setDriver(BundledSQLiteDriver())
+            .setQueryCoroutineContext(Dispatchers.Default)
+            .addMigrations(*HadithDatabase.MIGRATIONS)
+            .build()
+
+        open().apply {
+            hadithDao().insertHadiths(listOf(HadithEntity(id = 7L, hadith_no = 1, text_ar = "نية", text_az = "Bir")))
+            close()
+        }
+        // Faylı v5 halına qaytar: yeni cədvəl yoxdur, versiya 5-dir.
+        BundledSQLiteDriver().open(path).apply {
+            execSQL("DROP TABLE hadith_verse_links")
+            execSQL("PRAGMA user_version = 5")
+            close()
+        }
+
+        val upgraded = open()
+        assertEquals("Bir", upgraded.hadithDao().getHadithById(7L)?.text_az)
+        assertEquals(0, upgraded.hadithDao().countVerseLinks())
+        upgraded.close()
     }
 }

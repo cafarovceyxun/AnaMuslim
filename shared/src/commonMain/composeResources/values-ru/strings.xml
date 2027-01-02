@@ -573,6 +573,18 @@
     <string name="tajweedColors">Цвета таджвида</string>
     <string name="similarVerses">Похожие аяты</string>
     <string name="noSimilarVerses">Для этого аята нет похожих аятов.</string>
+    <string name="hadithLinksOption">Хадисы</string>
+    <string name="hadithLinksNone">С этим аятом не связан ни один хадис.</string>
+    <string name="hadithLinksVerseTitle">Хадисы об этом аяте</string>
+    <string name="hadithLinksSurahTitle">Хадисы об этой суре</string>
+    <string name="hadithLinksCount">%1$s · хадисов: %2$s</string>
+    <string name="hadithLinksChip">Хадисы: %1$s</string>
+    <string name="hadithLinkRevelation">О ниспослании аята</string>
+    <string name="hadithLinkQuote">Хадисы, где упомянут аят</string>
+    <string name="hadithLinkChapter">В главе книги, посвящённой этому аяту</string>
+    <string name="hadithLinkSurah">О суре</string>
+    <string name="hadithLinksByVerse">По аятам</string>
+    <string name="hadithLinkedVerses">Связанные аяты</string>
     <string name="countSimilarVerses">У %1$s есть %2$d похожих аятов</string>
     <string name="similarVerseRowMeta">%1$d% совпадение · оценка %2$d</string>
     <string name="moreOptions">Другие параметры</string>
@@ -1661,6 +1673,19 @@
     <string name="hadithContentLangTurkish">Турецкий</string>
     <string name="hadithContentLangAzerbaijani">Азербайджанский</string>
 
+    <string name="hadithSourceTitle">О книге «Сабиль ар-Рашад»</string>
+    <string name="hadithSourceTranslation">Книгу перевёл с арабского на азербайджанский искусственный интеллект, затем он повторно проверил перевод по арабскому тексту. Ошибки всё же возможны. Мы не несём никакой ответственности за ошибки, которые могут возникнуть из-за перевода. Арабский оригинал каждого хадиса приведён рядом с переводом.</string>
+    <string name="hadithSourceTextTitle">Текст, который мы перевели</string>
+    <string name="hadithSourceTextBody">Второе издание, 1441 г. х. / 2020 г. Согласно примечанию библиотеки «Шамиля», на бумаге вышло только первое издание, а второе — электронное. Поэтому печатного PDF у него нет. Текст взят с сайта usul.ai, и все 2790 хадисов заново сверены с текстом на сайте.</string>
+    <string name="hadithSourcePdfTitle">PDF книги</string>
+    <string name="hadithSourcePdfBody">Это скан первого издания: «Алам аль-Кутуб», Бейрут, 1413 г. х. / 1993 г., три тома. PDF находится в Архиве Интернета, куда загружен 22 января 2020 года. Второе издание переработано, поэтому подбор и нумерация хадисов в PDF отличаются от приложения.</string>
+    <string name="hadithSourceOpenPdf">Открыть PDF</string>
+    <string name="hadithSourceEvidence">Подтверждения</string>
+    <string name="hadithSourceCover">Титульный лист: название и авторы</string>
+    <string name="hadithSourceEdition">Выходные данные: первое издание, 1993</string>
+    <string name="hadithSourceShamela">Примечание «Шамили» о втором издании</string>
+    <string name="hadithSourceText">Текст, который мы взяли</string>
+
     <!-- Home screen looks -->
     <string name="homePresetsTitle">Готовые варианты</string>
     <string name="homePresetStandard">Стандартный</string>
@@ -1820,6 +1845,11 @@
     <string name="tourVersePlay">Кнопка воспроизведения начинает чтение с этого аята</string>
     <string name="tourVerseBookmark">Закладка сохраняет аят, к ней можно добавить заметку</string>
     <string name="tourVerseOptions">В трёх точках: похожие аяты и сообщение об ошибке</string>
+    <string name="tourLinksTitle">Аят и хадис вместе</string>
+    <string name="tourLinksVerse">Кнопка «Хадисы» под аятом показывает связанные с ним хадисы</string>
+    <string name="tourLinksOpen">Коснитесь хадиса, чтобы прочитать его целиком здесь же</string>
+    <string name="tourLinksBack">В разделе хадисов под хадисом указан его аят: коснитесь, и он откроется</string>
+    <string name="tourLinksSurah">Страница «О Суре» рассказывает о ней на вашем языке, а внизу есть её хадисы</string>
     <string name="tourWordTitle">Значение каждого слова</string>
     <string name="tourWordTap">Коснитесь арабского слова, и над ним появится значение. Сначала загрузите пословный пакет</string>
     <string name="tourWordSheet">Коснитесь значения, чтобы открыть слово подробнее</string>
@@ -1876,6 +1906,7 @@
     <string name="tourChapterHome">Главный экран</string>
     <string name="tourNavigateTitle">Переход к суре и аяту</string>
     <string name="tourNavigateTabs">Суры, джузы, хизбы и страницы в отдельных списках</string>
+    <string name="tourNavigateHold">Удерживайте суру, чтобы увидеть число аятов, страницы и джуз</string>
     <string name="tourNavigateFilter">Сузьте список по названию или номеру</string>
     <string name="tourNavigateReader">Во время чтения коснитесь названия суры вверху, чтобы перейти к другой суре или аяту</string>
     <string name="tourBookTitle">Режим книги</string>
@@ -1917,4 +1948,12 @@
     <string name="tourTurkishTitle">Турецкий перевод хадисов</string>
     <string name="tourTurkishChoose">Выберите язык вверху раздела хадисов: турецкий или азербайджанский</string>
     <string name="tourTurkishNotice">Перевод сделан искусственным интеллектом, возможны ошибки. Арабский оригинал рядом с каждым хадисом</string>
+    <string name="storyCoverTitle">Обложка</string>
+    <string name="storyCoverHint">Выберите кадр видео или картинку. Если обложка не выбрана, а у истории есть текст, на обложке показывается текст.</string>
+    <string name="storyCoverFromGallery">Картинка из галереи</string>
+    <string name="storyCoverAuto">Взять из видео</string>
+    <string name="storyCoverNoFrames">Не удалось прочитать кадры видео</string>
+    <string name="surahSpanVerses">Аятов: %1$s</string>
+    <string name="surahSpanPages">Страница %1$s</string>
+    <string name="surahSpanJuz">Джуз %1$s</string>
 </resources>

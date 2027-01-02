@@ -40,13 +40,16 @@ import org.jetbrains.compose.resources.stringResource
  *
  * **Mənbəni oxucuda açmaq bələdçini bağlayır.** Bələdçi `Dialog`-dur: oxucu onun **altında** açılır və iOS-da
  * route push olunsa da dialoq üstdə qalır — «heç nə olmadı» kimi görünür. Ona görə qaynaq vərəqinə
- * (`DuaSourcePeekContent`) verilən [DuaActions] əvvəlcə [onBack]-i çağırır; bələdçinin vəziyyəti dialoqdan
- * kənarda saxlandığı üçün istifadəçi qayıdanda yerini itirmir.
+ * (`DuaSourcePeekContent`) verilən [DuaActions] əvvəlcə [onLeave]-i çağırır; oxucudan qayıdanda bələdçi
+ * həmin səhifədə, həmin yerdə yenidən açılır (`HomeGuidesViewModel`). [path] açıq səhifəyə aparan yoldur
+ * ([GuidePlaces]).
  */
 @Composable
 internal fun GuideEvidenceHost(
     guideViewModel: GuideEvidenceViewModel,
-    onBack: () -> Unit,
+    places: GuidePlaces,
+    path: List<Any>,
+    onLeave: () -> Unit,
     content: @Composable (byTopic: Map<String, List<GuideEvidence>>, actions: EvidenceActions) -> Unit,
 ) {
     // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
@@ -82,15 +85,15 @@ internal fun GuideEvidenceHost(
     }
 
     val outer = LocalDuaActions.current
-    val guideActions = remember(outer, onBack) {
+    val guideActions = remember(outer, onLeave) {
         DuaActions(
-            onOpenHadith = outer.onOpenHadith?.let { open -> { id: Long -> onBack(); open(id) } },
-            onOpenVerse = outer.onOpenVerse?.let { open -> { chapter: Int, verse: Int -> onBack(); open(chapter, verse) } },
+            onOpenHadith = outer.onOpenHadith?.let { open -> { id: Long -> onLeave(); open(id) } },
+            onOpenVerse = outer.onOpenVerse?.let { open -> { chapter: Int, verse: Int -> onLeave(); open(chapter, verse) } },
         )
     }
 
     CompositionLocalProvider(LocalDuaActions provides guideActions) {
-        content(byTopic, actions)
+        GuidePlaceHost(places, path) { content(byTopic, actions) }
 
         // Dua ekranının öz qaynaq vərəqi: tam hədis cihazdakı bazadan, çıxarış sarı vurğu ilə.
         // Provider-in **içindədir**: «aç» düyməsi bələdçini bağlayan `guideActions`-ı oxuyur.
@@ -101,6 +104,7 @@ internal fun GuideEvidenceHost(
             hasMore = false,
             onOpenVerse = { chapterNo, range ->
                 peekIndex = null
+                onLeave()
                 ReaderUiHooks.openVerseRange?.invoke(chapterNo, range.first, range.last)
             },
             onOpenHadith = null,

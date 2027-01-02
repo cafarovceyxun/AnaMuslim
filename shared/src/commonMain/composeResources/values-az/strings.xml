@@ -448,6 +448,18 @@
     <string name="inTooltip">İpucunda</string>
     <string name="similarVerses">Oxşar ayələr</string>
     <string name="noSimilarVerses">Bu ayə üçün oxşar ayələr tapılmadı.</string>
+    <string name="hadithLinksOption">Hədislər</string>
+    <string name="hadithLinksNone">Bu ayə ilə bağlı hədis yoxdur.</string>
+    <string name="hadithLinksVerseTitle">Ayənin hədisləri</string>
+    <string name="hadithLinksSurahTitle">Surənin hədisləri</string>
+    <string name="hadithLinksCount">%1$s · %2$s hədis</string>
+    <string name="hadithLinksChip">Hədislər: %1$s</string>
+    <string name="hadithLinkRevelation">Nazil olması haqqında</string>
+    <string name="hadithLinkQuote">Ayənin keçdiyi hədislər</string>
+    <string name="hadithLinkChapter">Kitabda bu ayənin babında</string>
+    <string name="hadithLinkSurah">Surə haqqında</string>
+    <string name="hadithLinksByVerse">Ayələr üzrə</string>
+    <string name="hadithLinkedVerses">Bağlı ayələr</string>
     <string name="moreOptions">Daha çox seçim</string>
     <string name="stopPlayback">Qiraəti dayandır</string>
     <string name="playNextSurah">Növbəti surəni oxu</string>
@@ -1645,6 +1657,20 @@
     <string name="hadithContentLangTurkish">Türkcə</string>
     <string name="hadithContentLangAzerbaijani">Azərbaycanca</string>
 
+    <!-- Səbilur-Rəşad cildinin bildirişi: tərcümə, əsas mətn, PDF və dəlillər (HadithSourceNotice.kt). -->
+    <string name="hadithSourceTitle">Səbilur-Rəşad haqqında</string>
+    <string name="hadithSourceTranslation">Kitabı ərəbcədən azərbaycancaya süni intellekt tərcümə edib, sonra tərcüməni ərəbcə mətnlə tutuşduraraq ikinci dəfə yoxlayıb. Yenə də səhvlər ola bilər. Tərcümədən irəli gələ biləcək səhvlərə görə heç bir məsuliyyət qəbul etmirik. Hər hədisin ərəbcə əsli tərcümənin yanında verilib.</string>
+    <string name="hadithSourceTextTitle">Tərcümə etdiyimiz mətn</string>
+    <string name="hadithSourceTextBody">İkinci nəşr, h. 1441 / m. 2020. Şamilə kitabxanasının qeydinə görə, kağızda yalnız birinci nəşr çap olunub, ikinci nəşr isə elektrondur. Ona görə bu nəşrin çap PDF-i yoxdur. Mətni usul.ai saytından götürmüşük, 2790 hədisin hamısı saytdakı mətnlə yenidən tutuşdurulub.</string>
+    <string name="hadithSourcePdfTitle">Kitabın PDF-i</string>
+    <string name="hadithSourcePdfBody">Birinci nəşrin skanıdır: Aləmul-Kutub nəşriyyatı, Beyrut, h. 1413 / m. 1993, üç cild. PDF İnternet Arxivindədir, ora 22 yanvar 2020-də yüklənib. İkinci nəşr yenidən işləndiyi üçün hədislərin seçimi və nömrələri PDF-də tətbiqdəkindən fərqlidir.</string>
+    <string name="hadithSourceOpenPdf">PDF-i aç</string>
+    <string name="hadithSourceEvidence">Dəlillər</string>
+    <string name="hadithSourceCover">Üz qabığı: kitabın adı və müəlliflər</string>
+    <string name="hadithSourceEdition">Nəşr səhifəsi: birinci nəşr, 1993</string>
+    <string name="hadithSourceShamela">Şamilənin ikinci nəşr haqqında qeydi</string>
+    <string name="hadithSourceText">Götürdüyümüz mətn</string>
+
     <!-- Home screen looks -->
     <string name="homePresetsTitle">Hazır görünüşlər</string>
     <string name="homePresetStandard">Standart</string>
@@ -1804,6 +1830,11 @@
     <string name="tourVersePlay">Oynat düyməsi qiraəti bu ayədən başladır</string>
     <string name="tourVerseBookmark">Əlfəcin ayəni yadda saxlayır, ona qeyd də yaza bilərsən</string>
     <string name="tourVerseOptions">Üç nöqtədə oxşar ayələr və səhvi bildirmək var</string>
+    <string name="tourLinksTitle">Ayə və hədis bir yerdə</string>
+    <string name="tourLinksVerse">Ayənin altındakı «Hədislər» düyməsi onunla bağlı hədisləri göstərir</string>
+    <string name="tourLinksOpen">Hədisə toxun, elə orada tam oxu</string>
+    <string name="tourLinksBack">Hədis bölməsində hədisin altında ayəsi yazılır: toxun, ayə açılsın</string>
+    <string name="tourLinksSurah">«Surə haqqında» səhifəsi surəni seçdiyin dildə tanıdır, aşağısında hədisləri var</string>
     <string name="tourWordTitle">Hər sözün mənası</string>
     <string name="tourWordTap">Ərəbcə sözə toxun: mənası üstündə açılır. Əvvəlcə sözbəsöz paketi yüklə</string>
     <string name="tourWordSheet">Açılan mənaya toxun: söz ətraflı açılır</string>
@@ -1860,6 +1891,7 @@
     <string name="tourChapterHome">Ana ekran</string>
     <string name="tourNavigateTitle">Surəyə və ayəyə keçid</string>
     <string name="tourNavigateTabs">Surə, cüz, hizb və səhifələr ayrı siyahılardadır</string>
+    <string name="tourNavigateHold">Surəni basılı saxla: neçə ayə olduğu, səhifələri və cüzü görünür</string>
     <string name="tourNavigateFilter">Siyahını adla və ya nömrə ilə daralt</string>
     <string name="tourNavigateReader">Oxuyarkən yuxarıdakı surə adına toxun: başqa surəyə və ya ayəyə keç</string>
     <string name="tourBookTitle">Kitab rejimi</string>
@@ -1901,4 +1933,12 @@
     <string name="tourTurkishTitle">Hədislərin türkcə tərcüməsi</string>
     <string name="tourTurkishChoose">Hədis bölməsinin başında dili seç: türkcə və ya azərbaycanca</string>
     <string name="tourTurkishNotice">Tərcümə süni intellektlə edilib, səhv ola bilər. Ərəbcə əsli hər hədisin yanındadır</string>
+    <string name="storyCoverTitle">Qapaq</string>
+    <string name="storyCoverHint">Videonun kadrını və ya bir şəkil seç. Qapaq seçilməyibsə və hekayənin mətni varsa, qapaqda mətn görünür.</string>
+    <string name="storyCoverFromGallery">Qalereyadan şəkil</string>
+    <string name="storyCoverAuto">Videodan avtomatik götür</string>
+    <string name="storyCoverNoFrames">Videodan kadr oxunmadı</string>
+    <string name="surahSpanVerses">%1$s ayə</string>
+    <string name="surahSpanPages">Səhifə %1$s</string>
+    <string name="surahSpanJuz">Cüz %1$s</string>
 </resources>

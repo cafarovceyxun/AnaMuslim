@@ -60,7 +60,10 @@ import com.cafarovceyxun.anamuslim.resources.duaAddToAsma
 import com.cafarovceyxun.anamuslim.resources.duaAddToDua
 import com.cafarovceyxun.anamuslim.resources.dr_icon_heart_filled
 import com.cafarovceyxun.anamuslim.resources.dr_icon_report_problem
+import com.cafarovceyxun.anamuslim.resources.hadithLinksNone
+import com.cafarovceyxun.anamuslim.resources.hadithLinksOption
 import com.cafarovceyxun.anamuslim.resources.ic_book_copy
+import com.cafarovceyxun.anamuslim.resources.ic_mode_book
 import com.cafarovceyxun.anamuslim.resources.noSimilarVerses
 import com.cafarovceyxun.anamuslim.resources.similarVerses
 import com.cafarovceyxun.anamuslim.resources.strLabelReport
@@ -79,6 +82,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hadith.FormTextField
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
 import com.cafarovceyxun.anamuslim.db.relations.VerseWithDetails
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithVerseLinks
 import com.cafarovceyxun.anamuslim.utils.reader.LocalVerseActions
 import com.cafarovceyxun.anamuslim.viewModels.AuthViewModel
 import com.cafarovceyxun.anamuslim.viewModels.DailyContentViewModel
@@ -165,6 +169,8 @@ private fun VodSheetContent(
     )
 
     val noSimilarVersesMsg = stringResource(Res.string.noSimilarVerses)
+    val noHadithsMsg = stringResource(Res.string.hadithLinksNone)
+    val hasHadiths = rememberHadithVerseLinks().countForVerse(verse.chapterNo, verse.verseNo) > 0
 
     val hasSimilarVerses by produceState(false, verse.id) {
         value = repository.extrasDao.countSimilarVerses(verse.id) > 0
@@ -213,6 +219,20 @@ private fun VodSheetContent(
                         PlatformUtils.showLongToast(noSimilarVersesMsg)
                     }
                 }
+            )
+
+            VodOptionItem(
+                iconRes = Res.drawable.ic_mode_book,
+                labelRes = Res.string.hadithLinksOption,
+                enabled = hasHadiths,
+                onClick = {
+                    if (hasHadiths) {
+                        onDismiss()
+                        verseActions.onVerseHadiths?.invoke(verse)
+                    } else {
+                        PlatformUtils.showLongToast(noHadithsMsg)
+                    }
+                },
             )
 
             if (isAuthorized) {

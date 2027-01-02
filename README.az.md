@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Azərbaycanca</b>
+  <a href="https://cafarovceyxun.com/anamuslim/">Sayt</a> · <a href="README.md">English</a> · <b>Azərbaycanca</b>
 </p>
 
 <p align="center">

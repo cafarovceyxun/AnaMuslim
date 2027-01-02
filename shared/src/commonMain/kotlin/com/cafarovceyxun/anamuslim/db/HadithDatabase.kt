@@ -16,13 +16,15 @@ import com.cafarovceyxun.anamuslim.db.entities.hadith.*
         HadithBookEntity::class,
         HadithChapterEntity::class,
         HadithSubChapterEntity::class,
-        HadithEntity::class
+        HadithEntity::class,
+        HadithVerseLinkEntity::class,
     ],
     // 4: Arabic names (`name_ar`) on volumes, books, babs and sub-babs. The builder falls back to
     // a destructive migration, which is safe here — every row is re-pulled from Supabase.
     // 5: Turkish columns (`name_tr`, `text_tr`/`source_tr`/`note_tr`). Has a real migration
     // ([MIGRATION_4_5]): a destructive one would empty every user's hadith tab until they re-download.
-    version = 5,
+    // 6: hadith ↔ verse links (`hadith_verse_links`), again with a real migration.
+    version = HadithDatabase.VERSION,
     exportSchema = false,
 )
 @ConstructedBy(HadithDatabaseConstructor::class)
@@ -30,6 +32,8 @@ abstract class HadithDatabase : RoomDatabase() {
     abstract fun hadithDao(): HadithDao
 
     companion object {
+        const val VERSION = 6
+
         /** Türkcə sütunlar — hamısı nullable, mövcud sətirlər toxunulmaz qalır. */
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(connection: SQLiteConnection) {
@@ -41,6 +45,27 @@ abstract class HadithDatabase : RoomDatabase() {
                 }
             }
         }
+
+        /** Boş cədvəl: sətirləri [com.cafarovceyxun.anamuslim.utils.hadith.HadithVerseLinks] ilk ehtiyacda endirir. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `hadith_verse_links` (`id` INTEGER NOT NULL, `hadith_id` INTEGER NOT NULL, " +
+                        "`chapter_no` INTEGER NOT NULL, `verse_no` INTEGER, `verse_end` INTEGER, `kind` TEXT NOT NULL, " +
+                        "`is_repeat` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                connection.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_hadith_verse_links_chapter_no_verse_no` " +
+                        "ON `hadith_verse_links` (`chapter_no`, `verse_no`)"
+                )
+                connection.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_hadith_verse_links_hadith_id` ON `hadith_verse_links` (`hadith_id`)"
+                )
+            }
+        }
+
+        /** Hər iki platforma və testlər bu siyahını işlədir — yeni miqrasiya yalnız bura əlavə olunur. */
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_4_5, MIGRATION_5_6)
     }
 }
 

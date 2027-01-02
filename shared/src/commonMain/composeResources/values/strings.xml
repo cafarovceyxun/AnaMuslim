@@ -482,6 +482,18 @@
     <string name="tajweedColors">Tajweed colors</string>
     <string name="similarVerses">Similar verses</string>
     <string name="noSimilarVerses">There are no similar verses for this verse.</string>
+    <string name="hadithLinksOption">Hadiths</string>
+    <string name="hadithLinksNone">No hadith is linked to this verse.</string>
+    <string name="hadithLinksVerseTitle">Hadiths about this verse</string>
+    <string name="hadithLinksSurahTitle">Hadiths about this surah</string>
+    <string name="hadithLinksCount">%1$s · hadiths: %2$s</string>
+    <string name="hadithLinksChip">Hadiths: %1$s</string>
+    <string name="hadithLinkRevelation">About its revelation</string>
+    <string name="hadithLinkQuote">Hadiths that mention the verse</string>
+    <string name="hadithLinkChapter">In the book chapter on this verse</string>
+    <string name="hadithLinkSurah">About the surah</string>
+    <string name="hadithLinksByVerse">By verse</string>
+    <string name="hadithLinkedVerses">Linked verses</string>
     <string name="countSimilarVerses">%1$s has %2$d similar ayahs</string>
     <string name="similarVerseRowMeta">%1$d% match · score %2$d</string>
     <string name="moreOptions">More options</string>
@@ -827,7 +839,7 @@
     <string name="strMsgSelfUpdateFailed">The update could not be installed. Please try again.</string>
     <string name="strLabelUpdateChecking">Checking…</string>
     <string name="strMsgAppUpToDate">The app is up to date.</string>
-    <string name="strMsgUpdateCheckFailed">Couldn\'t check for updates. Check your internet connection.</string>
+    <string name="strMsgUpdateCheckFailed">Couldn't check for updates. Check your internet connection.</string>
     <string name="strLabelWhatsNew">What’s new</string>
     <string name="shareImageBackgroundLabel">Background</string>
     <string name="shareImageMarginLabel">Margins</string>
@@ -1051,8 +1063,8 @@
     <string name="prayerFajr">Fajr</string>
     <string name="prayerSunrise">Sunrise</string>
     <string name="prayerDhuhr">Dhuhr</string>
-    <string name="prayerJumuah">Jumu\'ah</string>
-    <string name="prayerJumuahNotification">Jumu\'ah prayer</string>
+    <string name="prayerJumuah">Jumu'ah</string>
+    <string name="prayerJumuahNotification">Jumu'ah prayer</string>
     <string name="prayerAsr">Asr</string>
     <string name="prayerMaghrib">Maghrib</string>
     <string name="prayerIsha">Isha</string>
@@ -1116,7 +1128,7 @@
     <string name="prayerWarningExactAlarm">Exact alarms are off — reminders may arrive up to an hour late.</string>
     <string name="prayerWarningBattery">Battery optimisation is on — the phone may stop the app in the background and delay reminders.</string>
     <string name="prayerApproximateNote">At this latitude the sun never reaches the required angle, so Fajr and Isha are estimated by splitting the night.</string>
-    <string name="prayerRemoteLocationNote">These times are for %1$s, shown in your device\'s clock.</string>
+    <string name="prayerRemoteLocationNote">These times are for %1$s, shown in your device's clock.</string>
     <string name="prayerToday">Today</string>
     <string name="prayerBackToToday">Back to today</string>
     <string name="prayerPreviousDay">Previous day</string>
@@ -1148,7 +1160,7 @@
     <string name="prayerSoundApplyAll">Apply to all prayer times</string>
     <string name="prayerSoundPreview">Preview</string>
     <string name="prayerSoundSystem">System sound</string>
-    <string name="prayerSoundSystemDesc">Your device\'s default notification sound</string>
+    <string name="prayerSoundSystemDesc">Your device's default notification sound</string>
     <string name="prayerSoundSilent">Silent</string>
     <string name="prayerSoundSilentDesc">Vibration and the on-screen notification only</string>
     <string name="prayerSoundCall">Call to prayer</string>
@@ -1168,7 +1180,7 @@
     <string name="dayMarkLastThird">Last third</string>
     <string name="dayMarkMidnightFull">Middle of the night</string>
     <string name="dayMarkLastThirdFull">Last third of the night</string>
-    <string name="dayMarkDuhaBody">The Prophet advised Abu Hurayrah to pray two rak\'ahs of Duha (No. 527)</string>
+    <string name="dayMarkDuhaBody">The Prophet advised Abu Hurayrah to pray two rak'ahs of Duha (No. 527)</string>
     <string name="dayMarkMidnightBody">Dawud slept half the night, prayed a third of it and slept a sixth (No. 543)</string>
     <string name="dayMarkLastThirdBody">Our Lord descends to the lowest heaven every night when its last third remains and says: “Who calls on Me, that I may answer him?” (No. 2850)</string>
     <string name="duhaStartTitle">Starts</string>
@@ -1660,11 +1672,11 @@
     <string name="onboardSectionListening">Listening</string>
     <string name="onboardSectionContent">Content</string>
     <string name="readerTranslPromptTitle">Read the meaning of the verses too</string>
-    <string name="readerTranslPromptMsg">The translation isn\'t downloaded yet. Download it once and it will show offline too.</string>
+    <string name="readerTranslPromptMsg">The translation isn't downloaded yet. Download it once and it will show offline too.</string>
     <string name="readerTranslPromptDownload">Download</string>
     <string name="readerTranslPromptDownloading">Downloading translation…</string>
     <string name="readerTranslPromptSelectTitle">No translation selected</string>
-    <string name="readerTranslPromptSelectMsg">A translation is on your device but isn\'t shown. Turn it on to see the meaning of the verses.</string>
+    <string name="readerTranslPromptSelectMsg">A translation is on your device but isn't shown. Turn it on to see the meaning of the verses.</string>
     <string name="readerTranslPromptSelect">Show</string>
     <string name="onboardWbwSuggestTitle">Add word-by-word translation</string>
     <string name="onboardWbwSuggestMsg">See the meaning of every word in the verse.</string>
@@ -1675,6 +1687,20 @@
     <string name="hadithTrNoticeReadAzerbaijani">Read in Azerbaijani</string>
     <string name="hadithContentLangTurkish">Turkish</string>
     <string name="hadithContentLangAzerbaijani">Azerbaijani</string>
+
+    <!-- Səbilur-Rəşad cildinin bildirişi: tərcümə, əsas mətn, PDF və dəlillər (HadithSourceNotice.kt). -->
+    <string name="hadithSourceTitle">About Sabil ar-Rashad</string>
+    <string name="hadithSourceTranslation">This book was translated from Arabic into Azerbaijani by artificial intelligence, which then checked the translation a second time against the Arabic text. It may still contain errors. We accept no responsibility for errors that may arise from the translation. The original Arabic of every hadith is shown alongside the translation.</string>
+    <string name="hadithSourceTextTitle">The text we translated</string>
+    <string name="hadithSourceTextBody">Second edition, 1441 AH / 2020. According to a note in the Shamela library, only the first edition was printed on paper; the second one is electronic, so it has no printed PDF. We took the text from usul.ai, and all 2790 hadiths have been checked again against the text on that site.</string>
+    <string name="hadithSourcePdfTitle">The book as a PDF</string>
+    <string name="hadithSourcePdfBody">A scan of the first edition: Alam al-Kutub, Beirut, 1413 AH / 1993, three volumes. The PDF is on the Internet Archive, uploaded there on 22 January 2020. The second edition was revised, so the choice and numbering of the hadiths in the PDF differ from those in the app.</string>
+    <string name="hadithSourceOpenPdf">Open the PDF</string>
+    <string name="hadithSourceEvidence">Evidence</string>
+    <string name="hadithSourceCover">Title page: name and authors</string>
+    <string name="hadithSourceEdition">Edition page: first edition, 1993</string>
+    <string name="hadithSourceShamela">Shamela's note on the second edition</string>
+    <string name="hadithSourceText">The text we took</string>
 
     <!-- Home screen looks -->
     <string name="homePresetsTitle">Ready-made looks</string>
@@ -1835,6 +1861,11 @@
     <string name="tourVersePlay">Play starts the recitation from this verse</string>
     <string name="tourVerseBookmark">The bookmark saves the verse, and you can add a note to it</string>
     <string name="tourVerseOptions">The three dots hold similar verses and reporting a mistake</string>
+    <string name="tourLinksTitle">Verse and hadith together</string>
+    <string name="tourLinksVerse">The “Hadiths” button under a verse shows the hadiths linked to it</string>
+    <string name="tourLinksOpen">Tap a hadith to read it in full right there</string>
+    <string name="tourLinksBack">In the hadith section each hadith names its verse: tap it and the verse opens</string>
+    <string name="tourLinksSurah">“About Surah” introduces the surah in your language, with its hadiths at the bottom</string>
     <string name="tourWordTitle">The meaning of every word</string>
     <string name="tourWordTap">Tap an Arabic word and its meaning opens above it. Download the word-by-word pack first</string>
     <string name="tourWordSheet">Tap that meaning to see the word in detail</string>
@@ -1891,6 +1922,7 @@
     <string name="tourChapterHome">Home screen</string>
     <string name="tourNavigateTitle">Going to a surah or verse</string>
     <string name="tourNavigateTabs">Surahs, juz, hizb and pages each have their own list</string>
+    <string name="tourNavigateHold">Press and hold a surah to see its verses, pages and juz</string>
     <string name="tourNavigateFilter">Narrow the list by name or number</string>
     <string name="tourNavigateReader">While reading, tap the surah name at the top to go to another surah or verse</string>
     <string name="tourBookTitle">Book mode</string>
@@ -1932,4 +1964,12 @@
     <string name="tourTurkishTitle">Turkish translation of the hadiths</string>
     <string name="tourTurkishChoose">Choose the language at the top of the Hadith section: Turkish or Azerbaijani</string>
     <string name="tourTurkishNotice">The translation was made by AI and may contain mistakes. The Arabic original is next to every hadith</string>
+    <string name="storyCoverTitle">Cover</string>
+    <string name="storyCoverHint">Choose a frame of the video or a picture. If no cover is chosen and the story has text, the text is shown on the cover.</string>
+    <string name="storyCoverFromGallery">Picture from the gallery</string>
+    <string name="storyCoverAuto">Take it from the video</string>
+    <string name="storyCoverNoFrames">No frames could be read from the video</string>
+    <string name="surahSpanVerses">Verses: %1$s</string>
+    <string name="surahSpanPages">Page %1$s</string>
+    <string name="surahSpanJuz">Juz %1$s</string>
 </resources>

@@ -13,7 +13,6 @@ import com.cafarovceyxun.anamuslim.utils.app.RemoteImageLoader
 import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaStorage
-import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaType
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionReportSummary
 import com.cafarovceyxun.anamuslim.utils.supabase.Suggestion
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionSubmissionRow
@@ -212,12 +211,8 @@ class SuggestionsManagementViewModel : ViewModel() {
         viewModelScope.launch {
             _uploadingFor.value = suggestion.id
             try {
-                SuggestionMediaStorage.upload(picked.bytes, picked.mimeType)
-                    .onSuccess { url ->
-                        val item = SuggestionMedia(
-                            url = url,
-                            type = if (picked.isVideo) SuggestionMediaType.VIDEO else SuggestionMediaType.IMAGE,
-                        )
+                SuggestionMediaStorage.uploadMedia(picked)
+                    .onSuccess { item ->
                         applyAndRefresh("Media add") {
                             repository.updatePublicMedia(suggestion.id, suggestion.media + item)
                         }
@@ -226,6 +221,27 @@ class SuggestionsManagementViewModel : ViewModel() {
                         AppLogger.d(TAG, "Media upload failed: ${e.message}")
                         PlatformUtils.showLongToast(getString(Res.string.suggestionsImageFailed))
                     }
+            } finally {
+                _uploadingFor.value = null
+            }
+        }
+    }
+
+    /** [cover] `null`-dursa qapaq yenidən videodan götürülür. */
+    fun setCover(suggestion: Suggestion, item: SuggestionMedia, cover: PickedMedia?) {
+        viewModelScope.launch {
+            _uploadingFor.value = suggestion.id
+            try {
+                val saved = SuggestionMediaStorage.replaceCover(item, cover) { updated ->
+                    val media = suggestion.media.map { if (it.url == item.url) updated else it }
+                    val written = runCatchingCancellable { repository.updatePublicMedia(suggestion.id, media) }
+                        .getOrDefault(0) > 0
+                    if (written) {
+                        _published.value = _published.value.map { if (it.id == suggestion.id) it.copy(media = media) else it }
+                    }
+                    written
+                }
+                if (!saved) PlatformUtils.showLongToast(getString(Res.string.suggestionsImageFailed))
             } finally {
                 _uploadingFor.value = null
             }
@@ -283,7 +299,7 @@ class SuggestionsManagementViewModel : ViewModel() {
     /** Faylı Storage-dan silir və şəkil keşindən çıxarır. Uğursuzluq səssiz keçir. */
     private suspend fun purgeMedia(media: List<SuggestionMedia>) {
         media.forEach { item ->
-            SuggestionMediaStorage.delete(item.url)
+            SuggestionMediaStorage.deleteMedia(item)
             RemoteImageLoader.evict(item.url)
         }
     }

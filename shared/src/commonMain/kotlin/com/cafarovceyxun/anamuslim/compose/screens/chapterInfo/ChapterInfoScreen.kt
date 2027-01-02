@@ -4,19 +4,28 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,12 +46,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_down
+import com.cafarovceyxun.anamuslim.resources.dr_icon_chevron_right
 import com.cafarovceyxun.anamuslim.resources.dr_icon_info
+import com.cafarovceyxun.anamuslim.resources.hadithLinksSurahTitle
+import com.cafarovceyxun.anamuslim.resources.ic_mode_book
 import com.cafarovceyxun.anamuslim.resources.strLabelRetry
 import com.cafarovceyxun.anamuslim.resources.strMsgInvalidParams
 import com.cafarovceyxun.anamuslim.resources.strMsgNoInternet
 import com.cafarovceyxun.anamuslim.resources.strMsgNoInternetLong
 import com.cafarovceyxun.anamuslim.resources.strTitleAboutSurah
+import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithVerseLinks
 import com.cafarovceyxun.anamuslim.utils.quran.QuranMeta
 import com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks
 import org.jetbrains.compose.resources.painterResource
@@ -51,6 +64,8 @@ import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickRefere
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickReferenceData
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickReferenceVerses
 import com.cafarovceyxun.anamuslim.compose.components.reader.navigator.ChapterVerseNavigator
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedHadithsSheet
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedHadithsTarget
 import com.cafarovceyxun.anamuslim.compose.utils.LocalAppLocale
 import com.cafarovceyxun.anamuslim.compose.utils.formatNumber
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.ReaderPreferences
@@ -89,6 +104,8 @@ fun ChapterInfoScreen(
     var quickRefData by remember { mutableStateOf<QuickReferenceData?>(null) }
     var showChapterNavigator by rememberSaveable { mutableStateOf(false) }
     val translationSlugs = ReaderPreferences.observeTranslations()
+    var showHadiths by rememberSaveable { mutableStateOf(false) }
+    val hadithCount = rememberHadithVerseLinks().countForChapter(uiState.chapterNo)
 
     Scaffold(
         modifier = modifier,
@@ -97,6 +114,9 @@ fun ChapterInfoScreen(
                 uiState = uiState,
                 onOpenChapterNavigator = { showChapterNavigator = true },
             )
+        },
+        bottomBar = {
+            if (hadithCount > 0) SurahHadithsBar(hadithCount, onClick = { showHadiths = true })
         },
     ) { paddingValues ->
         Box(
@@ -162,6 +182,17 @@ fun ChapterInfoScreen(
         },
     )
 
+    LinkedHadithsSheet(
+        target = if (showHadiths) {
+            LinkedHadithsTarget(
+                chapterNo = uiState.chapterNo,
+                verseNo = null,
+                chapterName = uiState.swl?.getCurrentName().orEmpty(),
+            )
+        } else null,
+        onDismiss = { showHadiths = false },
+    )
+
     QuickReference(
         data = quickRefData,
         onOpenInReader = { chapterNo, range ->
@@ -170,6 +201,46 @@ fun ChapterInfoScreen(
         },
         onClose = { quickRefData = null },
     )
+}
+
+/** Surənin hədislərini açan sətir. Səhifənin özü WebView-dur, ona görə düymə onun altında, ayrıca zolaqdadır. */
+@Composable
+private fun SurahHadithsBar(count: Int, onClick: () -> Unit) {
+    Surface(color = colorScheme.surfaceContainer) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_mode_book),
+                contentDescription = null,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(Res.string.hadithLinksSurahTitle),
+                style = MaterialTheme.typography.titleSmall,
+                color = colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = LocalAppLocale.current.numeralSystem.formatNumber(count),
+                style = MaterialTheme.typography.titleSmall,
+                color = colorScheme.primary,
+            )
+            Icon(
+                painter = painterResource(Res.drawable.dr_icon_chevron_right),
+                contentDescription = null,
+                tint = colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
 }
 
 @Composable

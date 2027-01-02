@@ -6,6 +6,7 @@ import com.cafarovceyxun.anamuslim.compose.components.share.ShareImageEditorScre
 import com.cafarovceyxun.anamuslim.compose.components.share.ShareImageSegment
 import com.cafarovceyxun.anamuslim.compose.theme.arabicFontFamily
 import com.cafarovceyxun.anamuslim.compose.theme.hadithArabicFontFamily
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.reader.QuranScriptUtils
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceRef
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -35,7 +36,7 @@ internal fun DuaImageEditorScreen(
     eyebrow: String?,
     onBack: () -> Unit,
 ) {
-    val arabic = ref.text_ar.takeIf { parts.arabic && it.isNotBlank() }.orEmpty()
+    val arabic = ref.displayArabic.takeIf { parts.arabic && it.isNotBlank() }.orEmpty()
 
     val latin = listOfNotNull(
         ref.transliteration?.takeIf { parts.transliteration && it.isNotBlank() },

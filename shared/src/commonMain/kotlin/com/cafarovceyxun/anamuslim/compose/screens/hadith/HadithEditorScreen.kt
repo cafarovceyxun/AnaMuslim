@@ -70,6 +70,7 @@ import com.cafarovceyxun.anamuslim.compose.components.dialogs.SimpleTooltip
 import com.cafarovceyxun.anamuslim.compose.components.mainBottomNavigationOuterHeight
 import com.cafarovceyxun.anamuslim.compose.components.settings.ListItemCategoryLabel
 import com.cafarovceyxun.anamuslim.compose.theme.hadithArabicFontFamily
+import com.cafarovceyxun.anamuslim.compose.theme.honorificSignFontFamily
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HadithPreferences
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -444,7 +445,7 @@ fun HadithEditorScreen(
     }
 
     val selectedFont = HadithPreferences.observeArabicFont()
-    val arabicFontFamily = hadithArabicFontFamily(selectedFont)
+    val arabicFontFamily = honorificSignFontFamily(textAr + nameAr) ?: hadithArabicFontFamily(selectedFont)
 
     val namedType = type != EditorType.HADITH
     // A volume has no number column of its own; its order number only seeds the slug, so it is

@@ -39,13 +39,21 @@ object SearchNormalizer {
      * Safe to run over any script — every rule is confined to Arabic code points.
      */
     fun arabicNormalize(s: String): String {
-        return s
-            .replace("[\\u064B-\\u065F\\u0670]".toRegex(), "")
-            .replace("ـ", "")
-            .replace("[أإآٱ]".toRegex(), "ا")
-            .replace("ى", "ي")
-            .replace("\\s+".toRegex(), " ")
-            .trim()
+        // Tək keçid, regex yox: hərəkəli mətndə hər işarə ayrıca uyğunluqdur və 7 min hədisin indeksində təkcə bu
+        // addım telefonda 4 saniyədən çox çəkirdi (2027-01-01).
+        val out = StringBuilder(s.length)
+        for (char in s) {
+            when (char) {
+                in '\u064B'..'\u065F', '\u0670', '\u0640' -> Unit
+                '\u0623', '\u0625', '\u0622', '\u0671' -> out.append('\u0627')
+                '\u0649' -> out.append('\u064A')
+                else -> when {
+                    !char.isWhitespace() -> out.append(char)
+                    out.isNotEmpty() && out.last() != ' ' -> out.append(' ')
+                }
+            }
+        }
+        return out.toString().trimEnd()
     }
 
     /**

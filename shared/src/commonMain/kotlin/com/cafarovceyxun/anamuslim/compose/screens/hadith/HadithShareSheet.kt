@@ -48,6 +48,7 @@ import com.cafarovceyxun.anamuslim.compose.components.share.ShareWaysRow
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HadithPreferences
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.Hadith
 import com.cafarovceyxun.anamuslim.utils.supabase.HadithLocation
 import com.cafarovceyxun.anamuslim.utils.verse.HadithExcerpt
@@ -144,7 +145,7 @@ fun HadithShareSheet(
     // edir, mətn kimi paylaşanda da adətən bir rəvayət lazım gəlir. Mötərizə təmizləməsindən
     // **sonrakı** mətn bölünür ki, seçim ekranda görünənlə eyni olsun.
     val narrationsAz = remember(azText) { HadithExcerpt.narrationParts(azText) }
-    val narrationsAr = remember(hadith) { HadithExcerpt.narrationParts(hadith.text_ar) }
+    val narrationsAr = remember(hadith) { HadithExcerpt.narrationParts(hadith.displayArabic) }
     val multiNarration = narrationsAz.size > 1
 
     // Ərəbcəni yalnız parça sayları üst-üstə düşəndə kəsirik: tərcümədə rəvayət sərhədi olub
@@ -177,9 +178,9 @@ fun HadithShareSheet(
 
     val shareArabic = remember(hadith, narrationsAr, selection, dropMarker, arabicFollowsSelection) {
         if (arabicFollowsSelection) {
-            composeNarrations(hadith.text_ar, narrationsAr, selection, dropMarker)
+            composeNarrations(hadith.displayArabic, narrationsAr, selection, dropMarker)
         } else {
-            hadith.text_ar
+            hadith.displayArabic
         }
     }
 

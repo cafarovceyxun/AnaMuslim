@@ -1,6 +1,5 @@
 package com.cafarovceyxun.anamuslim.compose.screens.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -23,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -40,13 +38,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.Chip
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
+import com.cafarovceyxun.anamuslim.compose.components.media.StoryMediaThumbnail
 import com.cafarovceyxun.anamuslim.compose.components.common.Loader
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCard
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCardStyle
@@ -63,10 +61,8 @@ import com.cafarovceyxun.anamuslim.resources.dr_icon_close
 import com.cafarovceyxun.anamuslim.resources.dr_icon_delete
 import com.cafarovceyxun.anamuslim.resources.dr_icon_edit
 import com.cafarovceyxun.anamuslim.resources.dr_icon_eye
-import com.cafarovceyxun.anamuslim.resources.dr_icon_feature
 import com.cafarovceyxun.anamuslim.resources.dr_icon_info
 import com.cafarovceyxun.anamuslim.resources.ic_bell_ring
-import com.cafarovceyxun.anamuslim.resources.ic_play
 import com.cafarovceyxun.anamuslim.resources.mediaStillTooLarge
 import com.cafarovceyxun.anamuslim.resources.storyAnnouncementDaysLeft
 import com.cafarovceyxun.anamuslim.resources.storyAnnouncementDeleteConfirm
@@ -92,13 +88,12 @@ import com.cafarovceyxun.anamuslim.resources.suggestionsImageFailed
 import com.cafarovceyxun.anamuslim.resources.suggestionsImageUploading
 import com.cafarovceyxun.anamuslim.resources.suggestionsMediaHint
 import com.cafarovceyxun.anamuslim.resources.suggestionsMediaTooLarge
-import com.cafarovceyxun.anamuslim.resources.suggestionsRemoveImage
 import com.cafarovceyxun.anamuslim.resources.suggestionsVideoTooLong
 import com.cafarovceyxun.anamuslim.resources.suggestionsViews
 import com.cafarovceyxun.anamuslim.utils.IsoDate
 import com.cafarovceyxun.anamuslim.utils.app.MediaPickResult
+import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
 import com.cafarovceyxun.anamuslim.utils.app.rememberMediaPicker
-import com.cafarovceyxun.anamuslim.utils.app.rememberRemoteImage
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
 import com.cafarovceyxun.anamuslim.utils.supabase.IsoInstant
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryAnnouncement
@@ -148,6 +143,7 @@ fun StoryAnnouncementManagementScreen() {
                         busy = isLoading,
                         onPickMedia = viewModel::addDraftMedia,
                         onRemoveMedia = viewModel::removeDraftMedia,
+                        onSetCover = viewModel::setDraftCover,
                         onDiscard = viewModel::discardDraft,
                         onPublish = { note, duration, onDone -> viewModel.publish(note, duration, onDone) },
                     )
@@ -164,7 +160,11 @@ fun StoryAnnouncementManagementScreen() {
                 }
 
                 items(stories, key = { it.id }) { story ->
-                    StoryCard(story = story, onDelete = { viewModel.delete(story) })
+                    StoryCard(
+                        story = story,
+                        onSetCover = { item, cover -> viewModel.setCover(story, item, cover) },
+                        onDelete = { viewModel.delete(story) },
+                    )
                 }
             }
 
@@ -178,8 +178,9 @@ private fun StoryForm(
     draftMedia: List<SuggestionMedia>,
     uploading: Boolean,
     busy: Boolean,
-    onPickMedia: (com.cafarovceyxun.anamuslim.utils.app.PickedMedia) -> Unit,
+    onPickMedia: (PickedMedia) -> Unit,
     onRemoveMedia: (SuggestionMedia) -> Unit,
+    onSetCover: (SuggestionMedia, PickedMedia?) -> Unit,
     onDiscard: () -> Unit,
     onPublish: (note: String?, duration: StoryDuration, onDone: () -> Unit) -> Unit,
 ) {
@@ -263,7 +264,7 @@ private fun StoryForm(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 draftMedia.forEach { item ->
-                    StoryMediaThumbnail(item = item, onRemove = { onRemoveMedia(item) })
+                    StoryMediaThumbnail(item, onRemove = { onRemoveMedia(item) }, onSetCover = { onSetCover(item, it) })
                 }
             }
         }
@@ -355,7 +356,11 @@ private fun StoryForm(
 }
 
 @Composable
-private fun StoryCard(story: StoryAnnouncement, onDelete: () -> Unit) {
+private fun StoryCard(
+    story: StoryAnnouncement,
+    onSetCover: (SuggestionMedia, PickedMedia?) -> Unit,
+    onDelete: () -> Unit,
+) {
     var confirmDelete by remember { mutableStateOf(false) }
     val now = currentEpochMillis()
     val active = story.isActive(now)
@@ -422,7 +427,7 @@ private fun StoryCard(story: StoryAnnouncement, onDelete: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                story.media.forEach { item -> StoryMediaThumbnail(item = item, onRemove = null) }
+                story.media.forEach { item -> StoryMediaThumbnail(item, onRemove = null, onSetCover = { onSetCover(item, it) }) }
             }
         }
     }
@@ -464,51 +469,6 @@ private fun expiryLabel(story: StoryAnnouncement, now: Long): String {
         stringResource(Res.string.storyAnnouncementHoursLeft, hours)
     } else {
         stringResource(Res.string.storyAnnouncementDaysLeft, (hours + 23) / 24)
-    }
-}
-
-@Composable
-private fun StoryMediaThumbnail(item: SuggestionMedia, onRemove: (() -> Unit)?) {
-    val preview = if (item.isVideo) null else rememberRemoteImage(item.url)
-
-    Box(
-        modifier = Modifier
-            .size(88.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (preview != null) {
-            Image(
-                bitmap = preview,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Icon(
-                painter = painterResource(if (item.isVideo) Res.drawable.ic_play else Res.drawable.dr_icon_feature),
-                contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-
-        if (onRemove != null) {
-            // Ortaq IconButton `modifier` qəbul etmir, ona görə yerləşdirmə Box-dadır.
-            Box(modifier = Modifier.align(Alignment.TopEnd).padding(2.dp)) {
-                IconButton(
-                    painter = painterResource(Res.drawable.dr_icon_close),
-                    contentDescription = stringResource(Res.string.suggestionsRemoveImage),
-                    tint = colorScheme.onError,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.error,
-                        contentColor = colorScheme.onError,
-                    ),
-                    small = true,
-                ) { onRemove() }
-            }
-        }
     }
 }
 

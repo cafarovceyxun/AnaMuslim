@@ -209,6 +209,19 @@ class QuranApp : Application() {
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             applicationContext.startActivity(intent)
         }
+        com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks.openHadith = { hadithId ->
+            applicationContext.startActivity(
+                com.cafarovceyxun.anamuslim.activities.hadith.ActivityHadith.prepareIntent(
+                    context = applicationContext,
+                    volumeSlug = null,
+                    bookSlug = null,
+                    chapterSlug = null,
+                    subChapterSlug = null,
+                    title = null,
+                    hadithId = hadithId,
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
         com.cafarovceyxun.anamuslim.utils.reader.ReaderUiHooks.openChapter = { chapterNo ->
             com.cafarovceyxun.anamuslim.utils.reader.factory.ReaderFactory.startChapter(applicationContext, chapterNo)
         }

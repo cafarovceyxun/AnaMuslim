@@ -420,6 +420,9 @@ fun BindReaderNavigationHooks(navController: NavHostController) {
         ReaderUiHooks.openChapterInfo = { chapterNo ->
             navController.navigate(AppDestination.ChapterInfo(chapterNo))
         }
+        ReaderUiHooks.openHadith = { hadithId ->
+            navController.navigate(AppDestination.HadithDetail(hadithId))
+        }
         ReaderUiHooks.openReaderFromHistory = { history ->
             history.toReaderRoute()?.let(navController::navigate)
         }

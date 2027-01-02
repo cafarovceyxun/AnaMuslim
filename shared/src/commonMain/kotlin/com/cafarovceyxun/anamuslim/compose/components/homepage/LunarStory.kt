@@ -54,6 +54,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
 import com.cafarovceyxun.anamuslim.compose.components.common.StoryVideo
+import com.cafarovceyxun.anamuslim.compose.components.media.StoryCover
 import com.cafarovceyxun.anamuslim.compose.components.prayer.PrayerUiFormat
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.theme.LocalAppTextScale
@@ -80,13 +81,10 @@ private const val LUNAR_STORY_DURATION_MILLIS = 7000
 /**
  * «Qəməri təqvim» hekayə dairəsi — zolaqda **günün ayəsinin yanında**.
  *
- * Dairədə son elanın şəkli göstərilir; elan yalnız videodursa hilal nişanı qalır (kadr çıxarmaq
- * ayrıca dekodlama tələb edərdi, «Yeniliklər» dairəsi ilə eyni qərar).
+ * Dairədə son elanın qapağı göstərilir ([StoryCover]), hələ yüklənməyibsə hilal nişanı qalır.
  */
 @Composable
 fun LunarStoryCircle(latest: LunarAnnouncement, itemCount: Int, unseen: Boolean, onClick: () -> Unit) {
-    val image = rememberRemoteImage(latest.media.firstOrNull { !it.isVideo }?.url)
-
     val ringBrush = if (unseen) {
         Brush.linearGradient(listOf(colorScheme.primary, colorScheme.primary.alpha(0.45f)))
     } else {
@@ -109,21 +107,7 @@ fun LunarStoryCircle(latest: LunarAnnouncement, itemCount: Int, unseen: Boolean,
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            if (image != null) {
-                Image(
-                    bitmap = image,
-                    contentDescription = label,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Icon(
-                    painter = painterResource(Res.drawable.dr_icon_lunar),
-                    contentDescription = label,
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
-                )
-            }
+            StoryCover(latest.media, latest.note, Res.drawable.dr_icon_lunar, iconSize = 28.dp, contentDescription = label)
 
             if (itemCount > 1) {
                 Text(

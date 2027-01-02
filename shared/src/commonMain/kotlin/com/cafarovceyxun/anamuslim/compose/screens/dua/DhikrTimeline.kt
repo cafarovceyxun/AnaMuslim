@@ -61,6 +61,7 @@ import com.cafarovceyxun.anamuslim.resources.duaPartsSummary
 import com.cafarovceyxun.anamuslim.resources.strLabelDelete
 import com.cafarovceyxun.anamuslim.resources.strLabelEdit
 import com.cafarovceyxun.anamuslim.resources.strTitleNote
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.Dua
 import com.cafarovceyxun.anamuslim.utils.text.withSearchHighlight
 import org.jetbrains.compose.resources.painterResource
@@ -386,7 +387,7 @@ private fun DhikrStep(
         ) {
             // Mətnlər **tam** göstərilir — `maxLines` yoxdur: zikr qısaldılanda oxuyan adam onu
             // necə deyəcəyini bilmir.
-            part.text_ar.takeIf { it.isNotBlank() && visibility.arabic }?.let { arabic ->
+            part.displayArabic.takeIf { it.isNotBlank() && visibility.arabic }?.let { arabic ->
                 Text(
                     text = arabic.withSearchHighlight(query),
                     style = typography.headlineSmall.copy(

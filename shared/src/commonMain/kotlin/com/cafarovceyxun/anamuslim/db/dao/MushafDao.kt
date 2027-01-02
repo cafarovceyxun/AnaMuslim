@@ -40,6 +40,16 @@ interface MushafDao {
     )
     suspend fun getPageForVerse(mushafId: Int, ayahId: Int): Int?
 
+    /** Ayə iki səhifəyə düşə bilər (İndopak mushafları) — bu, bitdiyi səhifədir. */
+    @Query(
+        """
+        SELECT MAX(m.page_number) FROM mushaf_map AS m
+        WHERE m.mushaf_id = :mushafId
+          AND :ayahId BETWEEN m.start_ayah_id AND m.end_ayah_id
+        """
+    )
+    suspend fun getLastPageOfVerse(mushafId: Int, ayahId: Int): Int?
+
     @Query(
         """
         SELECT MIN(m.page_number) FROM mushaf_map AS m

@@ -25,6 +25,7 @@ import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogAction
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogActionStyle
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.screens.hadith.FormTextField
+import com.cafarovceyxun.anamuslim.compose.theme.honorificSignFontFamily
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dailyContentAddVerse
 import com.cafarovceyxun.anamuslim.resources.dailyContentEditRange
@@ -44,6 +45,7 @@ import com.cafarovceyxun.anamuslim.resources.labelArabic
 import com.cafarovceyxun.anamuslim.resources.labelTranslation
 import com.cafarovceyxun.anamuslim.resources.save
 import com.cafarovceyxun.anamuslim.resources.strLabelCancel
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
 import com.cafarovceyxun.anamuslim.utils.supabase.DailyContent
 import com.cafarovceyxun.anamuslim.utils.verse.HadithExcerpt
 import org.jetbrains.compose.resources.stringResource
@@ -373,7 +375,7 @@ private fun ExcerptSection(
                         Text(
                             // Cümlələr uzun ola bilər: nişan yalnız başlanğıcı göstərir, tam mətn
                             // aşağıdakı sahədə yığılır.
-                            text = sentence.take(38) + if (sentence.length > 38) "…" else "",
+                            text = spellOutHonorifics(sentence.take(38)) + if (sentence.length > 38) "…" else "",
                             style = typography.labelSmall.withContentDirection(),
                         )
                     },
@@ -388,6 +390,9 @@ private fun ExcerptSection(
             icon = Res.drawable.dr_icon_edit,
             minLines = 2,
             maxLines = 6,
+            // İstiqamət mətnin özündən: soldan-sağa sahədə ərəbcə cümlənin sonundakı işarə onun əvvəlinə keçirdi.
+            textStyle = typography.bodyLarge.withContentDirection()
+                .copy(fontFamily = honorificSignFontFamily(text) ?: typography.bodyLarge.fontFamily),
         )
     }
 }

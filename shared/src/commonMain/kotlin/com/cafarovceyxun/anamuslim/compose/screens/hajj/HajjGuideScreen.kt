@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -94,13 +93,14 @@ internal enum class HajjPage { START, DAYS, STEP, IHRAM, MIQAT, COUNTER }
  *
  * Bələdçi `FullScreenSurface` (Dialog) içində açılır və mənbəni oxucuda açanda bağlanır (bax
  * [GuideEvidenceHost]). Vəziyyət dialoqun içində olsaydı, hədisə baxıb qayıdan hacı seçdiyi növü və
- * işarələdiyi addımları itirərdi — ona görə onu açan yer ([rememberHajjGuideState]) saxlayır.
+ * işarələdiyi addımları itirərdi — ona görə `HomeGuidesViewModel` saxlayır.
  *
  * Prototipdə yaddaşdadır (proses ölənə qədər); real istifadə üçün DataStore-a köçməlidir — onda
  * açarlar ehtiyat nüsxəyə öz-özünə düşür (docs/DEVELOPMENT.md → «Ehtiyat nüsxə ayarları əl ilə sadalanmır»).
  */
 @Stable
 class HajjGuideState {
+    internal val places = GuidePlaces()
     internal var stack by mutableStateOf(listOf(HajjPage.START))
     internal var isHajj by mutableStateOf(true)
     internal var type by mutableStateOf(HajjType.TAMATTU)
@@ -149,9 +149,6 @@ class HajjGuideState {
     }
 }
 
-@Composable
-fun rememberHajjGuideState(): HajjGuideState = remember { HajjGuideState() }
-
 /**
  * Həcc və Ümrə bələdçisi — ana ekrandakı kartdan tam ekran səthdə açılır (Dua/Əsma ilə eyni qurğu,
  * yeni `AppDestination` yoxdur, ona görə tab yığını tələsinə düşmür).
@@ -161,14 +158,14 @@ fun rememberHajjGuideState(): HajjGuideState = remember { HajjGuideState() }
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun HajjGuideScreen(state: HajjGuideState, onBack: () -> Unit) {
+fun HajjGuideScreen(state: HajjGuideState, onBack: () -> Unit, onLeave: () -> Unit) {
     // ⚠️ Ad qəsdən `viewModel` deyil — bax `DuaScreen`.
     val hajjViewModel = viewModel { HajjViewModel() }
 
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    GuideEvidenceHost(hajjViewModel, onBack) { byTopic, actions ->
+    GuideEvidenceHost(hajjViewModel, state.places, state.stack, onLeave) { byTopic, actions ->
         when (state.page) {
             HajjPage.START -> HajjStartPage(state, byTopic, actions, back)
             HajjPage.DAYS -> HajjDaysPage(state, byTopic, back)
@@ -201,7 +198,7 @@ internal fun GuidePage(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberGuideScroll()),
         ) {
             ReadableWidthColumn {
                 Column(
@@ -376,7 +373,7 @@ private fun HajjDaysPage(state: HajjGuideState, byTopic: Map<String, List<HajjEv
     val headerIndex = remember(rows) {
         rows.withIndex().filter { it.value is DaysRow.Header }.associate { (i, r) -> (r as DaysRow.Header).day to i }
     }
-    val listState = rememberLazyListState()
+    val listState = rememberGuideListState()
     val scope = rememberCoroutineScope()
     /** Görünən ilk sətrin günü — çip zolağı onu vurğulayır. */
     val currentDay by remember(rows) {

@@ -11,6 +11,8 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import com.cafarovceyxun.anamuslim.utils.supabase.STORY_COVER_HEIGHT_PX
+import com.cafarovceyxun.anamuslim.utils.univ.AppFileSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
@@ -35,18 +37,30 @@ object RemoteImageLoader {
     private val cache = LinkedHashMap<String, ImageBitmap>()
     private val mutex = Mutex()
 
-    suspend fun load(url: String): ImageBitmap? {
+    suspend fun load(url: String): ImageBitmap? = cached(url) {
+        val response: HttpResponse = NetworkClient.client.get(url)
+        if (response.status.isSuccess()) response.body<ByteArray>() else null
+    }
+
+    /**
+     * Qapağı olmayan (köhnə) videonun kadrı. Kadr bir dəfə çıxarılır və diskdə qalır: hər açılışda videonun bir
+     * hissəsini yenidən oxumaq istifadəçinin trafikidir.
+     */
+    suspend fun loadVideoFrame(url: String): ImageBitmap? = cached(url) {
+        val file = AppFileSystem.makeAndGetAppResourceDir("story_covers") / "${url.hashCode().toUInt()}.jpg"
+        if (AppFileSystem.exists(file)) return@cached AppFileSystem.readBytes(file)
+
+        videoFrames(url, count = 1, maxHeightPx = STORY_COVER_HEIGHT_PX).firstOrNull()
+            ?.also { jpeg -> AppFileSystem.write(file) { it.write(jpeg) } }
+    }
+
+    private suspend fun cached(url: String, read: suspend () -> ByteArray?): ImageBitmap? {
         mutex.withLock { cache[url] }?.let { return it }
 
         val bitmap = withContext(Dispatchers.IO) {
-            runCatchingCancellable {
-                val response: HttpResponse = NetworkClient.client.get(url)
-                if (!response.status.isSuccess()) return@runCatchingCancellable null
-
-                response.body<ByteArray>().takeIf { it.isNotEmpty() }?.decodeToImageBitmap()
-            }.onFailure {
-                AppLogger.d("RemoteImage", "Load failed for $url: ${it.message}")
-            }.getOrNull()
+            runCatchingCancellable { read()?.takeIf { it.isNotEmpty() }?.decodeToImageBitmap() }
+                .onFailure { AppLogger.d("RemoteImage", "Load failed for $url: ${it.message}") }
+                .getOrNull()
         } ?: return null
 
         mutex.withLock {

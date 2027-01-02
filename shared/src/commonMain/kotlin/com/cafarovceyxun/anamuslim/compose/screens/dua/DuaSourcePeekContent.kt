@@ -56,6 +56,7 @@ import com.cafarovceyxun.anamuslim.resources.duaSourceNotFound
 import com.cafarovceyxun.anamuslim.resources.duaSourceSheetTitle
 import com.cafarovceyxun.anamuslim.resources.strLabelClose
 import com.cafarovceyxun.anamuslim.resources.strTitleNote
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.dua.DuaSourceContent
 import com.cafarovceyxun.anamuslim.utils.dua.loadDuaSource
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceRef
@@ -161,7 +162,7 @@ internal fun DuaSourcePeekContent(
                     var containerTop by remember { mutableStateOf(0f) }
                     SourceSheetBody(
                         source = state.content,
-                        excerptAr = ref.text_ar,
+                        excerptAr = ref.displayArabic,
                         excerptAz = ref.text_az,
                         excerptTranslit = ref.transliteration,
                         onScrollToHighlight = { blockTop, lineTop ->

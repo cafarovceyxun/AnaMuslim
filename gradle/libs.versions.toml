@@ -2,10 +2,10 @@
 coreKtx = "1.13.1"
 espressoCore = "3.7.0"
 gradle = "9.5.3"
-composeMultiplatform = "1.11.1"
+composeMultiplatform = "1.13.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
-kotlin = "2.3.20"
+kotlin = "2.5.0"
 # Must stay >= the ktor-client-core that supabase-kt pulls in transitively (3.6.0 → ktor 3.4.3).
 # Ktor engines use `@InternalAPI` core functions and are only supported against a core of the *same*
 # version: while this said 3.0.1, Gradle upgraded `ktor-client-core` to supabase's 3.0.3 (highest
@@ -14,13 +14,13 @@ kotlin = "2.3.20"
 # (okhttp-android 5.5) and was checked against supabase-kt 3.6.0 on 2026-12-31.
 ktor = "3.6.3"
 lifecycle = "2.8.7"
-# JetBrains multiplatform lifecycle (native/iOS publications). Matches the version CMP 1.8.2 already
-# resolves androidx.lifecycle to on iOS; used for the shared `viewModel()` compose helper.
-jetbrainsLifecycle = "2.8.4"
+# JetBrains multiplatform lifecycle (native/iOS publications). Matches what navigation-compose 2.10.0
+# resolves it to; used for the shared `viewModel()` compose helper.
+jetbrainsLifecycle = "2.11.0"
 # JetBrains multiplatform navigation (native/iOS publications). `androidx.navigation:navigation-compose`
 # (Google group, see `compose-navigation` below) does NOT publish iOS artifacts — same trap as
 # lifecycle-viewmodel-compose above. The app module keeps its androidx dependency untouched.
-jetbrainsNavigation = "2.9.2"
+jetbrainsNavigation = "2.10.0"
 desugaring = "2.1.4"
 annotation = "1.9.1"
 legacySupport = "1.0.0"
@@ -34,8 +34,8 @@ media = "1.7.0"
 viewbinding = "8.8.0"
 browser = "1.8.0"
 media3 = "1.5.1"
-# Both are what Ktor 3.6.3 resolves to; keep `kotlinx-coroutines-test` in shared/build.gradle.kts equal.
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
+# What Ktor 3.6.3 resolves to; keep `kotlinx-coroutines-test` in shared/build.gradle.kts equal.
 kotlinxCoroutines = "1.11.0"
 workManager = "2.8.1"
 composeBom = "2024.12.01"
@@ -49,7 +49,7 @@ activityKtx = "1.9.3"
 fragmentKtx = "1.8.5"
 room = "2.8.4"
 sqlite = "2.6.2"
-ksp = "2.3.10"
+ksp = "2.3.16"
 okio = "3.9.1"
 paging = "3.4.2"
 splashscreen = "1.0.1"
@@ -66,14 +66,14 @@ glance = "1.1.1"
 supabase = "3.6.0"
 # Back-navigation events. Resolved transitively through compose-ui-backhandler; pinned here because
 # the Mac back seam (MacBack.kt) compiles against it directly.
-navigationevent = "1.0.1"
-# Bulanıq şüşə fon (alt panel). 1.7.x-də qalır: 2.x Compose 1.12+ və Kotlin 2.4 ilə qurulub, yəni
-# Gradle-ın «ən yüksək qalib» qaydası ilə bütün Compose-u `composeMultiplatform`-dan yuxarı çəkərdi —
-# iOS-da bu, runtime-da partlayır. Yalnız Compose Multiplatform ilə birlikdə qaldır.
-haze = "1.7.2"
-# Lottie animasiyaları. 2.2.4 məhz Compose 1.11.1 + Kotlin 2.3.20 ilə qurulub; 2.3+ Compose 1.12 və
-# Kotlin 2.4 istəyir — haze ilə eyni səbəbdən yalnız Compose Multiplatform ilə birlikdə qaldır.
-compottie = "2.2.4"
+navigationevent = "1.1.1"
+# Bulanıq şüşə fon (alt panel). 2.3.0 Compose 1.13.0 ilə qurulub. Daha yenisi bütün Compose-u Gradle-ın
+# «ən yüksək qalib» qaydası ilə `composeMultiplatform`-dan yuxarı çəkə bilər — iOS-da bu, runtime-da
+# partlayır. Yalnız Compose Multiplatform ilə birlikdə qaldır.
+haze = "2.3.0"
+# Lottie animasiyaları. 2.4.0 Compose 1.13.0 ilə qurulub — haze ilə eyni səbəbdən yalnız Compose
+# Multiplatform ilə birlikdə qaldır.
+compottie = "2.4.0"
 
 
 [libraries]
@@ -82,6 +82,7 @@ compottie = "2.2.4"
 compose-ui-backhandler = { group = "org.jetbrains.compose.ui", name = "ui-backhandler", version.ref = "composeMultiplatform" }
 # The dispatcher behind that BackHandler; iOS-only here (custom back input for the Mac build).
 androidx-navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "navigationevent" }
+androidx-navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espressoCore" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-coreKtx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -165,6 +166,7 @@ androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 roomPaging = { module = "androidx.room:room-paging", version.ref = "room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 

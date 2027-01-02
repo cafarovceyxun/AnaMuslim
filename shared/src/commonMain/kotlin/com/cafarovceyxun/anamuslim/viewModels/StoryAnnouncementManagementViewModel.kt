@@ -16,7 +16,6 @@ import com.cafarovceyxun.anamuslim.utils.supabase.StoryAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryDuration
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryMediaStorage
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
-import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMediaType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,11 +63,8 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
         viewModelScope.launch {
             _isUploading.value = true
 
-            StoryMediaStorage.upload(picked.bytes, picked.mimeType)
-                .onSuccess { url ->
-                    val type = if (picked.isVideo) SuggestionMediaType.VIDEO else SuggestionMediaType.IMAGE
-                    _draftMedia.value = _draftMedia.value + SuggestionMedia(url = url, type = type)
-                }
+            StoryMediaStorage.uploadMedia(picked)
+                .onSuccess { _draftMedia.value = _draftMedia.value + it }
                 .onFailure { PlatformUtils.showLongToast(getString(Res.string.suggestionsImageFailed)) }
 
             _isUploading.value = false
@@ -77,13 +73,44 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
 
     fun removeDraftMedia(item: SuggestionMedia) {
         _draftMedia.value = _draftMedia.value.filterNot { it.url == item.url }
-        viewModelScope.launch { StoryMediaStorage.delete(item.url) }
+        viewModelScope.launch { StoryMediaStorage.deleteMedia(item) }
+    }
+
+    /** [cover] `null`-dursa qapaq yenidən videodan götürülür. */
+    fun setDraftCover(item: SuggestionMedia, cover: PickedMedia?) {
+        viewModelScope.launch {
+            _isUploading.value = true
+            changeCover(item, cover) { updated ->
+                _draftMedia.value = _draftMedia.value.map { if (it.url == item.url) updated else it }
+                true
+            }
+            _isUploading.value = false
+        }
+    }
+
+    fun setCover(story: StoryAnnouncement, item: SuggestionMedia, cover: PickedMedia?) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            changeCover(item, cover) { updated ->
+                val media = story.media.map { if (it.url == item.url) updated else it }
+                val saved = runCatchingCancellable { repository.updateMedia(story.id, media) }.getOrDefault(0) > 0
+                if (saved) _stories.value = _stories.value.map { if (it.id == story.id) it.copy(media = media) else it }
+                saved
+            }
+            _isLoading.value = false
+        }
+    }
+
+    private suspend fun changeCover(item: SuggestionMedia, cover: PickedMedia?, save: suspend (SuggestionMedia) -> Boolean) {
+        if (!StoryMediaStorage.replaceCover(item, cover, save)) {
+            PlatformUtils.showLongToast(getString(Res.string.suggestionsImageFailed))
+        }
     }
 
     fun discardDraft() {
         val media = _draftMedia.value
         _draftMedia.value = emptyList()
-        viewModelScope.launch { media.forEach { StoryMediaStorage.delete(it.url) } }
+        viewModelScope.launch { media.forEach { StoryMediaStorage.deleteMedia(it) } }
     }
 
     /**
@@ -125,7 +152,7 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
             if (repository.delete(story.id) == 0) return@launch
 
             _stories.value = _stories.value.filterNot { it.id == story.id }
-            story.media.forEach { StoryMediaStorage.delete(it.url) }
+            story.media.forEach { StoryMediaStorage.deleteMedia(it) }
         }
     }
 
@@ -135,7 +162,7 @@ class StoryAnnouncementManagementViewModel : ViewModel() {
         val orphans = _draftMedia.value
         if (orphans.isNotEmpty()) {
             CoroutineScope(Dispatchers.Default).launch {
-                orphans.forEach { StoryMediaStorage.delete(it.url) }
+                orphans.forEach { StoryMediaStorage.deleteMedia(it) }
             }
         }
         super.onCleared()

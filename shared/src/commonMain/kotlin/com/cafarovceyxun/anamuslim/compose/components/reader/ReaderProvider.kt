@@ -19,6 +19,8 @@ import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.BookmarkVie
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickReference
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.QuickReferenceData
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.SimilarVersesSheet
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedHadithsSheet
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedHadithsTarget
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.VerseOptionsData
 import com.cafarovceyxun.anamuslim.compose.components.reader.dialogs.VerseOptionsSheet
 import com.cafarovceyxun.anamuslim.compose.screens.dua.ExcerptTarget
@@ -86,6 +88,7 @@ fun ReaderProvider(
     var shareSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var reportSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
     var similarVersesSheetVerse by remember { mutableStateOf<VerseWithDetails?>(null) }
+    var linkedHadiths by remember { mutableStateOf<LinkedHadithsTarget?>(null) }
     var quickReferenceData by remember { mutableStateOf<QuickReferenceData?>(null) }
     var wbwSheetData by remember { mutableStateOf<WbwSheetData?>(null) }
 
@@ -171,6 +174,9 @@ fun ReaderProvider(
                 onShareRequest = { verse -> shareSheetVerse = verse },
                 onReportRequest = { verse -> reportSheetVerse = verse },
                 onSimilarVerses = { verse -> similarVersesSheetVerse = verse },
+                onVerseHadiths = { verse ->
+                    linkedHadiths = LinkedHadithsTarget(verse.chapterNo, verse.verseNo, verse.chapter.getCurrentName())
+                },
             )
         },
         LocalRecitation provides LocalRecitationStateData(
@@ -307,6 +313,11 @@ fun ReaderProvider(
         SimilarVersesSheet(
             sourceVerse = similarVersesSheetVerse,
             onDismiss = { similarVersesSheetVerse = null },
+        )
+
+        LinkedHadithsSheet(
+            target = linkedHadiths,
+            onDismiss = { linkedHadiths = null },
         )
 
         BookmarkViewerSheet(bookmarkViewerData) {

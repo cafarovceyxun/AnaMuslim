@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +37,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -59,11 +57,13 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideEvidenceHost
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePage
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuidePlaces
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideSectionTitle
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.HajjEvidenceSection
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.SegmentedTabs
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.arabicStyle
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.contentStyle
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.rememberGuideScroll
 import com.cafarovceyxun.anamuslim.compose.screens.salah.art.ArtImage
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -132,6 +132,7 @@ internal enum class SalahPage {
  */
 @Stable
 class SalahGuideState {
+    internal val places = GuidePlaces()
     internal var stack by mutableStateOf(listOf(SalahPage.ROOT))
     internal var wuduForm by mutableStateOf(WuduForm.ONCE)
     internal var wuduStep by mutableIntStateOf(0)
@@ -179,9 +180,6 @@ class SalahGuideState {
     }
 }
 
-@Composable
-fun rememberSalahGuideState(): SalahGuideState = remember { SalahGuideState() }
-
 /**
  * Namaz bələdçisi — ana ekrandakı kartdan tam ekran səthdə açılır (Həcc bələdçisi ilə eyni qurğu, yeni
  * `AppDestination` yoxdur). Dörd mərhələnin hamısı açıqdır: **Təharət**, **Əzan və namaz**, **Camaat və xüsusi namazlar**,
@@ -192,14 +190,14 @@ fun rememberSalahGuideState(): SalahGuideState = remember { SalahGuideState() }
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit) {
+fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit, onLeave: () -> Unit) {
     // ⚠️ `viewModel { … }` — factory-siz `viewModel<T>()` iOS-da çökür (docs/DEVELOPMENT.md).
     val salahViewModel = viewModel { SalahViewModel() }
 
     BackHandler(enabled = state.stack.size > 1) { state.pop() }
     val back: () -> Unit = { if (state.stack.size > 1) state.pop() else onBack() }
 
-    GuideEvidenceHost(salahViewModel, onBack) { byTopic, actions ->
+    GuideEvidenceHost(salahViewModel, state.places, state.stack, onLeave) { byTopic, actions ->
         when (state.page) {
             SalahPage.ROOT -> RootPage(state, back)
             SalahPage.TAHARAH -> TaharahPage(state, back)
@@ -215,8 +213,8 @@ fun SalahGuideScreen(state: SalahGuideState, onBack: () -> Unit) {
             SalahPage.PRAYER -> PrayerHubPage(state, back)
             SalahPage.PRAYER_HOW -> PrayerHowPage(state, byTopic, actions, back)
             SalahPage.PRAYER_STEP -> PrayerStepPager(state, byTopic, actions, back)
-            SalahPage.TIMES -> TimesPage(byTopic, actions, back, onCloseGuide = onBack)
-            SalahPage.QIBLA -> QiblaPage(byTopic, actions, back, onCloseGuide = onBack)
+            SalahPage.TIMES -> TimesPage(byTopic, actions, back, onLeave = onLeave)
+            SalahPage.QIBLA -> QiblaPage(byTopic, actions, back, onLeave = onLeave)
             SalahPage.ADHAN -> AdhanPage(byTopic, actions, back)
             SalahPage.AFTER -> AfterPage(state, byTopic, actions, back)
             SalahPage.KNOW -> KnowPage(byTopic, actions, back)
@@ -575,7 +573,7 @@ private fun WuduStepPager(state: SalahGuideState, byTopic: Map<String, List<Guid
 
 @Composable
 private fun StepContent(step: TaharahStep, items: List<GuideEvidence>, actions: EvidenceActions) {
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberGuideScroll(step))) {
         ReadableWidthColumn {
             Column(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),

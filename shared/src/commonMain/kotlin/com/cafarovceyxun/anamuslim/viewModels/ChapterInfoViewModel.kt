@@ -110,8 +110,8 @@ class ChapterInfoViewModel : ViewModel() {
             return
         }
 
-        // In-app navigation passes no language: use the app's. Only `en`/`ar` exist upstream (and in
-        // our mirror), so the rest read English — see ChapterInfoApi.
+        // In-app navigation passes no language: use the app's. The mirror has every app language; any other
+        // tag (an old quran.com link) reads English — see ChapterInfoApi.
         val langCode = ChapterInfoApi.mirroredLanguage(
             ChapterInfoUtils.sanitizeLanguage(language ?: appLocale().language)
         )

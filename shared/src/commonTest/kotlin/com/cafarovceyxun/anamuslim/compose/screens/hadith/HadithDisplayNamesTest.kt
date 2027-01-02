@@ -33,6 +33,18 @@ class HadithDisplayNamesTest {
         assertEquals("كتاب الإيمان", name.secondaryArabic)
     }
 
+    /** Səbilur-Rəşadın bab adında `\uFDFF` tək simvoldur, oxucunun şriftlərində isə yoxdur. */
+    @Test
+    fun ligatureSignsInANameAreSpelledOut() {
+        val stored = "باب في رحمة الله \uFDFF"
+
+        assertEquals("باب في رحمة الله عَزَّ وَجَلَّ", hadithDisplayName("Bab", stored, arabicUi = true).text)
+        assertEquals("باب في رحمة الله عَزَّ وَجَلَّ", hadithDisplayName("Bab", stored, arabicUi = false).secondaryArabic)
+        // Ekrandan kopyalanan ad da, kitabdan kopyalanan (işarəli) ad da həmin babı tapır.
+        assertTrue(hadithNameMatches(hadithDisplayName("Bab", stored, arabicUi = true).text, "Bab", stored))
+        assertTrue(hadithNameMatches(stored, "Bab", stored))
+    }
+
     @Test
     fun arabicUiFallsBackToTheTranslationWhenThereIsNoArabicName() {
         for (missing in listOf(null, "", "   ")) {

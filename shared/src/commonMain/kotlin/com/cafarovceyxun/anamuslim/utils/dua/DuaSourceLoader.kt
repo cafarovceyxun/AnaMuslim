@@ -3,6 +3,7 @@ package com.cafarovceyxun.anamuslim.utils.dua
 import com.cafarovceyxun.anamuslim.db.entities.hadith.toModel
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.repository.loadHadithLocation
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceRef
 import com.cafarovceyxun.anamuslim.utils.supabase.Hadith
 import com.cafarovceyxun.anamuslim.utils.verse.DailyContentFactory
@@ -48,7 +49,7 @@ suspend fun loadDuaSource(ref: DuaSourceRef): DuaSourceContent? = withContext(Di
         )
 
         return@withContext DuaSourceContent(
-            arabic = hadith.text_ar,
+            arabic = hadith.displayArabic,
             translation = hadith.text_az,
             reference = parts.joinToString(" · "),
             hadith = hadith,

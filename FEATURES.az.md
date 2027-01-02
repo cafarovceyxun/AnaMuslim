@@ -62,14 +62,20 @@ Ayəyə basıb saxlayanda və ya ayə nişanına toxunanda:
 - Kopyala, paylaş (mətn və ya şəkil)
 - **Əlfəcin qeydi** əlavə et / redaktə et
 - **Bənzər ayələr** — mətni uyğun və ya yaxın olan digər ayələri tap
+- **Ayənin hədisləri** — ayənin altındakı «Hədislər» düyməsi də onu açır: nazil olması
+  haqqında, ayənin keçdiyi və kitabda bu ayənin babında olan hədislər, hər biri elə orada oxunur
 - **Ayə məlumatı** — ayənin səhifəsi, cüzü, hizbi və nazil olma məlumatı
 - Ayəni **Günün ayəsi** təyin et
 - Ərəbcə mətndə və ya tərcümədə **səhv bildir**
 
 ### Surə haqqında
 
-Hər surə üçün ayrıca səhifə — nazil olma yeri, ayə sayı, adının mənası və
-kontekst; paketdəki HTML-dən render olunur, dörd tətbiq dilinin hamısında var.
+Siyahıda surəni basılı saxlayanda onun ayə sayı, səhifələri və cüzü görünür; eyni sətir oxucuda
+surənin başında da yazılır.
+
+Hər surə üçün ayrıca səhifə — mövzusu, nazil olma yeri və şəraiti, sırası, adları,
+ayə sayı və qısa icmalı 🌐; icmaldakı ayə nömrəsinə toxunanda ayə açılır. Beş tətbiq
+dilinin hamısında var. Aşağıdakı zolaq **surənin hədislərini** ayələr üzrə göstərir.
 
 ---
 
@@ -132,12 +138,15 @@ ilə:
   düymə ilə açılıb-bağlanır
 - **Cild icmalı vərəqi** — kitab, bab və alt-babların bütöv ağacı, «hamısını aç»
   və «hamısını yığ» düymələri, müqəddimə bəndi ilə
+- **Mənbə bildirişi** — Səbilur-Rəşad cildində tərcümənin süni intellektlə edildiyi,
+  hansı nəşrin tərcümə olunduğu, kitabın PDF-i və dəlillərin keçidləri yazılır 🌐
 - **Naviqator vərəqi** — indeksə qayıtmadan kitablar və bablar arasında keçid
 - **Hədisləri dinlə** — azərbaycanca səs telefonun özündə işləyir, yəni internetsiz;
   səs modeli bir dəfə endirilir 🌐
 - Hədislər üçün **əlfəcinlər** və **ayrıca oxuma tarixçəsi**
 - Həm qlobal axtarış ekranından, həm kolleksiya daxilindən **axtarış**
 - **Quran istinadı seçicisi** — hədisin istinad etdiyi ayəni bağla və ya aç
+- **Bağlı ayələr** — hədisin altında aid olduğu ayələr yazılır, toxunanda ayə açılır
 - Hədisi mətn kimi və ya şəkil redaktoru vasitəsilə **şəkil kimi paylaş**
 - Hədisin ərəbcəsini, tərcüməsini, mənbəsini və ya qeydlərini düzəltmək üçün
   **tətbiq daxilində redaktor** — göndərilənlər moderasiyaya düşür (bax §10)

@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.compose.screens.dua
 
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceRef
 
 /**
@@ -45,7 +46,7 @@ internal fun buildDuaShareText(
     ref: DuaSourceRef,
     parts: DuaShareParts = DuaShareParts(),
 ): String = buildList {
-    if (parts.arabic) ref.text_ar.takeIf { it.isNotBlank() }?.let(::add)
+    if (parts.arabic) ref.displayArabic.takeIf { it.isNotBlank() }?.let(::add)
     if (parts.transliteration) ref.transliteration?.takeIf { it.isNotBlank() }?.let(::add)
     if (parts.translation) ref.text_az.takeIf { it.isNotBlank() }?.let(::add)
     if (parts.note) ref.note?.takeIf { it.isNotBlank() }?.let(::add)

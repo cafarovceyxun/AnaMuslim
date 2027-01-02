@@ -1,6 +1,5 @@
 package com.cafarovceyxun.anamuslim.compose.screens.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -40,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.AppBar
 import com.cafarovceyxun.anamuslim.compose.components.common.Chip
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
+import com.cafarovceyxun.anamuslim.compose.components.media.StoryMediaThumbnail
 import com.cafarovceyxun.anamuslim.compose.components.common.Loader
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCard
 import com.cafarovceyxun.anamuslim.compose.components.common.MessageCardStyle
@@ -70,7 +68,6 @@ import com.cafarovceyxun.anamuslim.resources.dr_icon_eye
 import com.cafarovceyxun.anamuslim.resources.dr_icon_feature
 import com.cafarovceyxun.anamuslim.resources.dr_icon_lunar
 import com.cafarovceyxun.anamuslim.resources.dr_icon_info
-import com.cafarovceyxun.anamuslim.resources.ic_play
 import com.cafarovceyxun.anamuslim.resources.lunarAnnouncementSubtitle
 import com.cafarovceyxun.anamuslim.resources.lunarAnnouncementTitle
 import com.cafarovceyxun.anamuslim.resources.lunarDeleteConfirm
@@ -94,13 +91,12 @@ import com.cafarovceyxun.anamuslim.resources.suggestionsImageUploading
 import com.cafarovceyxun.anamuslim.resources.suggestionsMediaHint
 import com.cafarovceyxun.anamuslim.resources.mediaStillTooLarge
 import com.cafarovceyxun.anamuslim.resources.suggestionsMediaTooLarge
-import com.cafarovceyxun.anamuslim.resources.suggestionsRemoveImage
 import com.cafarovceyxun.anamuslim.resources.suggestionsVideoTooLong
 import com.cafarovceyxun.anamuslim.resources.suggestionsViews
 import com.cafarovceyxun.anamuslim.utils.IsoDate
 import com.cafarovceyxun.anamuslim.utils.app.MediaPickResult
+import com.cafarovceyxun.anamuslim.utils.app.PickedMedia
 import com.cafarovceyxun.anamuslim.utils.app.rememberMediaPicker
-import com.cafarovceyxun.anamuslim.utils.app.rememberRemoteImage
 import com.cafarovceyxun.anamuslim.utils.currentLocalDateIsoString
 import com.cafarovceyxun.anamuslim.utils.hijriDate
 import com.cafarovceyxun.anamuslim.utils.currentEpochMillis
@@ -191,6 +187,7 @@ fun LunarAnnouncementManagementScreen() {
                         },
                         onPickMedia = { viewModel.addMedia(announcement, it) },
                         onRemoveMedia = { viewModel.removeMedia(announcement, it) },
+                        onSetCover = { item, cover -> viewModel.setCover(announcement, item, cover) },
                         onDelete = { viewModel.delete(announcement) },
                     )
                 }
@@ -475,8 +472,9 @@ private fun AnnouncementCard(
     announcement: LunarAnnouncement,
     uploading: Boolean,
     onEdit: () -> Unit,
-    onPickMedia: (com.cafarovceyxun.anamuslim.utils.app.PickedMedia) -> Unit,
+    onPickMedia: (PickedMedia) -> Unit,
     onRemoveMedia: (SuggestionMedia) -> Unit,
+    onSetCover: (SuggestionMedia, PickedMedia?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
@@ -582,7 +580,7 @@ private fun AnnouncementCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 announcement.media.forEach { item ->
-                    LunarMediaThumbnail(item = item, onRemove = { onRemoveMedia(item) })
+                    StoryMediaThumbnail(item, onRemove = { onRemoveMedia(item) }, onSetCover = { onSetCover(item, it) })
                 }
             }
         }
@@ -636,51 +634,6 @@ private fun AnnouncementCard(
             )
         },
     )
-}
-
-@Composable
-private fun LunarMediaThumbnail(item: SuggestionMedia, onRemove: () -> Unit) {
-    val preview = if (item.isVideo) null else rememberRemoteImage(item.url)
-
-    Box(
-        modifier = Modifier
-            .size(88.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (preview != null) {
-            Image(
-                bitmap = preview,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        } else {
-            Icon(
-                painter = painterResource(
-                    if (item.isVideo) Res.drawable.ic_play else Res.drawable.dr_icon_lunar
-                ),
-                contentDescription = null,
-                tint = colorScheme.primary,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-
-        // Ortaq IconButton `modifier` qəbul etmir, ona görə yerləşdirmə Box-dadır.
-        Box(modifier = Modifier.align(Alignment.TopEnd).padding(2.dp)) {
-            IconButton(
-                painter = painterResource(Res.drawable.dr_icon_close),
-                contentDescription = stringResource(Res.string.suggestionsRemoveImage),
-                tint = colorScheme.onError,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorScheme.error,
-                    contentColor = colorScheme.onError,
-                ),
-                small = true,
-            ) { onRemove() }
-        }
-    }
 }
 
 /**

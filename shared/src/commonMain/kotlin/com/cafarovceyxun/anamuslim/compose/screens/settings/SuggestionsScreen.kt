@@ -2,7 +2,6 @@ package com.cafarovceyxun.anamuslim.compose.screens.settings
 
 import androidx.compose.foundation.background
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
-import com.cafarovceyxun.anamuslim.utils.app.rememberRemoteImage
 import com.cafarovceyxun.anamuslim.resources.ic_play
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
@@ -44,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -66,6 +66,7 @@ import com.cafarovceyxun.anamuslim.compose.components.settings.suggestionReportR
 import com.cafarovceyxun.anamuslim.compose.components.settings.suggestionStatusLabel
 import com.cafarovceyxun.anamuslim.compose.components.settings.suggestionSubmissionStatusLabel
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
+import com.cafarovceyxun.anamuslim.compose.components.media.rememberStoryCover
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.PlatformUtils
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -638,13 +639,11 @@ private fun SuggestionReportDialog(onClose: () -> Unit, onSend: (String) -> Unit
 
 /**
  * Kartdakı kiçik media önizləməsi — toxunanda təklifin hekayəsi açılır.
- *
- * Video üçün kadr çıxarılmır (ayrıca dekodlama tələb edərdi): oynatma nişanı kifayətdir, hekayə
- * onsuz da bir toxunuş uzaqdadır.
+ * Videonun qapağı üstündə oynatma nişanı ilə görünür.
  */
 @Composable
 private fun CardMediaThumbnail(item: SuggestionMedia, onClick: () -> Unit) {
-    val preview = if (item.isVideo) null else rememberRemoteImage(item.url)
+    val preview = rememberStoryCover(item)
 
     Box(
         modifier = Modifier
@@ -661,13 +660,14 @@ private fun CardMediaThumbnail(item: SuggestionMedia, onClick: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
-        } else {
+        }
+        if (item.isVideo || preview == null) {
             Icon(
                 painter = painterResource(
                     if (item.isVideo) Res.drawable.ic_play else Res.drawable.dr_icon_feature
                 ),
                 contentDescription = null,
-                tint = colorScheme.primary,
+                tint = if (preview != null) Color.White else colorScheme.primary,
                 modifier = Modifier.size(20.dp),
             )
         }

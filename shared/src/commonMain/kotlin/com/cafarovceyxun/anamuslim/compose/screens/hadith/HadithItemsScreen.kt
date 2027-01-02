@@ -2,6 +2,8 @@
 
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
+import com.cafarovceyxun.anamuslim.utils.hadith.displayArabic
 import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithTurkish
 import com.cafarovceyxun.anamuslim.utils.hadith.rememberHadithEditingAllowed
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -27,6 +29,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.dua.FastingExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.ImanExcerptPicker
 import com.cafarovceyxun.anamuslim.compose.screens.dua.ExcerptSourceData
 import com.cafarovceyxun.anamuslim.utils.supabase.DuaSourceType
+import com.cafarovceyxun.anamuslim.compose.components.reference.LinkedVerseChips
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialog
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogAction
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.AlertDialogActionStyle
@@ -304,7 +307,7 @@ private fun MutableList<HadithSearchTarget>.addHadithTargets(
     query: String,
 ) {
     val id = hadith.id ?: return
-    val text = hadith.text_az.takeIf { it.isNotBlank() } ?: hadith.text_ar
+    val text = hadith.text_az.takeIf { it.isNotBlank() } ?: hadith.displayArabic
     searchMatchRanges(text, query).forEachIndexed { occurrence, _ ->
         add(HadithSearchTarget(id, itemIndex, occurrence))
     }
@@ -349,6 +352,7 @@ fun HadithItemsScreen(
     onNavigate: ((volume: String?, book: String?, chapter: String?, sub: String?, title: String) -> Unit)? = null
 ) {
     KeepScreenOnIfEnabled()
+    HadithSourceNoticeOnFirstVisit(volumeSlug)
     val hadithViewModel = viewModel(appScopedViewModelStoreOwner()) { HadithViewModel() }
     
     LaunchedEffect(Unit) {
@@ -3101,7 +3105,7 @@ private fun ContextGroupedRow(
     arabic: Boolean,
     arabicFontFamily: FontFamily?,
 ) {
-    val arabicName = nameAr?.takeIf { arabic && it.isNotBlank() }
+    val arabicName = nameAr?.takeIf { arabic && it.isNotBlank() }?.let(::spellOutHonorifics)
     val text = arabicName ?: name
     val textStyle = if (arabicName != null) {
         style.copy(
@@ -3265,7 +3269,7 @@ fun HadithCard(
 
     // Ərəbcə mətn kartda düz sətirdir; sorğu yoxdursa `AnnotatedString` sadəcə onu bükür.
     val arabicText = remember(hadith.text_ar, highlightQuery) {
-        hadith.text_ar.withSearchHighlight(highlightQuery)
+        hadith.displayArabic.withSearchHighlight(highlightQuery)
     }
 
     /**
@@ -3279,7 +3283,7 @@ fun HadithCard(
     ) {
         if (!pairNarrations || !showArabic || !showAzerbaijani) return@remember null
 
-        HadithExcerpt.pairedNarrations(hadith.text_ar, hadith.text_az)
+        HadithExcerpt.pairedNarrations(hadith.displayArabic, hadith.text_az)
             ?.map { (arabicPart, translationPart) ->
                 arabicPart.withSearchHighlight(highlightQuery) to formatHadithText(
                     translationPart, hadith.note, showParentheses, highlightParentheses, highlightColor,
@@ -3553,6 +3557,8 @@ fun HadithCard(
                     )
                 }
             }
+
+            LinkedVerseChips(hadith.id, modifier = Modifier.padding(top = 14.dp))
         }
     }
 }

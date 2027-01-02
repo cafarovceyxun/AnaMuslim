@@ -1,6 +1,5 @@
 package com.cafarovceyxun.anamuslim.compose.screens.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,7 +127,6 @@ import com.cafarovceyxun.anamuslim.compose.components.settings.ReaderSharedSetti
 import com.cafarovceyxun.anamuslim.compose.components.settings.SettingsGroup
 import com.cafarovceyxun.anamuslim.compose.components.settings.LoginSheet
 import com.cafarovceyxun.anamuslim.compose.components.settings.ResourceDownloadSrcSheet
-import com.cafarovceyxun.anamuslim.compose.components.settings.SettingsIconSize
 import com.cafarovceyxun.anamuslim.compose.components.settings.AppUpdateSettingsItem
 import com.cafarovceyxun.anamuslim.compose.components.settings.SettingsItem
 import com.cafarovceyxun.anamuslim.compose.components.settings.AppTextScaleSlider
@@ -329,13 +327,7 @@ fun SettingsMainScreen() {
                         SettingsItem(
                             title = Res.string.strTitleVOTD,
                             subtitle = if (votdEnabled) Res.string.strLabelOn else Res.string.strLabelOff,
-                            iconImage = {
-                                Image(
-                                    painter = painterResource(Res.drawable.dr_icon_heart_filled),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SettingsIconSize),
-                                )
-                            },
+                            icon = Res.drawable.dr_icon_heart_filled,
                             flat = true,
                         ) { showDailyReminderSheet = true }
                     }

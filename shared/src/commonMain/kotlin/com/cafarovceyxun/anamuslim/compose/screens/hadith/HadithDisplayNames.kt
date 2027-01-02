@@ -1,5 +1,6 @@
 package com.cafarovceyxun.anamuslim.compose.screens.hadith
 
+import com.cafarovceyxun.anamuslim.utils.hadith.spellOutHonorifics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +54,7 @@ data class HadithDisplayName(
  * the app to Arabic can never blank out a row.
  */
 fun hadithDisplayName(name: String, nameAr: String?, arabicUi: Boolean): HadithDisplayName {
-    val arabic = nameAr?.trimTitlePunctuation()?.takeIf { it.isNotBlank() }
+    val arabic = nameAr?.let(::spellOutHonorifics)?.trimTitlePunctuation()?.takeIf { it.isNotBlank() }
 
     return if (arabicUi && arabic != null) {
         HadithDisplayName(text = arabic, isArabic = true, secondaryArabic = null)
@@ -109,7 +110,8 @@ private fun String.trimTitlePunctuation(): String =
  * reading the Arabic index still types Latin book names, and vice versa.
  */
 fun hadithNameMatches(query: String, name: String, nameAr: String?): Boolean =
-    name.contains(query, ignoreCase = true) || nameAr?.contains(query, ignoreCase = true) == true
+    name.contains(query, ignoreCase = true) ||
+        nameAr?.let(::spellOutHonorifics)?.contains(spellOutHonorifics(query), ignoreCase = true) == true
 
 /** Ərəb yazısı eyni sp-də latından kiçik oxunur — ada verilən ölçü çarpanı. */
 const val ARABIC_NAME_SCALE = 1.2f

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -65,6 +64,7 @@ import com.cafarovceyxun.anamuslim.compose.screens.hajj.EvidenceActions
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.GuideCard
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.HajjEvidenceSection
 import com.cafarovceyxun.anamuslim.compose.screens.hajj.contentStyle
+import com.cafarovceyxun.anamuslim.compose.screens.hajj.rememberGuideScroll
 import com.cafarovceyxun.anamuslim.compose.screens.salah.TopicQuotes
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.Res
@@ -228,7 +228,7 @@ internal fun CalculatorPage(
             },
             bottomBar = { result(compact) },
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberGuideScroll())) {
                 ReadableWidthColumn {
                     Column(
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),

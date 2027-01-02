@@ -110,6 +110,7 @@ private fun WidgetPercentSlider(
                 text = "${appLocale.numeralSystem.formatNumber(percent)}%",
                 modifier = Modifier.padding(start = 10.dp),
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

@@ -7,6 +7,7 @@ import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionReportSummary
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionSubmissionRow
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionTicket
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
+import com.cafarovceyxun.anamuslim.utils.supabase.toMediaJson
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -186,17 +187,8 @@ class SuggestionRepository {
     /** Hekayənin media siyahısı — boş siyahı göndərmək bütün mediaları götürür. */
     suspend fun updatePublicMedia(id: Long, media: List<SuggestionMedia>): Int =
         withContext(Dispatchers.IO) {
-            val encoded = JsonArray(
-                media.map { item ->
-                    buildJsonObject {
-                        put("url", item.url)
-                        put("type", item.type)
-                    }
-                },
-            )
-
             SupabaseProvider.client.from(TABLE_PUBLIC)
-                .update({ set("media", encoded) }) {
+                .update({ set("media", media.toMediaJson()) }) {
                     select()
                     filter { eq("id", id) }
                 }

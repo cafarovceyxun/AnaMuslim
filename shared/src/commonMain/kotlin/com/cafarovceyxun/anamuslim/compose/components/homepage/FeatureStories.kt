@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cafarovceyxun.anamuslim.compose.components.common.IconButton
 import com.cafarovceyxun.anamuslim.compose.components.common.StoryVideo
+import com.cafarovceyxun.anamuslim.compose.components.media.StoryCover
 import com.cafarovceyxun.anamuslim.compose.components.settings.withContentDirection
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.compose.utils.preferences.HomeStoriesStyle
@@ -441,7 +442,7 @@ private fun StoryCircle(
     StoryCircle(
         media = feature.media,
         caption = feature.body,
-        fallbackLabel = stringResource(Res.string.suggestionsWhatsNew),
+        note = feature.note,
         unseen = unseen,
         onClick = onClick,
     )
@@ -458,7 +459,7 @@ private fun AnnouncementStoryCircle(
     StoryCircle(
         media = story.media,
         caption = story.note?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() } ?: label,
-        fallbackLabel = label,
+        note = story.note,
         unseen = unseen,
         onClick = onClick,
     )
@@ -468,14 +469,10 @@ private fun AnnouncementStoryCircle(
 private fun StoryCircle(
     media: List<SuggestionMedia>,
     caption: String,
-    fallbackLabel: String,
+    note: String?,
     unseen: Boolean,
     onClick: () -> Unit,
 ) {
-    // Dairədə şəkil göstərilir; media yalnız videodursa nişanla kifayətlənirik (kadr çıxarmaq
-    // ayrıca dekodlama tələb edərdi və dairə üçün buna dəyməz).
-    val image = rememberRemoteImage(media.firstOrNull { !it.isVideo }?.url)
-
     // Baxılmayanda tətbiqin öz yaşılından halqa; baxandan sonra halqa itir və dairənin yalnız
     // nazik kənarı qalır.
     val ringBrush = if (unseen) {
@@ -498,21 +495,7 @@ private fun StoryCircle(
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            if (image != null) {
-                Image(
-                    bitmap = image,
-                    contentDescription = caption,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Icon(
-                    painter = painterResource(Res.drawable.dr_icon_feature),
-                    contentDescription = fallbackLabel,
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            StoryCover(media, note, Res.drawable.dr_icon_feature, iconSize = 22.dp, contentDescription = caption)
         }
 
         Spacer(Modifier.height(4.dp))

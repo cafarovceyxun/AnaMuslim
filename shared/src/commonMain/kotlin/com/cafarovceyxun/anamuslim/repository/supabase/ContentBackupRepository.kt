@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
  *
  * ⚠️ Siyahı qəsdən **sabitdir** (Mac-dəki tam yedək `backup_table_list()`-dən dinamik gəlir):
  * buradakı dəst «istifadəçinin özünün qurduğu məzmun»dur — dua, Əsmaül Hüsnə, bələdçilərin (Həcc, Namaz,
- * Zəkat, Oruc, İman) dəlilləri, hədis, tərcümə.
+ * Zəkat, Oruc, İman) dəlilləri, hədis və onun ayə bağları, tərcümə.
  * Yeni **məzmun** cədvəli əlavə edəndə bura da yaz, yoxsa telefondakı nüsxədə o cədvəl olmaz.
  * (Moderasiya növbələri, təkliflər, loglar burada yoxdur — onlar Mac yedəyindədir.)
  */
@@ -56,6 +56,7 @@ object ContentBackupRepository {
         "hadith_chapter" to "slug",
         "hadith_sub_chapter" to "slug",
         "hadith" to "id",
+        "hadith_verse_link" to "id",
         "quran_translation_books" to "slug",
         "quran_translations_data" to "id",
     )

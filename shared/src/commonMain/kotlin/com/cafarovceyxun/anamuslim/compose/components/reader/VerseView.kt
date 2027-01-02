@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cafarovceyxun.anamuslim.components.reader.ChapterVersePair
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.SimpleTooltip
 import com.cafarovceyxun.anamuslim.compose.components.dialogs.SimpleTooltipPosition
+import com.cafarovceyxun.anamuslim.compose.components.reference.VerseHadithsChip
 import com.cafarovceyxun.anamuslim.compose.theme.alpha
 import com.cafarovceyxun.anamuslim.resources.Res
 import com.cafarovceyxun.anamuslim.resources.dr_icon_edit
@@ -125,6 +126,8 @@ fun VerseView(
             )
 
             TranslationText(verseUi = verseUi)
+
+            VerseHadithsChip(verse, Modifier.padding(start = 6.dp, top = 10.dp, bottom = 4.dp))
         }
     }
 }

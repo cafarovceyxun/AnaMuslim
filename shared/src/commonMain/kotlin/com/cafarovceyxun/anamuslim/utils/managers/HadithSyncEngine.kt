@@ -3,6 +3,9 @@ package com.cafarovceyxun.anamuslim.utils.managers
 import kotlinx.serialization.Serializable
 import io.github.jan.supabase.postgrest.query.Columns
 import com.cafarovceyxun.anamuslim.utils.hadith.HadithContentLanguage
+import com.cafarovceyxun.anamuslim.utils.hadith.HadithVerseLinks
+import com.cafarovceyxun.anamuslim.utils.extensions.runCatchingCancellable
+import com.cafarovceyxun.anamuslim.db.entities.hadith.HadithVerseLinkEntity
 import com.cafarovceyxun.anamuslim.db.entities.hadith.toEntity
 import com.cafarovceyxun.anamuslim.repository.RepositoryProvider
 import com.cafarovceyxun.anamuslim.search.HadithSearchIndex
@@ -67,6 +70,11 @@ object HadithSyncEngine {
             // Türkcə sütunlar yalnız türkcə rejimdə endirilir — azərbaycanca oxuyan heç nə artıq yükləmir.
             val turkish = if (HadithContentLanguage.isTurkishNow()) fetchTurkish() else null
 
+            // Bağlantılar əlavədir: gəlməsə hədislər yenə yazılır, telefondakı köhnə siyahı qalır.
+            val verseLinks = runCatchingCancellable { fetchVerseLinks() }
+                .onFailure { AppLogger.d("HadithSync: verse links not downloaded: ${it.message}") }
+                .getOrNull()
+
             onProgress("Yadda saxlanılır...", 96)
             val hadithEntities = allHadiths.mapNotNull { hadith ->
                 val entity = hadith.toEntity() ?: return@mapNotNull null
@@ -85,10 +93,40 @@ object HadithSyncEngine {
                 subChapters = subChapters.map { it.toEntity().copy(name_tr = turkish?.subChapters?.get(it.slug)) },
                 hadiths = hadithEntities,
             )
+            verseLinks?.let { RepositoryProvider.hadithDatabase.hadithDao().replaceVerseLinks(it) }
             // Revizya sayğacı yalnız açıq HadithViewModel olanda artır — axtarış indeksinə birbaşa deyilir.
             HadithSearchIndex.invalidate()
+            HadithVerseLinks.reload()
 
             onProgress("Tamamlandı", 100)
+        }
+
+    @Serializable
+    private data class VerseLinkRow(
+        val id: Long,
+        val hadith_id: Long,
+        val chapter_no: Int,
+        val verse_no: Int? = null,
+        val verse_end: Int? = null,
+        val kind: String,
+        val is_repeat: Boolean = false,
+    )
+
+    /** Hədis ↔ ayə bağlantıları — bütün cədvəl (bax [HadithVerseLinks]). */
+    suspend fun fetchVerseLinks(): List<HadithVerseLinkEntity> =
+        fetchPaged<VerseLinkRow>(
+            "hadith_verse_link", "id",
+            columns = Columns.list("id", "hadith_id", "chapter_no", "verse_no", "verse_end", "kind", "is_repeat"),
+        ).map { row ->
+            HadithVerseLinkEntity(
+                id = row.id,
+                hadith_id = row.hadith_id,
+                chapter_no = row.chapter_no,
+                verse_no = row.verse_no,
+                verse_end = row.verse_end,
+                kind = row.kind,
+                is_repeat = row.is_repeat,
+            )
         }
 
     @Serializable

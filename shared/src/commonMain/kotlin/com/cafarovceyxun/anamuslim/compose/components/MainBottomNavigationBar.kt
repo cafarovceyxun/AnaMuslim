@@ -53,10 +53,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -139,7 +140,7 @@ fun MainBottomNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(CircleShape)
-                .hazeEffect(state = hazeState, style = navBarGlassStyle()),
+                .hazeBlur(input = HazeInput.Backdrop(hazeState), style = navBarGlassStyle()),
             color = Color.Transparent,
             shadowElevation = 0.dp,
             shape = CircleShape,
@@ -321,15 +322,19 @@ fun MainBottomNavigationBar(
  * Bulanıqlıq olmayan yerdə (Android 11 və köhnə) panel əvvəlki kimi tam qeyri-şəffafdır.
  */
 @Composable
-private fun navBarGlassStyle(): HazeStyle {
+private fun navBarGlassStyle(): HazeBlurStyle {
+    val background = colorScheme.background
     val surface = colorScheme.surfaceContainer
-    return HazeStyle(
-        backgroundColor = colorScheme.background,
-        tint = HazeTint(surface.alpha(NAV_BAR_GLASS_TINT)),
-        blurRadius = 24.dp,
-        noiseFactor = 0f,
-        fallbackTint = HazeTint(surface),
-    )
+    // Üslublar kimliyinə görə müqayisə olunur: `remember` olmasa hər rekompozisiya şüşəni yenidən qurar.
+    return remember(background, surface) {
+        HazeBlurStyle {
+            backgroundColor(background)
+            colorEffects(listOf(HazeColorEffect.tint(surface.alpha(NAV_BAR_GLASS_TINT))))
+            blurRadius(24.dp)
+            noiseFactor(0f)
+            fallbackColorEffect(HazeColorEffect.tint(surface))
+        }
+    }
 }
 
 private const val NAV_BAR_GLASS_TINT = 0.5f

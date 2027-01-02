@@ -4,6 +4,7 @@ import com.cafarovceyxun.anamuslim.utils.AppLogger
 import com.cafarovceyxun.anamuslim.utils.supabase.StoryAnnouncement
 import com.cafarovceyxun.anamuslim.utils.supabase.SuggestionMedia
 import com.cafarovceyxun.anamuslim.utils.supabase.SupabaseProvider
+import com.cafarovceyxun.anamuslim.utils.supabase.toMediaJson
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -12,7 +13,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -69,7 +69,7 @@ class StoryAnnouncementRepository {
     ): StoryAnnouncement? = withContext(Dispatchers.IO) {
         val payload = buildJsonObject {
             put("note", note)
-            put("media", encodeMedia(media))
+            put("media", media.toMediaJson())
             put("expires_at", expiresAt)
         }
 
@@ -77,6 +77,15 @@ class StoryAnnouncementRepository {
             .insert(payload) { select() }
             .decodeList<StoryAnnouncement>()
             .firstOrNull()
+    }
+
+    suspend fun updateMedia(id: Long, media: List<SuggestionMedia>): Int = withContext(Dispatchers.IO) {
+        SupabaseProvider.client.from(TABLE)
+            .update({ set("media", media.toMediaJson()) }) {
+                select()
+                filter { eq("id", id) }
+            }
+            .decodeList<JsonObject>().size
     }
 
     suspend fun delete(id: Long): Int = withContext(Dispatchers.IO) {
@@ -87,15 +96,6 @@ class StoryAnnouncementRepository {
             }
             .decodeList<JsonObject>().size
     }
-
-    private fun encodeMedia(media: List<SuggestionMedia>) = JsonArray(
-        media.map { item ->
-            buildJsonObject {
-                put("url", item.url)
-                put("type", item.type)
-            }
-        },
-    )
 
     private companion object {
         /** Zolaq və idarəetmə siyahısı üçün kifayətdir; köhnəsi admin tərəfindən silinir. */

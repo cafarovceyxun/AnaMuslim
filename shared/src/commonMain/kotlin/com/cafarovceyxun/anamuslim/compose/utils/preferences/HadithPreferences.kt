@@ -32,6 +32,7 @@ object HadithPreferences {
     private const val KEY_READING_PROGRESS = "hadith.reading_progress"
     private const val KEY_INDEX_STYLE = "hadith.index_style"
     private const val KEY_CONTENT_LANGUAGE = "hadith.content_language"
+    private const val KEY_SOURCE_NOTICE_SEEN = "hadith.source_notice_seen"
 
     val ARABIC_ENABLED = PrefKey(booleanPreferencesKey(KEY_ARABIC_ENABLED), true)
     val AZERBAIJANI_ENABLED = PrefKey(booleanPreferencesKey(KEY_AZERBAIJANI_ENABLED), true)
@@ -117,6 +118,9 @@ object HadithPreferences {
      */
     val CONTENT_LANGUAGE = PrefKey(stringPreferencesKey(KEY_CONTENT_LANGUAGE), "")
 
+    /** Səbilur-Rəşadın mənbə bildirişi oxunubmu — bax [com.cafarovceyxun.anamuslim.utils.hadith.HadithSourceNotice]. */
+    val SOURCE_NOTICE_SEEN = PrefKey(booleanPreferencesKey(KEY_SOURCE_NOTICE_SEEN), false)
+
     /**
      * Legacy: the hadith reader's old three-step scroll distance. No longer read at runtime — the
      * shared [AppPreferences.KEY_READER_SCROLL_STEP_PERCENT] replaced it — but kept so
@@ -159,6 +163,9 @@ object HadithPreferences {
     fun observeAzerbaijaniEnabled() = DataStoreManager.observe(AZERBAIJANI_ENABLED)
     @Composable
     fun observeSourceEnabled() = DataStoreManager.observe(SOURCE_ENABLED)
+
+    @Composable
+    fun observeSourceNoticeSeen() = DataStoreManager.observe(SOURCE_NOTICE_SEEN)
     @Composable
     fun observeArabicSizeMultiplier() = DataStoreManager.observe(ARABIC_SIZE_MULT)
     @Composable

@@ -565,6 +565,7 @@ fun HadithVolumeContentsScreen(
 
     var showStyleSheet by remember { mutableStateOf(false) }
     HadithIndexStyleSheet(isOpen = showStyleSheet) { showStyleSheet = false }
+    HadithSourceNoticeOnFirstVisit(volumeSlug)
 
     val topAppBarState = rememberCollapsingAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
@@ -581,6 +582,7 @@ fun HadithVolumeContentsScreen(
                 logoLabel = stringResource(Res.string.strLabelHadithIntroduction),
                 onBack = onBack,
                 actions = {
+                    HadithSourceInfoButton(volumeSlug)
                     // Görünüşü buradan da dəyişmək olur — Ayarlara getmədən, kitab siyahısının özündən.
                     val styleLabel = stringResource(Res.string.hadithIndexStyle)
                     SimpleTooltip(text = styleLabel) {

@@ -482,6 +482,18 @@
     <string name="tajweedColors">ألوان التجويد</string>
     <string name="similarVerses">آيات متشابهة</string>
     <string name="noSimilarVerses">لا توجد آيات متشابهة لهذه الآية.</string>
+    <string name="hadithLinksOption">الأحاديث</string>
+    <string name="hadithLinksNone">لا يوجد حديث مرتبط بهذه الآية.</string>
+    <string name="hadithLinksVerseTitle">أحاديث هذه الآية</string>
+    <string name="hadithLinksSurahTitle">أحاديث هذه السورة</string>
+    <string name="hadithLinksCount">%1$s · عدد الأحاديث: %2$s</string>
+    <string name="hadithLinksChip">الأحاديث: %1$s</string>
+    <string name="hadithLinkRevelation">في سبب النزول</string>
+    <string name="hadithLinkQuote">أحاديث وردت فيها الآية</string>
+    <string name="hadithLinkChapter">في باب هذه الآية من الكتاب</string>
+    <string name="hadithLinkSurah">عن السورة</string>
+    <string name="hadithLinksByVerse">حسب الآيات</string>
+    <string name="hadithLinkedVerses">الآيات المرتبطة</string>
     <string name="countSimilarVerses">لـ%1$s %2$d آية متشابهة</string>
     <string name="similarVerseRowMeta">تطابق %1$d% · الدرجة %2$d</string>
     <string name="moreOptions">خيارات أخرى</string>
@@ -1676,6 +1688,19 @@
     <string name="hadithContentLangTurkish">التركية</string>
     <string name="hadithContentLangAzerbaijani">الأذربيجانية</string>
 
+    <string name="hadithSourceTitle">عن كتاب سبيل الرشاد</string>
+    <string name="hadithSourceTranslation">ترجم الذكاء الاصطناعي هذا الكتاب من العربية إلى الأذربيجانية، ثم راجع الترجمة مرة ثانية بمقابلتها بالنص العربي. ومع ذلك قد توجد أخطاء، ولا نتحمل أي مسؤولية عن الأخطاء التي قد تنشأ عن الترجمة. النص العربي الأصلي لكل حديث معروض بجانب الترجمة.</string>
+    <string name="hadithSourceTextTitle">النص الذي ترجمناه</string>
+    <string name="hadithSourceTextBody">الطبعة الثانية، 1441 هـ / 2020 م. وبحسب تنبيه المكتبة الشاملة فإن المطبوع ورقيًا هو الإصدار الأول، أما الثاني فإلكتروني، ولذلك لا توجد له نسخة PDF مطبوعة. أخذنا النص من موقع usul.ai، وقوبلت الأحاديث كلها وعددها 2790 مرة أخرى بالنص الموجود في الموقع.</string>
+    <string name="hadithSourcePdfTitle">الكتاب بصيغة PDF</string>
+    <string name="hadithSourcePdfBody">نسخة مصورة من الطبعة الأولى: عالم الكتب، بيروت، 1413 هـ / 1993 م، ثلاثة مجلدات. الملف موجود في أرشيف الإنترنت، ورُفع إليه في 22 يناير 2020. وقد نُقحت الطبعة الثانية، ولذلك يختلف اختيار الأحاديث وترقيمها في ملف PDF عما في التطبيق.</string>
+    <string name="hadithSourceOpenPdf">فتح ملف PDF</string>
+    <string name="hadithSourceEvidence">الأدلة</string>
+    <string name="hadithSourceCover">صفحة العنوان: اسم الكتاب والمؤلفَين</string>
+    <string name="hadithSourceEdition">صفحة النشر: الطبعة الأولى، 1993</string>
+    <string name="hadithSourceShamela">تنبيه الشاملة على الطبعة الثانية</string>
+    <string name="hadithSourceText">النص الذي أخذناه</string>
+
     <!-- Home screen looks -->
     <string name="homePresetsTitle">تصاميم جاهزة</string>
     <string name="homePresetStandard">الافتراضي</string>
@@ -1835,6 +1860,11 @@
     <string name="tourVersePlay">زر التشغيل يبدأ التلاوة من هذه الآية</string>
     <string name="tourVerseBookmark">الإشارة تحفظ الآية، ويمكنك إضافة ملاحظة إليها</string>
     <string name="tourVerseOptions">في النقاط الثلاث: الآيات المتشابهة والإبلاغ عن خطأ</string>
+    <string name="tourLinksTitle">الآية والحديث معًا</string>
+    <string name="tourLinksVerse">زر «الأحاديث» أسفل الآية يعرض الأحاديث المرتبطة بها</string>
+    <string name="tourLinksOpen">المس الحديث لتقرأه كاملًا في مكانه</string>
+    <string name="tourLinksBack">في قسم الحديث تُكتب الآية أسفل الحديث: المسها فتُفتح</string>
+    <string name="tourLinksSurah">صفحة «عن السورة» تعرّف بالسورة بلغتك، وفي أسفلها أحاديثها</string>
     <string name="tourWordTitle">معنى كل كلمة</string>
     <string name="tourWordTap">المس الكلمة العربية ليظهر معناها فوقها. نزّل أولًا حزمة كلمة بكلمة</string>
     <string name="tourWordSheet">المس المعنى لعرض تفاصيل الكلمة</string>
@@ -1891,6 +1921,7 @@
     <string name="tourChapterHome">الشاشة الرئيسية</string>
     <string name="tourNavigateTitle">الانتقال إلى سورة أو آية</string>
     <string name="tourNavigateTabs">للسور والأجزاء والأحزاب والصفحات قوائم مستقلة</string>
+    <string name="tourNavigateHold">اضغط مطولًا على السورة لترى عدد آياتها وصفحاتها وجزأها</string>
     <string name="tourNavigateFilter">صفِّ القائمة بالاسم أو الرقم</string>
     <string name="tourNavigateReader">أثناء القراءة المس اسم السورة في الأعلى لتنتقل إلى سورة أو آية أخرى</string>
     <string name="tourBookTitle">وضع الكتاب</string>
@@ -1932,4 +1963,12 @@
     <string name="tourTurkishTitle">الترجمة التركية للأحاديث</string>
     <string name="tourTurkishChoose">اختر اللغة في أعلى قسم الحديث: التركية أو الأذربيجانية</string>
     <string name="tourTurkishNotice">الترجمة بالذكاء الاصطناعي وقد تحتوي على أخطاء. والأصل العربي بجانب كل حديث</string>
+    <string name="storyCoverTitle">الغلاف</string>
+    <string name="storyCoverHint">اختر لقطة من الفيديو أو صورة. إذا لم يُختر غلاف وكان للقصة نص، يظهر النص على الغلاف.</string>
+    <string name="storyCoverFromGallery">صورة من المعرض</string>
+    <string name="storyCoverAuto">خذه من الفيديو</string>
+    <string name="storyCoverNoFrames">تعذّرت قراءة لقطات الفيديو</string>
+    <string name="surahSpanVerses">الآيات: %1$s</string>
+    <string name="surahSpanPages">الصفحة %1$s</string>
+    <string name="surahSpanJuz">الجزء %1$s</string>
 </resources>

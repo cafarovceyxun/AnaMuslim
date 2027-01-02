@@ -51,15 +51,19 @@ internal enum class TourScene(
         listOf(Res.string.strTitleQuran),
         listOf(
             TourStep(Res.string.tourNavigateTabs, 5000),
+            TourStep(Res.string.tourNavigateHold, 4400),
             TourStep(Res.string.tourNavigateFilter, 4600),
             TourStep(Res.string.tourNavigateReader, 5200),
         ),
         listOf(
             TourCue(0, 1300, "list1"),
             TourCue(0, 3000, "list3"),
-            TourCue(1, 1000, "filter"),
-            TourCue(2, 1300, "header"),
+            TourCue(1, 1100, "surah2", TourTouch.HOLD, lastsMs = 1800),
+            TourCue(2, 1000, "filter"),
+            TourCue(3, 1300, "header"),
         ),
+        // 2 — surəni basılı saxlayanda ayə sayı, səhifə və cüz.
+        revision = 2,
     ),
     MODES(
         TourChapter.QURAN, Res.string.tourModesTitle, Res.drawable.ic_mode_mushaf,
@@ -93,6 +97,22 @@ internal enum class TourScene(
             TourStep(Res.string.tourVerseOptions, 4800),
         ),
         listOf(TourCue(0, 1300, "play"), TourCue(1, 1100, "bookmark"), TourCue(2, 1100, "options")),
+    ),
+    VERSE_HADITH(
+        TourChapter.QURAN, Res.string.tourLinksTitle, Res.drawable.ic_book_copy,
+        listOf(Res.string.strTitleQuran, Res.string.modeVerseByVerse),
+        listOf(
+            TourStep(Res.string.tourLinksVerse, 4800),
+            TourStep(Res.string.tourLinksOpen, 4400),
+            TourStep(Res.string.tourLinksBack, 5200),
+            TourStep(Res.string.tourLinksSurah, 5600),
+        ),
+        listOf(
+            TourCue(0, 1500, "chip"),
+            TourCue(1, 1100, "linked"),
+            TourCue(2, 1800, "verse"),
+            TourCue(3, 2000, "surah"),
+        ),
     ),
     WORD(
         TourChapter.QURAN, Res.string.tourWordTitle, Res.drawable.dr_icon_translations,
@@ -440,6 +460,7 @@ internal fun TourStageState.TourSceneContent(scene: TourScene) {
     when (scene) {
         TourScene.MODES -> ModesStage()
         TourScene.VERSE -> VerseStage()
+        TourScene.VERSE_HADITH -> VerseHadithStage()
         TourScene.WORD -> WordStage()
         TourScene.ZOOM -> ZoomStage()
         TourScene.SCROLL -> ScrollStage()

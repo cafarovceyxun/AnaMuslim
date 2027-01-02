@@ -72,25 +72,18 @@ object AppActions {
 
     @JvmStatic
     fun checkForCrashLogs(ctx: Context) {
-        var lastCrashLog = Log.getLastCrashLog(ctx)
-
-        if (lastCrashLog.isNullOrEmpty()) return
-
-        val length = lastCrashLog.length
-        if (length > 300) {
-            lastCrashLog = lastCrashLog.substring(0, 300) + "... ${length - 300} more chars"
-        }
+        val lastCrashLog = Log.getLastCrashLog(ctx) ?: return
 
         MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.lastCrashLog)
-            .setMessage(lastCrashLog)
+            .setMessage(lastCrashLog.preview)
             .setNeutralButton(R.string.strLabelCopy) { _, _ ->
-                ctx.copyToClipboard(lastCrashLog)
+                ctx.copyToClipboard(lastCrashLog.fullText)
                 Toast.makeText(ctx, R.string.copiedToClipboard, Toast.LENGTH_LONG).show()
                 SPLog.removeLastCrashLogFilename(ctx)
             }
             .setPositiveButton(R.string.createIssue) { _, _ ->
-                ctx.copyToClipboard(lastCrashLog)
+                ctx.copyToClipboard(lastCrashLog.fullText)
                 SPLog.removeLastCrashLogFilename(ctx)
                 Toast.makeText(ctx, R.string.pasteCrashLogGithubIssue, Toast.LENGTH_LONG).show()
                 PlatformUtils.browseLink(ApiConfig.GITHUB_ISSUES_BUG_REPORT_URL)
